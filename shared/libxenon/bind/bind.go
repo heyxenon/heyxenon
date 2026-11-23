@@ -40,6 +40,7 @@ type Xenon struct {
 	mu        sync.Mutex
 	net       *network.Node      // nil until Start joins
 	cancelAsk context.CancelFunc // nil when no ask is running
+	toolCalls map[string]chan toolResult
 }
 
 // device is the part of the settings that differs per device.
@@ -49,6 +50,7 @@ type device struct {
 	network.State
 	Zone  string         `json:"zone"`
 	Model thinking.Model `json:"model"`
+	Tools []string       `json:"tools"` // what this app runs, from the tools folder
 }
 
 // New reads the app's settings, e.g.
@@ -70,7 +72,7 @@ func New(settings string, host Host) (*Xenon, error) {
 	c.Network.Hostname = d.Hostname
 	c.Network.State = d.State
 	ctx, cancel := context.WithCancel(context.Background())
-	x := &Xenon{host: host, config: c.Network, ctx: ctx, cancel: cancel}
+	x := &Xenon{host: host, config: c.Network, ctx: ctx, cancel: cancel, toolCalls: map[string]chan toolResult{}}
 	if d.Model.Name != "" {
 		// A bad model setting shouldn't block the network; report it on the first ask.
 		x.agent, x.agentErr = x.newAgent(c.Thinking, d)
@@ -83,7 +85,7 @@ func (x *Xenon) newAgent(c thinking.Config, d device) (*thinking.Agent, error) {
 	if err != nil {
 		return nil, err
 	}
-	toolset, err := x.tools()
+	toolset, err := x.tools(d.Tools)
 	if err != nil {
 		return nil, err
 	}
@@ -147,6 +149,8 @@ func (x *Xenon) Stop() {
 // Call runs one named call with JSON in and JSON out.
 func (x *Xenon) Call(name, args string) (string, error) {
 	switch name { // calls that don't need the network
+	case "result":
+		return x.result(args)
 	case "models":
 		body, err := json.Marshal(thinking.Models())
 		return string(body), err

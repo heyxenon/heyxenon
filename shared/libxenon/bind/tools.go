@@ -10,12 +10,16 @@ import (
 	"github.com/heyxenon/xenon/libxenon/tools"
 )
 
-func (x *Xenon) tools() ([]tool.Tool, error) {
+func (x *Xenon) tools(appNames []string) ([]tool.Tool, error) {
 	devices, err := tools.Devices(x.peers)
 	if err != nil {
 		return nil, err
 	}
-	return []tool.Tool{devices}, nil
+	app, err := tools.App(appNames, x.runOnApp)
+	if err != nil {
+		return nil, err
+	}
+	return append(app, devices), nil
 }
 
 func (x *Xenon) peers(ctx context.Context) ([]network.Peer, error) {
