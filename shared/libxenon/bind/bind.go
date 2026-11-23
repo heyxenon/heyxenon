@@ -73,17 +73,21 @@ func New(settings string, host Host) (*Xenon, error) {
 	x := &Xenon{host: host, config: c.Network, ctx: ctx, cancel: cancel}
 	if d.Model.Name != "" {
 		// A bad model setting shouldn't block the network; report it on the first ask.
-		x.agent, x.agentErr = newAgent(c.Thinking, d)
+		x.agent, x.agentErr = x.newAgent(c.Thinking, d)
 	}
 	return x, nil
 }
 
-func newAgent(c thinking.Config, d device) (*thinking.Agent, error) {
+func (x *Xenon) newAgent(c thinking.Config, d device) (*thinking.Agent, error) {
 	zone, err := time.LoadLocation(d.Zone)
 	if err != nil {
 		return nil, err
 	}
-	c.Dir, c.Zone, c.Model = d.Dir, zone, d.Model
+	toolset, err := x.tools()
+	if err != nil {
+		return nil, err
+	}
+	c.Dir, c.Zone, c.Model, c.Tools = d.Dir, zone, d.Model, toolset
 	return thinking.New(c)
 }
 
