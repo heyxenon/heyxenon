@@ -1,6 +1,7 @@
-// Runs on: Android.
 // Returns: {"screen_on": bool, "locked": bool, "battery": int (percent), "charging": bool}
 {
   "description": "Whether the screen is on and locked, and the battery.",
   "inputSchema": {"type": "object"},
+  "platforms": ["android"],
+  "small": true,
 }

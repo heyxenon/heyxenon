@@ -1,4 +1,4 @@
-// Runs on: Android, with the clock app's timer.
+// Android runs it with the clock app's timer.
 // Returns: {"seconds": int}
 {
   // "never to buzz now": small models used it to make the phone ring at once.
@@ -11,4 +11,5 @@
     },
     "required": ["seconds"],
   },
+  "platforms": ["android"],
 }

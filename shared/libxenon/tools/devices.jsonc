@@ -1,0 +1,5 @@
+// Runs in Go, on every platform.
+{
+  "description": "List the other devices in this network: name, whether it is online, and what it is. Use it for any question about the person's devices.",
+  "inputSchema": {"type": "object"},
+}

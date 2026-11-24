@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/heyxenon/xenon/libxenon/network"
 	"github.com/heyxenon/xenon/libxenon/tools"
 )
 
@@ -39,7 +40,7 @@ func TestAppToolRoundTrip(t *testing.T) {
 	if _, err := x.runOnApp(t.Context(), "set_timer", map[string]any{"seconds": 60}); err == nil || err.Error() != "no clock app" {
 		t.Fatalf("got %v; want the app's error", err)
 	}
-	if _, err := tools.Server([]string{"device_state", "set_timer", "fly"}, x.runOnApp, x.peers); err == nil {
+	if _, err := tools.Server(network.Android, []string{"device_state", "set_timer", "fly"}, x.runOnApp, x.peers); err == nil {
 		t.Fatal("an unknown tool was accepted")
 	}
 }

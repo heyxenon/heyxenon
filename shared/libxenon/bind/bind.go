@@ -79,7 +79,7 @@ func New(settings string, host Host) (*Xenon, error) {
 	c.Network.State = d.State
 	ctx, cancel := context.WithCancel(context.Background())
 	x := &Xenon{host: host, config: c.Network, ctx: ctx, cancel: cancel, toolCalls: map[string]chan toolResult{}}
-	x.tools, err = tools.Server(d.Tools, x.runOnApp, x.peers)
+	x.tools, err = tools.Server(d.Platform, d.Tools, x.runOnApp, x.peers)
 	if err != nil {
 		cancel()
 		return nil, err
@@ -100,7 +100,8 @@ func (x *Xenon) newAgent(c thinking.Config, d device) (*thinking.Agent, error) {
 	if err != nil {
 		return nil, err
 	}
-	c.Dir, c.Zone, c.Model, c.Toolsets = d.Dir, zone, d.Model, []tool.Toolset{own}
+	c.Dir, c.Zone, c.Model = d.Dir, zone, d.Model
+	c.Toolsets, c.SmallTools = []tool.Toolset{own}, tools.Small()
 	return thinking.New(c)
 }
 
