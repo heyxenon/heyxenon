@@ -1,5 +1,5 @@
 #if os(macOS)
-import AppKit
+import Foundation
 
 // The shortcuts command, after the person allows it.
 struct RunShortcut: Tool {
@@ -10,7 +10,7 @@ struct RunShortcut: Tool {
         guard let shortcut = args["name"] as? String else {
             throw ToolError("name is missing.")
         }
-        guard allowed(shortcut) else {
+        guard await allowed("Run the shortcut “\(shortcut)”?") else {
             throw ToolError("The person didn't allow the shortcut “\(shortcut)”.")
         }
         let files = FileManager.default
@@ -39,15 +39,6 @@ struct RunShortcut: Tool {
         }
         let text = (try? String(contentsOf: output, encoding: .utf8)) ?? ""
         return ["output": text.trimmingCharacters(in: .whitespacesAndNewlines)]
-    }
-
-    private func allowed(_ shortcut: String) -> Bool {
-        NSApp.activate()
-        let alert = NSAlert()
-        alert.messageText = "Run the shortcut “\(shortcut)”?"
-        alert.addButton(withTitle: "Run")
-        alert.addButton(withTitle: "Don't Run")
-        return alert.runModal() == .alertFirstButtonReturn
     }
 }
 #endif
