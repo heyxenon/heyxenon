@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using SharpHook.Data;
 using SharpHook.Simulation;
 
@@ -10,12 +11,34 @@ static class Input
 {
     static readonly EventSimulator simulator = EventSimulator.Create("xenon");
 
+    // A scroll turns the wheel five notches, as old xenon did. One notch is 120.
+    const short scrollTurn = 5 * 120;
+
     public static void Click((int X, int Y) at)
     {
         var result = simulator.Sequence()
             .AddMouseMovement((short)at.X, (short)at.Y)
             .AddMousePress(MouseButton.Button1)
             .AddMouseRelease(MouseButton.Button1)
+            .Simulate();
+        Check(result);
+    }
+
+    // Scroll turns the wheel at a point: up shows what is above, as the wheel does.
+    public static void Scroll((int X, int Y) at, string direction)
+    {
+        // SharpHook turns the wheel up or left for a positive rotation.
+        var (rotation, axis) = direction switch
+        {
+            "up" => (scrollTurn, MouseWheelScrollDirection.Vertical),
+            "down" => (-scrollTurn, MouseWheelScrollDirection.Vertical),
+            "left" => (scrollTurn, MouseWheelScrollDirection.Horizontal),
+            "right" => (-scrollTurn, MouseWheelScrollDirection.Horizontal),
+            _ => throw new UnreachableException(),
+        };
+        var result = simulator.Sequence()
+            .AddMouseMovement((short)at.X, (short)at.Y)
+            .AddMouseWheel((short)rotation, axis)
             .Simulate();
         Check(result);
     }
