@@ -16,6 +16,7 @@ static class Tools
     {
         ["device_state"] = new(DeviceState.Run),
         ["screen"] = new(new ReadScreen(elements).Run, Access.Accessibility),
+        ["tap"] = new(new Tap(elements).Run, Access.Accessibility),
     };
 
     static readonly JsonSerializerOptions json = new() { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower };
