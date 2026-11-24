@@ -1,12 +1,9 @@
-// Package tools holds the tools the model can call, one per file.
 package tools
 
 import (
 	"context"
 
-	"google.golang.org/adk/v2/agent"
-	"google.golang.org/adk/v2/tool"
-	"google.golang.org/adk/v2/tool/functiontool"
+	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/heyxenon/xenon/libxenon/network"
 )
@@ -21,20 +18,20 @@ type device struct {
 	network.State
 }
 
-// Devices lists the other devices in this network.
-func Devices(peers func(context.Context) ([]network.Peer, error)) (tool.Tool, error) {
-	return functiontool.New(functiontool.Config{
+// devices lists the other devices in this network.
+func devices(s *mcp.Server, peers func(context.Context) ([]network.Peer, error)) {
+	mcp.AddTool(s, &mcp.Tool{
 		Name:        "devices",
 		Description: "List the other devices in this network: name, whether it is online, and what it is. Use it for any question about the person's devices.",
-	}, func(ctx agent.Context, _ struct{}) (deviceList, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, deviceList, error) {
 		found, err := peers(ctx)
 		if err != nil {
-			return deviceList{}, err
+			return nil, deviceList{}, err
 		}
 		list := deviceList{Devices: make([]device, 0, len(found))}
 		for _, p := range found {
 			list.Devices = append(list.Devices, device{Name: p.Name, Online: p.Online, State: p.State})
 		}
-		return list, nil
+		return nil, list, nil
 	})
 }

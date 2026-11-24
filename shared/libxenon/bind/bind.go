@@ -15,9 +15,14 @@ import (
 	"time"
 	_ "time/tzdata" // iOS has no tz database Go can read
 
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"google.golang.org/adk/v2/tool"
+	"google.golang.org/adk/v2/tool/mcptoolset"
+
 	"github.com/heyxenon/xenon/libxenon"
 	"github.com/heyxenon/xenon/libxenon/network"
 	"github.com/heyxenon/xenon/libxenon/thinking"
+	"github.com/heyxenon/xenon/libxenon/tools"
 )
 
 // Host is what the app gives Go to hear from it.
@@ -34,6 +39,7 @@ type Xenon struct {
 	ctx    context.Context
 	cancel context.CancelFunc
 
+	tools    *mcp.Server
 	agent    *thinking.Agent // nil if no model is set or it failed to load
 	agentErr error
 
@@ -73,6 +79,11 @@ func New(settings string, host Host) (*Xenon, error) {
 	c.Network.State = d.State
 	ctx, cancel := context.WithCancel(context.Background())
 	x := &Xenon{host: host, config: c.Network, ctx: ctx, cancel: cancel, toolCalls: map[string]chan toolResult{}}
+	x.tools, err = tools.Server(d.Tools, x.runOnApp, x.peers)
+	if err != nil {
+		cancel()
+		return nil, err
+	}
 	if d.Model.Name != "" {
 		// A bad model setting shouldn't block the network; report it on the first ask.
 		x.agent, x.agentErr = x.newAgent(c.Thinking, d)
@@ -85,11 +96,11 @@ func (x *Xenon) newAgent(c thinking.Config, d device) (*thinking.Agent, error) {
 	if err != nil {
 		return nil, err
 	}
-	toolset, err := x.tools(d.Tools)
+	own, err := mcptoolset.New(mcptoolset.Config{Transport: ownTools{x}})
 	if err != nil {
 		return nil, err
 	}
-	c.Dir, c.Zone, c.Model, c.Tools = d.Dir, zone, d.Model, toolset
+	c.Dir, c.Zone, c.Model, c.Toolsets = d.Dir, zone, d.Model, []tool.Toolset{own}
 	return thinking.New(c)
 }
 
@@ -113,7 +124,11 @@ func (x *Xenon) Start() error {
 		}
 		return err
 	}
-	if err := node.Serve(http.NotFoundHandler()); err != nil {
+	mux := http.NewServeMux()
+	// Stateless, so there are no sessions to keep or time out.
+	mux.Handle("/mcp", mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return x.tools },
+		&mcp.StreamableHTTPOptions{Stateless: true}))
+	if err := node.Serve(mux); err != nil {
 		node.Close()
 		return err
 	}

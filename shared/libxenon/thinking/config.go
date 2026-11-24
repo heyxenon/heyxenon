@@ -17,10 +17,10 @@ type Config struct {
 	WaitSeconds    int     `json:"waitSeconds"`    // timeout for response headers
 	SilenceSeconds int     `json:"silenceSeconds"` // idle timeout while a turn runs
 
-	Dir   string         `json:"-"`
-	Zone  *time.Location `json:"-"` // Go's local zone is UTC on mobile
-	Model Model          `json:"-"`
-	Tools []tool.Tool    `json:"-"`
+	Dir      string         `json:"-"`
+	Zone     *time.Location `json:"-"` // Go's local zone is UTC on mobile
+	Model    Model          `json:"-"`
+	Toolsets []tool.Toolset `json:"-"`
 }
 
 // Model is a provider and model from catwalk, e.g. anthropic and claude-opus-5-5.
