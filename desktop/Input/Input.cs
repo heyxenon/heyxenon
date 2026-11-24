@@ -11,8 +11,9 @@ static class Input
 {
     static readonly EventSimulator simulator = EventSimulator.Create("xenon");
 
-    // A scroll turns the wheel five notches, as old xenon did. One notch is 120.
+    // A scroll turns the wheel five notches and a zoom three, as old xenon did. One notch is 120.
     const short scrollTurn = 5 * 120;
+    const short zoomTurn = 3 * 120;
 
     public static void Click((int X, int Y) at)
     {
@@ -56,6 +57,24 @@ static class Input
         var result = simulator.Sequence()
             .AddMouseMovement((short)at.X, (short)at.Y)
             .AddMouseWheel((short)rotation, axis)
+            .Simulate();
+        Check(result);
+    }
+
+    // Zoom turns the wheel with ctrl held, which is what a computer has instead of a pinch.
+    public static void Zoom((int X, int Y) at, string direction)
+    {
+        var rotation = direction switch
+        {
+            "in" => zoomTurn,
+            "out" => -zoomTurn,
+            _ => throw new UnreachableException(),
+        };
+        var result = simulator.Sequence()
+            .AddMouseMovement((short)at.X, (short)at.Y)
+            .AddKeyPress(KeyCode.VcLeftControl)
+            .AddMouseWheel((short)rotation)
+            .AddKeyRelease(KeyCode.VcLeftControl)
             .Simulate();
         Check(result);
     }
