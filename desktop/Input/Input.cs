@@ -24,6 +24,23 @@ static class Input
         Check(result);
     }
 
+    // Press presses a button at a point and holds it for hold, which is a long press.
+    public static async Task Press((int X, int Y) at, TimeSpan hold, bool right)
+    {
+        var button = MouseButton.Button1;
+        if (right)
+        {
+            button = MouseButton.Button2;
+        }
+        var down = simulator.Sequence()
+            .AddMouseMovement((short)at.X, (short)at.Y)
+            .AddMousePress(button)
+            .Simulate();
+        Check(down);
+        await Task.Delay(hold);
+        Check(simulator.SimulateMouseRelease(button));
+    }
+
     // Scroll turns the wheel at a point: up shows what is above, as the wheel does.
     public static void Scroll((int X, int Y) at, string direction)
     {

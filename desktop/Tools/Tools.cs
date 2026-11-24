@@ -18,6 +18,7 @@ static class Tools
         ["screen"] = new(new ReadScreen(elements).Run, Access.Accessibility),
         ["scroll"] = new(new Scroll(elements).Run, Access.Accessibility),
         ["tap"] = new(new Tap(elements).Run, Access.Accessibility),
+        ["tap_at"] = new(new TapAt(elements).Run, Access.Accessibility),
     };
 
     static readonly JsonSerializerOptions json = new() { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower };
