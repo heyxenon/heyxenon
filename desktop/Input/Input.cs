@@ -11,6 +11,10 @@ static class Input
 {
     static readonly EventSimulator simulator = EventSimulator.Create("xenon");
 
+    // A drag takes dragDuration unless the person says, moving dragStepsPerSecond times a second.
+    static readonly TimeSpan dragDuration = TimeSpan.FromSeconds(0.3);
+    const int dragStepsPerSecond = 60;
+
     // A scroll turns the wheel five notches and a zoom three, as old xenon did. One notch is 120.
     const short scrollTurn = 5 * 120;
     const short zoomTurn = 3 * 120;
@@ -40,6 +44,26 @@ static class Input
         Check(down);
         await Task.Delay(hold);
         Check(simulator.SimulateMouseRelease(button));
+    }
+
+    // Drag holds the left button down from one point to another, moving in even steps.
+    public static async Task Drag((int X, int Y) from, (int X, int Y) to, TimeSpan? duration)
+    {
+        var taking = duration ?? dragDuration;
+        var steps = Math.Max(1, (int)(taking.TotalSeconds * dragStepsPerSecond));
+        var down = simulator.Sequence()
+            .AddMouseMovement((short)from.X, (short)from.Y)
+            .AddMousePress(MouseButton.Button1)
+            .Simulate();
+        Check(down);
+        for (var step = 1; step <= steps; step++)
+        {
+            await Task.Delay(taking / steps);
+            var x = from.X + (to.X - from.X) * step / steps;
+            var y = from.Y + (to.Y - from.Y) * step / steps;
+            Check(simulator.SimulateMouseMovement((short)x, (short)y));
+        }
+        Check(simulator.SimulateMouseRelease(MouseButton.Button1));
     }
 
     // Scroll turns the wheel at a point: up shows what is above, as the wheel does.
