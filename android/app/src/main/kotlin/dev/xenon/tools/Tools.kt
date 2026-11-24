@@ -16,6 +16,7 @@ interface Tool {
 class Tools(context: Context) {
     private val all = listOf(
         DeviceState(context),
+        Ring(context),
         SetTimer(context),
     ).associateBy { it.name }
     val names = all.keys.toList()
