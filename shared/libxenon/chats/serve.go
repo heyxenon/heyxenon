@@ -4,25 +4,23 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/heyxenon/xenon/libxenon/network"
 )
 
-// Handler answers the other devices of the network, who reach it on
-// /chats/. Only the network's own devices get this far.
-//
-//	GET  /chats                   summarizes every chat (Summary)
-//	GET  /chats/{chat}/events     gives the chat's events from ?since= on
-//	POST /chats/{chat}/news       takes news of the caller's chat (News)
-//	POST /chats/{chat}/step       takes a step of the caller's running turn
-//	POST /chats/pull              catches up with the caller now
+// Handler serves the network's other devices on /chats/, which only the
+// network's own devices can reach.
 func (c *Chats) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /chats", c.serveSummaries)
 	mux.HandleFunc("GET /chats/{chat}/events", c.serveEvents)
 	mux.HandleFunc("POST /chats/{chat}/news", c.serveNews)
 	mux.HandleFunc("POST /chats/{chat}/step", c.serveStep)
+	mux.HandleFunc("POST /chats/{chat}/messages", c.serveMessage)
+	mux.HandleFunc("POST /chats/{chat}/stop", c.serveStop)
+	mux.HandleFunc("DELETE /chats/{chat}/queue/{message}", c.serveUnqueue)
 	mux.HandleFunc("POST /chats/pull", c.servePull)
 	return mux
 }
@@ -47,7 +45,7 @@ func (c *Chats) serveEvents(w http.ResponseWriter, r *http.Request) {
 
 func (c *Chats) serveNews(w http.ResponseWriter, r *http.Request) {
 	var news News
-	if err := json.NewDecoder(r.Body).Decode(&news); err != nil || news.Summary.Chat != r.PathValue("chat") {
+	if err := decode(w, r, &news); err != nil || news.Summary.Chat != r.PathValue("chat") {
 		http.Error(w, "That isn't news of this chat.", http.StatusBadRequest)
 		return
 	}
@@ -58,12 +56,32 @@ func (c *Chats) serveNews(w http.ResponseWriter, r *http.Request) {
 
 func (c *Chats) serveStep(w http.ResponseWriter, r *http.Request) {
 	var s relayedStep
-	if err := json.NewDecoder(r.Body).Decode(&s); err != nil {
+	if err := decode(w, r, &s); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 	c.takeStep(r.Context(), r.PathValue("chat"), network.Caller(r), s)
 	answer(w, struct{}{}, nil)
+}
+
+func (c *Chats) serveMessage(w http.ResponseWriter, r *http.Request) {
+	var h Handoff
+	if err := decode(w, r, &h); err != nil || h.Message.Chat != r.PathValue("chat") ||
+		h.Message.ID == "" || strings.TrimSpace(h.Message.Text) == "" {
+		http.Error(w, "That isn't a message for this chat.", http.StatusBadRequest)
+		return
+	}
+	answered, err := c.receive(r.Context(), network.Caller(r), h)
+	answer(w, answered, err)
+}
+
+func (c *Chats) serveStop(w http.ResponseWriter, r *http.Request) {
+	c.stopHere(r.PathValue("chat"))
+	answer(w, struct{}{}, nil)
+}
+
+func (c *Chats) serveUnqueue(w http.ResponseWriter, r *http.Request) {
+	answer(w, struct{}{}, c.unqueueHere(r.Context(), r.PathValue("chat"), r.PathValue("message")))
 }
 
 func (c *Chats) servePull(w http.ResponseWriter, r *http.Request) {
@@ -76,6 +94,14 @@ func (c *Chats) servePull(w http.ResponseWriter, r *http.Request) {
 // even if the caller stops waiting, so a catch-up isn't cut off halfway.
 func detached(r *http.Request) (context.Context, context.CancelFunc) {
 	return context.WithTimeout(context.WithoutCancel(r.Context()), catchUpWait)
+}
+
+// maxBody bounds what a peer sends in one call: news, a step or a message.
+const maxBody = 1 << 20
+
+// decode reads r's JSON body into v, if it isn't over maxBody.
+func decode(w http.ResponseWriter, r *http.Request, v any) error {
+	return json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBody)).Decode(v)
 }
 
 func answer(w http.ResponseWriter, v any, err error) {
