@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -10,19 +11,20 @@ sealed class Chat(Bind xenon)
 {
     sealed class Turn
     {
-        public readonly TextBlock Thought = new() { FontSize = 12, Foreground = Brushes.Gray, TextWrapping = TextWrapping.Wrap };
-        public readonly TextBlock Reply = new() { TextWrapping = TextWrapping.Wrap };
-        public readonly TextBlock Error = new() { Foreground = Brushes.Red, TextWrapping = TextWrapping.Wrap };
+        public readonly TextBlock Thought = new() { Classes = { "quiet" }, TextWrapping = TextWrapping.Wrap };
+        public readonly TextBlock Reply = new() { Classes = { "chat" }, TextWrapping = TextWrapping.Wrap };
+        public readonly TextBlock Error = new() { Classes = { "fail" }, TextWrapping = TextWrapping.Wrap };
     }
 
     readonly string id = Guid.NewGuid().ToString();
     readonly StackPanel turns = new() { Spacing = 12 };
-    readonly TextBox input = new() { PlaceholderText = "Message" };
-    readonly Button send = new() { Content = "Send" };
+    readonly TextBox input = new() { PlaceholderText = Words.AskHint };
+    readonly Button send = new() { Content = Words.Send, Classes = { "accent" } };
     Turn? running;
 
     public Control View(Action changeModel)
     {
+        AutomationProperties.SetName(input, Words.Ask);
         send.Click += (_, _) => SendOrStop();
         input.KeyDown += (_, e) =>
         {
@@ -31,7 +33,7 @@ sealed class Chat(Bind xenon)
                 SendOrStop();
             }
         };
-        var change = new Button { Content = "Change model" };
+        var change = new Button { Content = Words.ChangeModel };
         change.Click += (_, _) => changeModel();
         var row = new DockPanel { Margin = new(0, 8) };
         DockPanel.SetDock(send, Dock.Right);
@@ -63,13 +65,13 @@ sealed class Chat(Bind xenon)
         turns.Children.Add(new StackPanel
         {
             Spacing = 4,
-            Children = { new TextBlock { Text = message, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap }, turn.Thought, turn.Reply, turn.Error },
+            Children = { new TextBlock { Text = message, Classes = { "chat" }, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap }, turn.Thought, turn.Reply, turn.Error },
         });
         try
         {
             xenon.Call("ask", JsonSerializer.Serialize(new { chat = id, text = message }));
             running = turn;
-            send.Content = "Stop";
+            send.Content = Words.Stop;
         }
         catch (InvalidOperationException e)
         {
@@ -95,6 +97,6 @@ sealed class Chat(Bind xenon)
         }
         running.Error.Text = body.TryGetProperty("error", out var error) ? error.GetString() : null;
         running = null;
-        send.Content = "Send";
+        send.Content = Words.Send;
     }
 }

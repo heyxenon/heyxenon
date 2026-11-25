@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Media;
 
 namespace Xenon;
 
@@ -14,7 +15,7 @@ sealed class MainWindow : Window
     public MainWindow(Node node)
     {
         this.node = node;
-        Title = "xenon";
+        Title = Words.AppName;
         Width = 560;
         Height = 640;
         var page = new DockPanel { Margin = new Thickness(24) };
@@ -62,25 +63,25 @@ sealed class MainWindow : Window
         status.Children.Clear();
         if (node.Error != null)
         {
-            status.Children.Add(new TextBlock { Text = $"Couldn't join: {node.Error}." });
+            status.Children.Add(new TextBlock { Text = Words.CouldntJoin(node.Error), Classes = { "fail" }, TextWrapping = TextWrapping.Wrap });
         }
         else if (node.Link != null)
         {
-            var signIn = new Button { Content = "Sign in" };
+            var signIn = new Button { Content = Words.SignIn, Classes = { "accent" } };
             var url = new Uri(node.Link);
             signIn.Click += (_, _) => Launcher.LaunchUriAsync(url);
             status.Children.Add(signIn);
         }
         else if (node.Name == null)
         {
-            status.Children.Add(new TextBlock { Text = "Joining…" });
+            status.Children.Add(new TextBlock { Text = Words.Joining, Classes = { "quiet" } });
         }
         else
         {
-            status.Children.Add(new TextBlock { Text = $"This is {node.Name}", FontSize = 20 });
+            status.Children.Add(new TextBlock { Text = Words.ThisIs(node.Name), Classes = { "title" } });
             foreach (var peer in node.Peers)
             {
-                status.Children.Add(new TextBlock { Text = peer.Online ? $"{peer.Name} · online" : $"{peer.Name} · offline" });
+                status.Children.Add(new TextBlock { Text = peer.Online ? Words.Online(peer.Name) : Words.Offline(peer.Name) });
             }
         }
     }

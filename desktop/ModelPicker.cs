@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using GitCredentialManager;
 
@@ -32,10 +33,13 @@ static class ModelPicker
     public static Control View(Bind xenon, Action picked)
     {
         var providers = JsonSerializer.Deserialize<Provider[]>(xenon.Call("models", "{}"), web)!;
-        var provider = new ComboBox { PlaceholderText = "Provider", ItemsSource = providers.Select(p => p.Name).ToArray() };
-        var model = new ComboBox { PlaceholderText = "Model" };
-        var key = new TextBox { PlaceholderText = "API key", PasswordChar = '•' };
-        var save = new Button { Content = "Save" };
+        var provider = new ComboBox { PlaceholderText = Words.Provider, ItemsSource = providers.Select(p => p.Name).ToArray() };
+        var model = new ComboBox { PlaceholderText = Words.Model };
+        var key = new TextBox { PlaceholderText = Words.ApiKey, PasswordChar = '•' };
+        var save = new Button { Content = Words.Save, Classes = { "accent" } };
+        AutomationProperties.SetName(provider, Words.Provider);
+        AutomationProperties.SetName(model, Words.Model);
+        AutomationProperties.SetName(key, Words.ApiKey);
         provider.SelectionChanged += (_, _) => model.ItemsSource = providers[provider.SelectedIndex].Models.Select(m => m.Name).ToArray();
         save.Click += (_, _) =>
         {
@@ -52,7 +56,7 @@ static class ModelPicker
         return new StackPanel
         {
             Spacing = 8,
-            Children = { new TextBlock { Text = "Model", FontSize = 16 }, provider, model, key, save },
+            Children = { new TextBlock { Text = Words.Model, Classes = { "title" } }, provider, model, key, save },
         };
     }
 }

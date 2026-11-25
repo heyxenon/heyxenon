@@ -1,0 +1,148 @@
+<!-- xenon's look: the Fluent theme in old xenon's colours and type, following
+     the system's light or dark mode. Spacing uses old xenon's steps of 4, 8,
+     12, 16, 24 and 32. -->
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Xenon.App"
+             RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <!-- Each mode has the same keys. After its colours come Fluent's own
+             keys, set so that selections and placeholders stay readable,
+             accent buttons get their text colour, and a focused field gets
+             a blue edge. Keep both lists alike. -->
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="Canvas" Color="#FAFCFF" />
+          <SolidColorBrush x:Key="Card" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="Fill" Color="#E3E5E9" />
+          <SolidColorBrush x:Key="Line" Color="#DFE1E3" />
+          <SolidColorBrush x:Key="Ink" Color="#292B31" />
+          <SolidColorBrush x:Key="Quiet" Color="#60636A" />
+          <SolidColorBrush x:Key="Bubble" Color="#265BC4" />
+          <SolidColorBrush x:Key="OnBubble" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="Focus" Color="#2060E0" />
+          <SolidColorBrush x:Key="Ok" Color="#008542" />
+          <SolidColorBrush x:Key="Fail" Color="#DD2729" />
+          <SolidColorBrush x:Key="MarkBlue" Color="#2060E0" />
+          <SolidColorBrush x:Key="MarkInk" Color="#0A0A0B" />
+          <SolidColorBrush x:Key="OnAccent" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="Selection" Color="#402060E0" />
+          <StaticResource x:Key="SystemControlHighlightListAccentLowBrush" ResourceKey="Selection" />
+          <StaticResource x:Key="SystemControlHighlightListAccentMediumBrush" ResourceKey="Selection" />
+          <StaticResource x:Key="SystemControlHighlightListAccentHighBrush" ResourceKey="Selection" />
+          <StaticResource x:Key="ComboBoxItemBackgroundSelected" ResourceKey="Selection" />
+          <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="Selection" />
+          <StaticResource x:Key="ComboBoxItemBackgroundSelectedPressed" ResourceKey="Selection" />
+          <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="Card" />
+          <StaticResource x:Key="TextControlSelectionHighlightColor" ResourceKey="Selection" />
+          <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="Focus" />
+          <StaticResource x:Key="TextControlPlaceholderForeground" ResourceKey="Quiet" />
+          <StaticResource x:Key="TextControlPlaceholderForegroundPointerOver" ResourceKey="Quiet" />
+          <StaticResource x:Key="TextControlPlaceholderForegroundFocused" ResourceKey="Quiet" />
+          <StaticResource x:Key="ComboBoxPlaceHolderForeground" ResourceKey="Quiet" />
+          <StaticResource x:Key="AccentButtonForeground" ResourceKey="OnAccent" />
+          <StaticResource x:Key="AccentButtonForegroundPointerOver" ResourceKey="OnAccent" />
+          <StaticResource x:Key="AccentButtonForegroundPressed" ResourceKey="OnAccent" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="Canvas" Color="#0E0F12" />
+          <SolidColorBrush x:Key="Card" Color="#17181C" />
+          <SolidColorBrush x:Key="Fill" Color="#2B2D33" />
+          <SolidColorBrush x:Key="Line" Color="#2C2E33" />
+          <SolidColorBrush x:Key="Ink" Color="#E8E9ED" />
+          <SolidColorBrush x:Key="Quiet" Color="#B6B7BA" />
+          <SolidColorBrush x:Key="Bubble" Color="#1E3A6B" />
+          <SolidColorBrush x:Key="OnBubble" Color="#DCE8FF" />
+          <SolidColorBrush x:Key="Focus" Color="#528DFF" />
+          <SolidColorBrush x:Key="Ok" Color="#2AB463" />
+          <SolidColorBrush x:Key="Fail" Color="#F3413C" />
+          <SolidColorBrush x:Key="MarkBlue" Color="#5B8CFF" />
+          <SolidColorBrush x:Key="MarkInk" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="OnAccent" Color="#0E0F12" />
+          <SolidColorBrush x:Key="Selection" Color="#59528DFF" />
+          <StaticResource x:Key="SystemControlHighlightListAccentLowBrush" ResourceKey="Selection" />
+          <StaticResource x:Key="SystemControlHighlightListAccentMediumBrush" ResourceKey="Selection" />
+          <StaticResource x:Key="SystemControlHighlightListAccentHighBrush" ResourceKey="Selection" />
+          <StaticResource x:Key="ComboBoxItemBackgroundSelected" ResourceKey="Selection" />
+          <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="Selection" />
+          <StaticResource x:Key="ComboBoxItemBackgroundSelectedPressed" ResourceKey="Selection" />
+          <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="Card" />
+          <StaticResource x:Key="TextControlSelectionHighlightColor" ResourceKey="Selection" />
+          <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="Focus" />
+          <StaticResource x:Key="TextControlPlaceholderForeground" ResourceKey="Quiet" />
+          <StaticResource x:Key="TextControlPlaceholderForegroundPointerOver" ResourceKey="Quiet" />
+          <StaticResource x:Key="TextControlPlaceholderForegroundFocused" ResourceKey="Quiet" />
+          <StaticResource x:Key="ComboBoxPlaceHolderForeground" ResourceKey="Quiet" />
+          <StaticResource x:Key="AccentButtonForeground" ResourceKey="OnAccent" />
+          <StaticResource x:Key="AccentButtonForegroundPointerOver" ResourceKey="OnAccent" />
+          <StaticResource x:Key="AccentButtonForegroundPressed" ResourceKey="OnAccent" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+
+      <!-- Fluent's own corners, rounder as in old xenon, and placeholders
+           as easy to read as captions. -->
+      <CornerRadius x:Key="ControlCornerRadius">10</CornerRadius>
+      <CornerRadius x:Key="OverlayCornerRadius">8</CornerRadius>
+      <x:Double x:Key="TextControlPlaceholderOpacity">1</x:Double>
+
+      <CornerRadius x:Key="CardCornerRadius">16</CornerRadius>
+      <!-- A speech bubble: round but for the corner nearest the speaker. -->
+      <CornerRadius x:Key="BubbleCornerRadius">20,20,4,20</CornerRadius>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <!-- Accent is old xenon's "strong" colour, a shade off Ink: dark
+             buttons in light mode, light ones in dark mode. RegionColor is
+             the window's Canvas and BaseHigh the text's Ink; change them
+             with those. -->
+        <ColorPaletteResources x:Key="Light" Accent="#2B2E33" RegionColor="#FAFCFF" BaseHigh="#292B31" />
+        <ColorPaletteResources x:Key="Dark" Accent="#E8E9ED" RegionColor="#0E0F12" BaseHigh="#E8E9ED" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+
+    <!-- Type: body text is Fluent's 14; these classes set the rest. -->
+    <Style Selector="TextBlock.caption">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{DynamicResource Quiet}" />
+    </Style>
+    <Style Selector="TextBlock.quiet">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Foreground" Value="{DynamicResource Quiet}" />
+    </Style>
+    <Style Selector="TextBlock.chat">
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="LineHeight" Value="24" />
+    </Style>
+    <Style Selector="TextBlock.title">
+      <Setter Property="FontSize" Value="20" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="AutomationProperties.HeadingLevel" Value="1" />
+    </Style>
+    <Style Selector="TextBlock.display">
+      <Setter Property="FontSize" Value="28" />
+    </Style>
+    <!-- An error is read out as it appears. -->
+    <Style Selector="TextBlock.fail">
+      <Setter Property="Foreground" Value="{DynamicResource Fail}" />
+      <Setter Property="AutomationProperties.LiveSetting" Value="Polite" />
+    </Style>
+
+    <!-- A list that drops down is named after its box, not "Popup". -->
+    <Style Selector="ComboBox /template/ Popup">
+      <Setter Property="AutomationProperties.Name" Value="{Binding $parent[ComboBox].(AutomationProperties.Name)}" />
+    </Style>
+
+    <!-- A card groups related rows on the canvas. -->
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource Card}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{StaticResource CardCornerRadius}" />
+      <Setter Property="Padding" Value="16" />
+    </Style>
+  </Application.Styles>
+</Application>
