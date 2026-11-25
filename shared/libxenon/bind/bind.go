@@ -177,6 +177,11 @@ func (x *Xenon) Start() error {
 	config := x.config
 	x.mu.Unlock()
 	node, err := network.Up(x.ctx, config)
+	if err != nil {
+		// Off the network, the device answers its chats on its own; on it,
+		// it first catches up with the others.
+		x.chats.Ready()
+	}
 	// No internet or no server yet: Up gave up waiting, so try again.
 	for err != nil && !errors.Is(err, network.ErrSignIn) && x.ctx.Err() == nil {
 		time.Sleep(time.Second)
@@ -205,6 +210,7 @@ func (x *Xenon) Start() error {
 	routes := http.NewServeMux()
 	buddy.Routes(routes)
 	screen.Routes(routes)
+	x.chats.Routes(routes)
 	// Stateless, so there are no sessions to keep or time out.
 	routes.Handle("/mcp", mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return x.tools },
 		&mcp.StreamableHTTPOptions{Stateless: true}))
@@ -225,15 +231,17 @@ func (x *Xenon) Start() error {
 	node.SetState(func(s *network.State) { s.Buddy, s.Presses = app.Buddy, app.Presses })
 	x.mu.Unlock()
 
+	x.chats.Join(x.ctx, node, config.PeerPort)
 	x.send("up", node)
 	node.OnPeers(func(peers []network.Peer) {
 		own := node.StateOf(node.Name)
 		x.send("peers", peers)
 		x.send("state", own)
 		x.send("control", control.ViewOf(node.Name, own, peers))
+		x.chats.SeePeers(peers)
 	})
 	node.OnRemoved(func() {
-		node.Forget(x.config)
+		x.forget(node)
 		x.send("removed", nil)
 	})
 	return nil
@@ -254,6 +262,19 @@ func (x *Xenon) Stop() {
 		x.buddy.Close()
 	}
 	x.chats.Close()
+}
+
+// forget ends a device that is off the network for good, signed out or
+// removed. Its chats go with it, it lets go of whatever it controls, watches
+// or shares, and its folder is deleted once the databases in it are closed.
+func (x *Xenon) forget(node *network.Node) error {
+	x.chats.Close()
+	x.mu.Lock()
+	x.controller.Close()
+	x.screen.Close()
+	x.buddy.Close()
+	x.mu.Unlock()
+	return node.Forget(x.config)
 }
 
 // Call runs one named call with JSON in and JSON out.
@@ -298,7 +319,7 @@ func (x *Xenon) Call(name, args string) (string, error) {
 		})
 		return "{}", err
 	case "leave":
-		return "{}", node.Leave(x.ctx, x.config)
+		return "{}", x.leave(node, args)
 	}
 	if do := controlCall(x.ctx, name, buddy, controller); do != nil {
 		return do(args)
