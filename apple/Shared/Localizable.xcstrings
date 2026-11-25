@@ -1,12 +1,32 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ went offline while answering." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ went offline while answering."
+          }
+        }
+      }
+    },
     "A cloud service gets what you ask, and what xenon reads to answer." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "A cloud service gets what you ask, and what xenon reads to answer."
+          }
+        }
+      }
+    },
+    "A device went offline while answering." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A device went offline while answering."
           }
         }
       }
@@ -73,12 +93,52 @@
         }
       }
     },
+    "Answering" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answering"
+          }
+        }
+      }
+    },
     "API key" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "API key"
+          }
+        }
+      }
+    },
+    "Ask xenon…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask xenon…"
+          }
+        }
+      }
+    },
+    "Chats" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chats"
+          }
+        }
+      }
+    },
+    "Choose a model" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a model"
           }
         }
       }
@@ -103,6 +163,16 @@
         }
       }
     },
+    "Couldn't delete the chat: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't delete the chat: %@"
+          }
+        }
+      }
+    },
     "Couldn't join your network" : {
       "localizations" : {
         "en" : {
@@ -113,12 +183,82 @@
         }
       }
     },
+    "Couldn't load the chats: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't load the chats: %@"
+          }
+        }
+      }
+    },
+    "Couldn't open this chat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't open this chat"
+          }
+        }
+      }
+    },
     "Couldn't save the API key: %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't save the API key: %@"
+          }
+        }
+      }
+    },
+    "Couldn't send: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't send: %@"
+          }
+        }
+      }
+    },
+    "Couldn't stop: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't stop: %@"
+          }
+        }
+      }
+    },
+    "Couldn't take it back: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't take it back: %@"
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        }
+      }
+    },
+    "Delete this chat?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this chat?"
           }
         }
       }
@@ -143,6 +283,36 @@
         }
       }
     },
+    "Don't send “%@”" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't send “%@”"
+          }
+        }
+      }
+    },
+    "First, choose the model xenon thinks with." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First, choose the model xenon thinks with."
+          }
+        }
+      }
+    },
+    "It goes from all your devices." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It goes from all your devices."
+          }
+        }
+      }
+    },
     "Joining your network…" : {
       "localizations" : {
         "en" : {
@@ -163,22 +333,32 @@
         }
       }
     },
-    "Message" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Message"
-          }
-        }
-      }
-    },
     "Model" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Model"
+          }
+        }
+      }
+    },
+    "New chat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New chat"
+          }
+        }
+      }
+    },
+    "No chats yet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No chats yet"
           }
         }
       }
@@ -303,6 +483,26 @@
         }
       }
     },
+    "Sending" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending"
+          }
+        }
+      }
+    },
+    "Sending…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending…"
+          }
+        }
+      }
+    },
     "Sign in" : {
       "localizations" : {
         "en" : {
@@ -353,12 +553,32 @@
         }
       }
     },
+    "Stopped." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopped."
+          }
+        }
+      }
+    },
     "This is %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "This is %@"
+          }
+        }
+      }
+    },
+    "Thought it through" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thought it through"
           }
         }
       }
@@ -373,12 +593,84 @@
         }
       }
     },
+    "Used %lld tools" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Used %lld tool"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Used %lld tools"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Waiting" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting"
+          }
+        }
+      }
+    },
+    "Waiting · from %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting · from %@"
+          }
+        }
+      }
+    },
+    "What should xenon do?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What should xenon do?"
+          }
+        }
+      }
+    },
+    "Working on it" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Working on it"
+          }
+        }
+      }
+    },
     "xenon" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "xenon"
+          }
+        }
+      }
+    },
+    "xenon couldn't finish that." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "xenon couldn't finish that."
           }
         }
       }
@@ -399,6 +691,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "xenon needs %@"
+          }
+        }
+      }
+    },
+    "xenon needs %@. Allow it, then continue." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "xenon needs %@. Allow it, then continue."
+          }
+        }
+      }
+    },
+    "xenon: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "xenon: %@"
+          }
+        }
+      }
+    },
+    "You: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You: %@"
           }
         }
       }

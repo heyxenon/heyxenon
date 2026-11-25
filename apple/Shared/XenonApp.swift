@@ -95,13 +95,14 @@ final class Device: NSObject, BindHostProtocol {
     var name: String?
     var peers: [Peer] = []
     var needsModel = false // until a model and its key are saved
-    let chat = Chat()
+    let chats = Chats()
     let gate = Gate()
     @ObservationIgnored private var xenon: BindXenon?
     @ObservationIgnored private var knownModels: [Provider] = []
 
     override init() {
         super.init()
+        chats.gate = gate
         start()
     }
 
@@ -128,7 +129,7 @@ final class Device: NSObject, BindHostProtocol {
             return
         }
         self.xenon = xenon
-        chat.xenon = xenon
+        chats.xenon = xenon
         Thread {
             do {
                 try xenon.start()
@@ -216,12 +217,13 @@ final class Device: NSObject, BindHostProtocol {
             case "up":
                 link = nil
                 name = (try? JSONSerialization.jsonObject(with: body) as? [String: Any])?["Name"] as? String
+                chats.thisDevice = name ?? ""
             case "peers":
                 peers = (try? JSONDecoder().decode([Peer].self, from: body)) ?? []
             case "removed":
                 restart()
-            case "step", "done":
-                chat.onEvent(topic ?? "", body)
+            case "chats", "history", "step", "turn", "queue":
+                chats.onEvent(topic ?? "", body)
             case "tool":
                 runTool(body)
             default:

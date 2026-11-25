@@ -1,7 +1,7 @@
 import SwiftUI
 
 // MainView is Xenon's window: signing in and joining the network, and once
-// this device is on it, the devices and the chat.
+// this device is on it, the chats and the devices.
 struct MainView: View {
     let device: Device
 
@@ -68,36 +68,34 @@ private struct JoinFailed: View {
 }
 
 // Joined is the window once this device is on the network: a sidebar of
-// pages, and the page picked in it. On iPhone the sidebar is a list that
-// the pages open from, and the chat shows first.
+// pages and chats, and the one picked in it. On iPhone the sidebar is a list
+// that they open from, and a new chat shows first.
 private struct Joined: View {
-    enum Page: Hashable {
-        case devices, model
-    }
-
     let device: Device
     @State private var page: Page?
     @State private var column = NavigationSplitViewColumn.detail
 
     var body: some View {
         NavigationSplitView(preferredCompactColumn: $column) {
-            List(selection: $page) {
-                NavigationLink(value: Page.devices) {
-                    Label("Devices", systemImage: "laptopcomputer.and.iphone")
-                }
-                NavigationLink(value: Page.model) {
-                    Label("Model", systemImage: "cpu")
-                }
-            }
-            .navigationTitle("xenon")
+            Sidebar(chats: device.chats, page: $page, newChat: newChat)
         } detail: {
             switch page {
             case .devices:
                 DevicesPage(name: device.name ?? "", peers: device.peers)
             case .model:
                 ModelPicker(models: device.models, provider: device.provider, model: device.model, keySaved: !device.needsModel, onPicked: device.use)
-            case nil:
-                chat
+            case .chat, nil:
+                // One case for both, so a new chat stays the same view once
+                // its first message gives it an ID.
+                ChatView(chats: device.chats, gate: device.gate, needsModel: device.needsModel) { page = .model }
+                    .navigationTitle(chatTitle)
+                    #if os(iOS)
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        // The sidebar's New chat is a screen away on iPhone.
+                        Button("New chat", systemImage: "square.and.pencil", action: newChat)
+                    }
+                    #endif
             }
         }
         .onAppear {
@@ -105,12 +103,37 @@ private struct Joined: View {
                 page = .model
             }
         }
+        .task { await device.chats.loadList() }
+        .onChange(of: page, initial: true) {
+            // No page doesn't clear the chat on screen: on iPhone, going back
+            // to the sidebar picks none. New chat clears it.
+            if case .chat(let id) = page {
+                device.chats.show(id)
+            }
+        }
+        .onChange(of: device.chats.open.id) { _, id in
+            // The new chat on screen got its ID from its first message.
+            if !id.isEmpty && page == nil {
+                page = .chat(id)
+            }
+        }
+        .onChange(of: device.chats.list.map(\.id)) { before, now in
+            // The chat on screen was deleted, maybe on another device.
+            if case .chat(let id) = page, before.contains(id), !now.contains(id) {
+                newChat()
+            }
+        }
     }
 
-    private var chat: some View {
-        ChatView(chat: device.chat, gate: device.gate)
-            .padding(Space.xl)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(Color.canvas)
+    private var chatTitle: Text {
+        let open = device.chats.open
+        let title = device.chats.list.first { $0.id == open.id }?.title ?? ""
+        return title.isEmpty ? Text("New chat") : Text(title)
+    }
+
+    private func newChat() {
+        device.chats.show(nil)
+        page = nil
+        column = .detail
     }
 }
