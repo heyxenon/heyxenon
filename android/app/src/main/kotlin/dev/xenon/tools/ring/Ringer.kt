@@ -27,12 +27,13 @@ object Ringer {
     // title is what the ringing screen says while ringing, or null.
     val title: StateFlow<String?> = ringing.asStateFlow()
 
-    // start rings, even on silent, and shows the ringing screen with who asked.
+    // start rings, even on silent, and shows the ringing screen with the
+    // device that asked.
     @Synchronized
     fun start(context: Context, from: String) {
         stop(context)
         play(context)
-        val title = if (from.isEmpty()) context.getString(R.string.ringing) else context.getString(R.string.ringing_from, from)
+        val title = context.getString(R.string.ringing_for, from.ifEmpty { context.getString(R.string.ringing_another) })
         ringing.value = title
         notify(context, title)
     }

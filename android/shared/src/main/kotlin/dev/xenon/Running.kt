@@ -30,6 +30,7 @@ class Running : Service() {
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.presence_online)
             .setContentTitle(getString(R.string.running))
+            .setContentText(getString(R.string.running_why))
             .setContentIntent(open)
             .build()
     }

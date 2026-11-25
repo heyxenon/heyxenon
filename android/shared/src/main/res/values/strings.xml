@@ -71,15 +71,18 @@
     <string name="chat_continue_message">Continue.</string>
 
     <!-- Ringing -->
-    <string name="ring_channel">Ringing</string>
-    <string name="ringing">xenon is ringing</string>
-    <string name="ringing_from">%1$s is ringing this phone</string>
+    <string name="ring_channel">Find my device</string>
+    <!-- %1$s is the device that rang this one. -->
+    <string name="ringing_for">Ringing for %1$s</string>
+    <string name="ringing_another">another device</string>
 
     <!-- Notices -->
     <string name="running_channel">Running in the background</string>
     <string name="running">xenon is on</string>
-    <string name="access_channel">Access</string>
+    <string name="running_why">So your other devices can reach this one.</string>
+    <string name="access_channel">Permissions</string>
     <string name="access_needed">xenon needs %1$s</string>
+    <string name="access_tap">Tap to allow.</string>
 
     <string name="accessibility_description">Lets xenon read what is on your screen, and tap, swipe and type when you ask it to.</string>
 </resources>

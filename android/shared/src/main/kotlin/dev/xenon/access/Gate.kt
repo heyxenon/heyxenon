@@ -60,6 +60,7 @@ class Gate(private val context: Context, private val screen: Class<out Activity>
         val notice = Notification.Builder(context, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle(context.getString(R.string.access_needed, lacking.what))
+            .setContentText(context.getString(R.string.access_tap))
             .setContentIntent(PendingIntent.getActivity(context, 0, ask, PendingIntent.FLAG_IMMUTABLE))
             .setAutoCancel(true)
             .build()
