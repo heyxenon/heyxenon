@@ -6,6 +6,9 @@ packages:
   Valet:
     url: https://github.com/square/Valet
     from: 5.1.0
+  Subprocess:
+    url: https://github.com/swiftlang/swift-subprocess
+    exactVersion: 1.0.2
 targetTemplates:
   App:
     type: application
@@ -25,11 +28,13 @@ targetTemplates:
       path: build/Info-${target_name}.plist
       properties:
         CFBundleDisplayName: Xenon
-        UILaunchScreen: {}
 targets:
   XenonMac:
     platform: macOS
     templates: [App]
+    dependencies:
+      # run_command and run_shortcut stop a program with all it started.
+      - package: Subprocess
     settings:
       base:
         PRODUCT_NAME: Xenon
@@ -38,6 +43,16 @@ targets:
   XenonPhone:
     platform: iOS
     templates: [App]
+    info:
+      properties:
+        UILaunchScreen: {}
+        # The Shortcuts app calls back to xenon://shortcut/… with a shortcut's text.
+        CFBundleURLTypes:
+          - CFBundleURLSchemes: [xenon]
+        NSCalendarsFullAccessUsageDescription: Xenon reads and adds events when you ask.
+        NSRemindersFullAccessUsageDescription: Xenon reads and adds reminders when you ask.
+        NSContactsUsageDescription: Xenon finds people when you ask.
+        NSLocationWhenInUseUsageDescription: Xenon tells you where you are when you ask.
     settings:
       base:
         PRODUCT_NAME: Xenon

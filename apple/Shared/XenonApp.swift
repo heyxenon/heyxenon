@@ -1,18 +1,67 @@
 import SwiftUI
 import Xenon
+#if os(macOS)
+import ServiceManagement
+#endif
 
 @main
 struct XenonApp: App {
     @State private var device = Device()
 
+    #if os(macOS)
+    // On the Mac, xenon keeps running in the menu bar after its window closes.
+    var body: some Scene {
+        Window("Xenon", id: "xenon") {
+            MainView(device: device)
+                .task { await askToOpenAtLogin() }
+        }
+        MenuBarExtra("Xenon", systemImage: "sparkle") {
+            MenuBarItems()
+        }
+    }
+    #else
     var body: some Scene {
         WindowGroup {
-            Screen(device: device)
+            MainView(device: device)
+                .onOpenURL(perform: RunShortcut.returned)
+        }
+    }
+    #endif
+}
+
+#if os(macOS)
+// askToOpenAtLogin asks the person once whether xenon opens at login, so the
+// Mac's tools stay reachable from their other devices. When registering
+// fails, it asks again next launch.
+@MainActor
+private func askToOpenAtLogin() async {
+    guard !UserDefaults.standard.bool(forKey: "askedToOpenAtLogin") else { return }
+    if await allowed("Open Xenon when you log in, so your other devices can reach this Mac?") {
+        do {
+            try SMAppService.mainApp.register()
+        } catch {
+            return
+        }
+    }
+    UserDefaults.standard.set(true, forKey: "askedToOpenAtLogin")
+}
+
+struct MenuBarItems: View {
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        Button("Open Xenon") {
+            openWindow(id: "xenon")
+            NSApp.activate()
+        }
+        Button("Quit Xenon") {
+            NSApp.terminate(nil)
         }
     }
 }
+#endif
 
-struct Screen: View {
+struct MainView: View {
     let device: Device
 
     var body: some View {
@@ -33,7 +82,7 @@ struct Screen: View {
             if device.choosing {
                 ModelPicker(providers: device.models(), onPicked: device.use)
             } else {
-                ChatView(chat: device.chat) { device.choosing = true }
+                ChatView(chat: device.chat, gate: device.gate) { device.choosing = true }
             }
         }
         .padding(24)
@@ -61,6 +110,7 @@ final class Device: NSObject, BindHostProtocol {
     var peers: [Peer] = []
     var choosing = false
     let chat = Chat()
+    let gate = Gate()
     @ObservationIgnored private var xenon: BindXenon?
 
     override init() {
@@ -76,6 +126,7 @@ final class Device: NSObject, BindHostProtocol {
             "kind": kind,
             "platform": platform,
             "zone": TimeZone.current.identifier,
+            "tools": Tools.names,
         ]
         let picked = UserDefaults.standard
         if let provider = picked.string(forKey: "provider"), let key = try? keys.string(forKey: provider) {
@@ -116,6 +167,38 @@ final class Device: NSObject, BindHostProtocol {
         start()
     }
 
+    // runTool answers a "tool" event with the tool's result or error. Go also
+    // asks "allow" this way; it isn't a tool in the catalogue.
+    private func runTool(_ body: Data) {
+        guard let call = try? JSONSerialization.jsonObject(with: body) as? [String: Any],
+              let id = call["id"] as? String, let name = call["name"] as? String else { return }
+        Task { @MainActor in
+            var answer: [String: Any] = ["id": id]
+            do {
+                if name == "allow" {
+                    answer["result"] = try allowFiles()
+                } else {
+                    answer["result"] = try await Tools.run(name, call["arguments"] as? [String: Any] ?? [:], gate: gate)
+                }
+            } catch {
+                answer["error"] = error.localizedDescription
+            }
+            let json = try! JSONSerialization.data(withJSONObject: answer)
+            _ = try? xenon?.call("result", args: String(decoding: json, as: UTF8.self))
+        }
+    }
+
+    // allowFiles answers Go before it uses a file outside xenon's folder.
+    // macOS asks the person for each protected folder by itself; an iPhone app
+    // only has its own folder.
+    private func allowFiles() throws -> [String: Any] {
+        #if os(macOS)
+        return [:]
+        #else
+        throw ToolError("This iPhone only lets Xenon use its own folder.")
+        #endif
+    }
+
     func event(_ topic: String?, body: String?) {
         let body = Data((body ?? "").utf8)
         DispatchQueue.main.async { [self] in
@@ -133,6 +216,8 @@ final class Device: NSObject, BindHostProtocol {
                 start() // signs in again
             case "step", "done":
                 chat.onEvent(topic ?? "", body)
+            case "tool":
+                runTool(body)
             default:
                 break
             }
