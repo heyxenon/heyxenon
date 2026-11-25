@@ -1,26 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%@ · offline" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · offline"
-          }
-        }
-      }
-    },
-    "%@ · online" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · online"
-          }
-        }
-      }
-    },
     "Accessibility" : {
       "localizations" : {
         "en" : {
@@ -123,12 +103,22 @@
         }
       }
     },
-    "Couldn't join: %@" : {
+    "Couldn't join your network" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn't join: %@"
+            "value" : "Couldn't join your network"
+          }
+        }
+      }
+    },
+    "Devices" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devices"
           }
         }
       }
@@ -143,12 +133,12 @@
         }
       }
     },
-    "Joining…" : {
+    "Joining your network…" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Joining…"
+            "value" : "Joining your network…"
           }
         }
       }
@@ -173,6 +163,36 @@
         }
       }
     },
+    "No other devices yet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No other devices yet"
+          }
+        }
+      }
+    },
+    "Offline" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offline"
+          }
+        }
+      }
+    },
+    "Online" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Online"
+          }
+        }
+      }
+    },
     "Open xenon" : {
       "localizations" : {
         "en" : {
@@ -189,6 +209,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open xenon when you log in, so your other devices can reach this Mac?"
+          }
+        }
+      }
+    },
+    "Other devices" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other devices"
           }
         }
       }
@@ -263,6 +293,36 @@
         }
       }
     },
+    "Sign in on each of your devices to join them together. Then ask xenon from any of them." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in on each of your devices to join them together. Then ask xenon from any of them."
+          }
+        }
+      }
+    },
+    "Sign in to xenon" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to xenon"
+          }
+        }
+      }
+    },
+    "Sign in to xenon on your other devices, and ask xenon from any of them." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to xenon on your other devices, and ask xenon from any of them."
+          }
+        }
+      }
+    },
     "Stop" : {
       "localizations" : {
         "en" : {
@@ -279,6 +339,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This is %@"
+          }
+        }
+      }
+    },
+    "Try again" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
           }
         }
       }
@@ -329,6 +399,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "your location"
+          }
+        }
+      }
+    },
+    "Your other devices see it by this name." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your other devices see it by this name."
           }
         }
       }

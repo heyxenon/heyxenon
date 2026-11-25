@@ -15,6 +15,7 @@ struct XenonApp: App {
             MainView(device: device)
                 .task { await askToOpenAtLogin() }
         }
+        .defaultSize(width: 900, height: 640)
         MenuBarExtra("xenon", systemImage: "sparkle") {
             MenuBarItems()
         }
@@ -61,47 +62,29 @@ struct MenuBarItems: View {
 }
 #endif
 
-struct MainView: View {
-    let device: Device
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Space.s) {
-            if let error = device.error {
-                Text("Couldn't join: \(error)")
-            } else if let link = device.link {
-                Link("Sign in", destination: link)
-                    .buttonStyle(.borderedProminent)
-            } else if let name = device.name {
-                Text("This is \(name)").font(.title2)
-                ForEach(device.peers) { peer in
-                    Text(peer.online ? "\(peer.name) · online" : "\(peer.name) · offline")
-                }
-            } else {
-                Text("Joining…")
-            }
-            if device.choosing {
-                ModelPicker(providers: device.models(), onPicked: device.use)
-            } else {
-                ChatView(chat: device.chat, gate: device.gate) { device.choosing = true }
-            }
-        }
-        .padding(Space.xl)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Color.canvas)
-        .tint(.accent)
-    }
-}
-
 // Device runs xenon on this device and keeps what the screen shows.
 @Observable
 final class Device: NSObject, BindHostProtocol {
     struct Peer: Decodable, Identifiable {
         let name: String
+        let os: String // as Tailscale names it: "macOS", "iOS", "android", "windows"…
         let online: Bool
         var id: String { name }
 
+        // symbol is the SF Symbol for the kind of device it is.
+        var symbol: String {
+            switch os {
+            case "macOS": "laptopcomputer"
+            case "iOS": "iphone"
+            case "android": "candybarphone"
+            case "windows", "linux": "desktopcomputer"
+            default: "display"
+            }
+        }
+
         enum CodingKeys: String, CodingKey {
             case name = "Name"
+            case os = "OS"
             case online = "Online"
         }
     }
@@ -164,6 +147,14 @@ final class Device: NSObject, BindHostProtocol {
         UserDefaults.standard.set(provider, forKey: "provider")
         UserDefaults.standard.set(model, forKey: "model")
         choosing = false
+        restart()
+    }
+
+    // restart starts xenon afresh: after a new model, to try joining again,
+    // or to sign in again once this device has left the network.
+    func restart() {
+        error = nil
+        link = nil
         name = nil
         xenon?.stop()
         start()
@@ -213,9 +204,7 @@ final class Device: NSObject, BindHostProtocol {
             case "peers":
                 peers = (try? JSONDecoder().decode([Peer].self, from: body)) ?? []
             case "removed":
-                name = nil
-                xenon?.stop()
-                start() // signs in again
+                restart()
             case "step", "done":
                 chat.onEvent(topic ?? "", body)
             case "tool":
