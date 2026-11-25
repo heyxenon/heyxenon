@@ -11,11 +11,11 @@ struct XenonApp: App {
     #if os(macOS)
     // On the Mac, xenon keeps running in the menu bar after its window closes.
     var body: some Scene {
-        Window("Xenon", id: "xenon") {
+        Window("xenon", id: "xenon") {
             MainView(device: device)
                 .task { await askToOpenAtLogin() }
         }
-        MenuBarExtra("Xenon", systemImage: "sparkle") {
+        MenuBarExtra("xenon", systemImage: "sparkle") {
             MenuBarItems()
         }
     }
@@ -36,7 +36,7 @@ struct XenonApp: App {
 @MainActor
 private func askToOpenAtLogin() async {
     guard !UserDefaults.standard.bool(forKey: "askedToOpenAtLogin") else { return }
-    if await allowed("Open Xenon when you log in, so your other devices can reach this Mac?") {
+    if await allowed("Open xenon when you log in, so your other devices can reach this Mac?") {
         do {
             try SMAppService.mainApp.register()
         } catch {
@@ -50,11 +50,11 @@ struct MenuBarItems: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        Button("Open Xenon") {
+        Button("Open xenon") {
             openWindow(id: "xenon")
             NSApp.activate()
         }
-        Button("Quit Xenon") {
+        Button("Quit xenon") {
             NSApp.terminate(nil)
         }
     }
@@ -65,7 +65,7 @@ struct MainView: View {
     let device: Device
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Space.s) {
             if let error = device.error {
                 Text("Couldn't join: \(error)")
             } else if let link = device.link {
@@ -85,8 +85,10 @@ struct MainView: View {
                 ChatView(chat: device.chat, gate: device.gate) { device.choosing = true }
             }
         }
-        .padding(24)
+        .padding(Space.xl)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(Color.canvas)
+        .tint(.accent)
     }
 }
 

@@ -67,18 +67,18 @@ struct ChatView: View {
     @State private var text = ""
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Space.s) {
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 12) {
+                LazyVStack(alignment: .leading, spacing: Space.m) {
                     ForEach(chat.turns) { turn in
-                        VStack(alignment: .leading, spacing: 4) {
+                        VStack(alignment: .leading, spacing: Space.xs) {
                             Text(turn.text).bold()
                             if !turn.thought.isEmpty {
                                 Text(turn.thought).font(.footnote).foregroundStyle(.secondary)
                             }
                             Text(turn.reply)
                             if let error = turn.error {
-                                Text(error).foregroundStyle(.red)
+                                Text(error).foregroundStyle(Color.fail)
                             }
                         }
                     }
@@ -133,7 +133,7 @@ struct ModelPicker: View {
     @State private var failure: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Space.s) {
             Text("Model").font(.headline)
             Picker("Provider", selection: $provider) {
                 Text("Choose…").tag(String?.none)
@@ -157,7 +157,7 @@ struct ModelPicker: View {
             }
             .disabled(provider == nil || model == nil || key.isEmpty)
             if let failure {
-                Text(failure).foregroundStyle(.red)
+                Text(failure).foregroundStyle(Color.fail)
             }
         }
     }
