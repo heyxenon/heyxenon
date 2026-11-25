@@ -1,17 +1,12 @@
 package dev.xenon
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -25,12 +20,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import dev.xenon.access.Gate
 import dev.xenon.design.Space
 import dev.xenon.shared.R
 import java.util.UUID
-import org.json.JSONArray
 import org.json.JSONObject
 
 // One chat per launch. TODO: chat list, history, voice.
@@ -112,40 +105,3 @@ fun ChatScreen(chat: Chat, gate: Gate, modifier: Modifier, onChangeModel: () -> 
         TextButton(onClick = onChangeModel) { Text(stringResource(R.string.model_change)) }
     }
 }
-
-@Composable
-fun ModelPicker(call: (name: String, args: String) -> String, onPicked: (provider: String, model: String, key: String) -> Unit) {
-    val providers = remember { JSONArray(call("models", "{}")).objects() }
-    var provider by remember { mutableStateOf<JSONObject?>(null) }
-    var model by remember { mutableStateOf<JSONObject?>(null) }
-    var key by remember { mutableStateOf("") }
-    Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
-        Text(stringResource(R.string.model_title), style = MaterialTheme.typography.titleMedium)
-        Pick(stringResource(R.string.model_provider), providers, provider) {
-            provider = it
-            model = null
-        }
-        provider?.let { Pick(stringResource(R.string.model_model), it.getJSONArray("models").objects(), model) { model = it } }
-        OutlinedTextField(key, { key = it }, Modifier.fillMaxWidth(), placeholder = { Text(stringResource(R.string.model_key)) }, visualTransformation = PasswordVisualTransformation())
-        val ready = provider != null && model != null && key.isNotBlank()
-        Button(onClick = { onPicked(provider!!.getString("id"), model!!.getString("id"), key) }, enabled = ready) { Text(stringResource(R.string.model_save)) }
-    }
-}
-
-@Composable
-private fun Pick(label: String, options: List<JSONObject>, picked: JSONObject?, onPick: (JSONObject) -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    Box {
-        OutlinedButton(onClick = { open = true }) { Text(picked?.getString("name") ?: label) }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            for (option in options) {
-                DropdownMenuItem(text = { Text(option.getString("name")) }, onClick = {
-                    onPick(option)
-                    open = false
-                })
-            }
-        }
-    }
-}
-
-private fun JSONArray.objects() = List(length()) { getJSONObject(it) }

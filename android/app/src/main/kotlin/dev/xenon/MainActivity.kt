@@ -12,7 +12,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import dev.xenon.design.Space
@@ -32,16 +32,17 @@ class MainActivity : DeviceActivity() {
 
     @Composable
     private fun Screen(app: XenonApp) {
-        var choosing by remember { mutableStateOf(!app.hasModel) }
-        Column(Modifier.safeDrawingPadding().padding(Space.xl), verticalArrangement = Arrangement.spacedBy(Space.s)) {
-            val name = app.network.name
-            if (name == null) JoinStatus(app.network) else DeviceList(name, app.network.peers)
-            if (choosing) {
-                ModelPicker(app::call) { provider, model, key ->
-                    app.useModel(Model(provider, model, key))
-                    choosing = false
-                }
-            } else {
+        var choosing by rememberSaveable { mutableStateOf(!app.hasModel) }
+        if (choosing) {
+            val back = if (app.hasModel) ({ choosing = false }) else null
+            ModelScreen(app::call, back) { model ->
+                app.useModel(model)
+                choosing = false
+            }
+        } else {
+            Column(Modifier.safeDrawingPadding().padding(Space.xl), verticalArrangement = Arrangement.spacedBy(Space.s)) {
+                val name = app.network.name
+                if (name == null) JoinStatus(app.network) else DeviceList(name, app.network.peers)
                 ChatScreen(app.chat, app.gate, Modifier.weight(1f)) { choosing = true }
             }
         }

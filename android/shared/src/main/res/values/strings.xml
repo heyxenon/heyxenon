@@ -5,6 +5,7 @@
 <resources>
     <string name="app_name" translatable="false">xenon</string>
     <string name="stop">Stop</string>
+    <string name="back">Back</string>
 
     <!-- Joining the network -->
     <string name="join_joining">Joining…</string>
@@ -24,10 +25,12 @@
     <string name="peer_offline">Offline</string>
 
     <!-- The model -->
-    <string name="model_title">Model</string>
+    <string name="model_title">Choose a model</string>
+    <string name="model_about">xenon thinks with a cloud service. It gets what you ask, and what xenon reads to answer.</string>
     <string name="model_provider">Provider</string>
     <string name="model_model">Model</string>
     <string name="model_key">API key</string>
+    <string name="model_key_kept">Kept on this phone, encrypted.</string>
     <string name="model_save">Save</string>
     <string name="model_change">Change model</string>
 
