@@ -41,13 +41,13 @@ type Xenon struct {
 	cancel context.CancelFunc
 
 	chats    *chats.Chats
+	answered chan struct{} // closed when chats.Run returns
 	tools    *mcp.Server
 	agent    *thinking.Agent // nil if no model is set or it failed to load
 	agentErr error
 
 	mu        sync.Mutex
-	net       *network.Node      // nil until Start joins
-	cancelAsk context.CancelFunc // nil when no ask is running
+	net       *network.Node // nil until Start joins
 	toolCalls map[string]chan toolResult
 }
 
@@ -81,7 +81,7 @@ func New(settings string, host Host) (*Xenon, error) {
 	c.Network.State = d.State
 	ctx, cancel := context.WithCancel(context.Background())
 	x := &Xenon{host: host, config: c.Network, files: filepath.Join(d.Dir, "xenon"), ctx: ctx, cancel: cancel, toolCalls: map[string]chan toolResult{}}
-	x.chats, err = chats.Open(chats.Config{Dir: d.Dir, Device: x.deviceName, Tell: x.send})
+	x.chats, err = chats.Open(chats.Config{Dir: d.Dir, Device: x.deviceName, Agent: x.thinker, Tell: x.send})
 	if err != nil {
 		cancel()
 		return nil, err
@@ -104,9 +104,14 @@ func New(settings string, host Host) (*Xenon, error) {
 		return nil, err
 	}
 	if d.Model.Name != "" {
-		// A bad model setting shouldn't block the network; report it on the first ask.
+		// A bad model setting shouldn't block the network; report it on the first send.
 		x.agent, x.agentErr = x.newAgent(c.Thinking, d)
 	}
+	x.answered = make(chan struct{})
+	go func() {
+		defer close(x.answered)
+		x.chats.Run(ctx)
+	}()
 	return x, nil
 }
 
@@ -173,6 +178,7 @@ func (x *Xenon) Start() error {
 // joining. Its keys stay for the next Start.
 func (x *Xenon) Stop() {
 	x.cancel()
+	<-x.answered // chats.db stays open until the running turn has ended
 	x.mu.Lock()
 	defer x.mu.Unlock()
 	if x.net != nil {
@@ -193,19 +199,18 @@ func (x *Xenon) Call(name, args string) (string, error) {
 		return reply(x.chats.List(x.ctx))
 	case "history":
 		return x.history(args)
+	case "queue":
+		return x.queue(args)
+	case "send":
+		return x.sendMessage(args)
+	case "stop":
+		return x.stop(args)
+	case "unqueue":
+		return x.unqueue(args)
 	case "rename":
 		return x.rename(args)
 	case "delete":
 		return x.deleteChat(args)
-	case "ask":
-		return x.ask(args)
-	case "stop":
-		x.mu.Lock()
-		defer x.mu.Unlock()
-		if x.cancelAsk != nil {
-			x.cancelAsk()
-		}
-		return "{}", nil
 	}
 	x.mu.Lock()
 	node := x.net
