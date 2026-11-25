@@ -1,13 +1,13 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
-using Avalonia.Themes.Fluent;
+using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 
 namespace Xenon;
 
-// One app for Windows and Linux, with the UI built in code. It keeps running
-// in the tray after its window closes, until Quit.
+// One app for Windows and Linux; it keeps running in the tray after its window
+// closes, until Quit.
 static class Program
 {
     [STAThread]
@@ -21,12 +21,12 @@ static class Program
     }
 }
 
-sealed class App : Application
+sealed partial class App : Application
 {
     readonly Node node = new();
     MainWindow? window;
 
-    public override void Initialize() => Styles.Add(new FluentTheme());
+    public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
     public override void OnFrameworkInitializationCompleted()
     {
@@ -79,14 +79,14 @@ sealed class App : Application
 
     void ShowTray(IClassicDesktopStyleApplicationLifetime desktop)
     {
-        var open = new NativeMenuItem("Open xenon");
+        var open = new NativeMenuItem(Words.Open);
         open.Click += (_, _) => Open();
-        var quit = new NativeMenuItem("Quit xenon");
+        var quit = new NativeMenuItem(Words.Quit);
         quit.Click += (_, _) => desktop.Shutdown();
         var tray = new TrayIcon
         {
             Icon = new WindowIcon(typeof(App).Assembly.GetManifestResourceStream("tray-icon.png")!),
-            ToolTipText = "xenon",
+            ToolTipText = Words.AppName,
             Menu = [open, quit],
         };
         tray.Clicked += (_, _) => Open();
