@@ -1,0 +1,67 @@
+package bind
+
+import (
+	"context"
+	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"strings"
+	"time"
+
+	"github.com/heyxenon/xenon/libxenon/tools"
+)
+
+// largestFile is the biggest file this device takes from another.
+const largestFile = 512 << 20
+
+// allowWait is how long the app's gate gets to answer, so an app that never
+// answers fails the tool in seconds, not at the end of the turn.
+const allowWait = 10 * time.Second
+
+// sendFile puts a file in another device's xenon folder, through its
+// PUT /files/{name}, and returns the name it was kept under there.
+func (x *Xenon) sendFile(ctx context.Context, device, name string, file io.Reader) (string, error) {
+	node, err := x.node()
+	if err != nil {
+		return "", err
+	}
+	address := fmt.Sprintf("http://%s:%d/files/%s", device, x.config.PeerPort, url.PathEscape(name))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPut, address, file)
+	if err != nil {
+		return "", err
+	}
+	res, err := node.HTTPClient().Do(req)
+	if err != nil {
+		return "", err
+	}
+	defer res.Body.Close()
+	answer, err := io.ReadAll(res.Body)
+	if err != nil {
+		return "", err
+	}
+	if res.StatusCode != http.StatusOK {
+		return "", fmt.Errorf("%s did not take %s: %s", device, name, strings.TrimSpace(string(answer)))
+	}
+	return string(answer), nil
+}
+
+// receive keeps a file another device sent in the xenon folder, and answers
+// with the name it was kept under.
+func (x *Xenon) receive(w http.ResponseWriter, r *http.Request) {
+	name, err := tools.Receive(x.files, r.PathValue("name"), http.MaxBytesReader(w, r.Body, largestFile))
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	fmt.Fprint(w, name)
+}
+
+// allow asks the app's gate for an access, e.g. "files". It goes to the app
+// as the tool "allow", which answers with an error until the person allows it.
+func (x *Xenon) allow(ctx context.Context, access string) error {
+	ctx, cancel := context.WithTimeout(ctx, allowWait)
+	defer cancel()
+	_, err := x.runOnApp(ctx, "allow", map[string]any{"access": access})
+	return err
+}

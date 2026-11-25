@@ -1,4 +1,0 @@
-{
-  "description": "Stop this device ringing and dismiss the ringing screen.",
-  "platforms": ["android"],
-}
