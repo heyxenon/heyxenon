@@ -23,10 +23,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.unit.dp
 import dev.xenon.access.Gate
+import dev.xenon.design.Space
+import dev.xenon.shared.R
 import java.util.UUID
 import org.json.JSONArray
 import org.json.JSONObject
@@ -82,8 +84,9 @@ class Chat(private val call: (name: String, args: String) -> String) {
 @Composable
 fun ChatScreen(chat: Chat, gate: Gate, modifier: Modifier, onChangeModel: () -> Unit) {
     var text by remember { mutableStateOf("") }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val continueMessage = stringResource(R.string.chat_continue_message)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Space.s)) {
+        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.m)) {
             items(chat.turns) { turn ->
                 Column {
                     Text(turn.text, fontWeight = FontWeight.Bold)
@@ -95,18 +98,18 @@ fun ChatScreen(chat: Chat, gate: Gate, modifier: Modifier, onChangeModel: () -> 
                 }
             }
             if (gate.missing.isNotEmpty() && !chat.answering) {
-                item { Button(onClick = { gate.continued(); chat.ask("Continue.") }) { Text("Continue") } }
+                item { Button(onClick = { gate.continued(); chat.ask(continueMessage) }) { Text(stringResource(R.string.chat_continue)) } }
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(text, { text = it }, Modifier.weight(1f), placeholder = { Text("Message") })
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+            OutlinedTextField(text, { text = it }, Modifier.weight(1f), placeholder = { Text(stringResource(R.string.chat_ask)) })
             if (chat.answering) {
-                Button(onClick = chat::stop) { Text("Stop") }
+                Button(onClick = chat::stop) { Text(stringResource(R.string.stop)) }
             } else {
-                Button(onClick = { chat.ask(text.trim()); text = "" }, enabled = text.isNotBlank()) { Text("Send") }
+                Button(onClick = { chat.ask(text.trim()); text = "" }, enabled = text.isNotBlank()) { Text(stringResource(R.string.chat_send)) }
             }
         }
-        TextButton(onClick = onChangeModel) { Text("Change model") }
+        TextButton(onClick = onChangeModel) { Text(stringResource(R.string.model_change)) }
     }
 }
 
@@ -116,16 +119,16 @@ fun ModelPicker(call: (name: String, args: String) -> String, onPicked: (provide
     var provider by remember { mutableStateOf<JSONObject?>(null) }
     var model by remember { mutableStateOf<JSONObject?>(null) }
     var key by remember { mutableStateOf("") }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Model", style = MaterialTheme.typography.titleMedium)
-        Pick("Provider", providers, provider) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
+        Text(stringResource(R.string.model_title), style = MaterialTheme.typography.titleMedium)
+        Pick(stringResource(R.string.model_provider), providers, provider) {
             provider = it
             model = null
         }
-        provider?.let { Pick("Model", it.getJSONArray("models").objects(), model) { model = it } }
-        OutlinedTextField(key, { key = it }, Modifier.fillMaxWidth(), placeholder = { Text("API key") }, visualTransformation = PasswordVisualTransformation())
+        provider?.let { Pick(stringResource(R.string.model_model), it.getJSONArray("models").objects(), model) { model = it } }
+        OutlinedTextField(key, { key = it }, Modifier.fillMaxWidth(), placeholder = { Text(stringResource(R.string.model_key)) }, visualTransformation = PasswordVisualTransformation())
         val ready = provider != null && model != null && key.isNotBlank()
-        Button(onClick = { onPicked(provider!!.getString("id"), model!!.getString("id"), key) }, enabled = ready) { Text("Save") }
+        Button(onClick = { onPicked(provider!!.getString("id"), model!!.getString("id"), key) }, enabled = ready) { Text(stringResource(R.string.model_save)) }
     }
 }
 

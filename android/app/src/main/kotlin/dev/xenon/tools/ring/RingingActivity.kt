@@ -8,13 +8,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import dev.xenon.design.Space
+import dev.xenon.design.XenonTheme
+import dev.xenon.shared.R
 
 // RingingActivity is the ringing screen, shown over the lock screen until Ringer stops.
 class RingingActivity : ComponentActivity() {
@@ -23,14 +27,16 @@ class RingingActivity : ComponentActivity() {
         setContent {
             val title by Ringer.title.collectAsState()
             LaunchedEffect(title) { if (title == null) finish() }
-            MaterialTheme {
-                Column(
-                    Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text(title.orEmpty(), style = MaterialTheme.typography.headlineSmall)
-                    Button(onClick = { Ringer.stop(this@RingingActivity) }) { Text("Stop") }
+            XenonTheme {
+                Surface(Modifier.fillMaxSize()) {
+                    Column(
+                        Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(Space.xl, Alignment.CenterVertically),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(title.orEmpty(), style = MaterialTheme.typography.headlineSmall)
+                        Button(onClick = { Ringer.stop(this@RingingActivity) }) { Text(stringResource(R.string.stop)) }
+                    }
                 }
             }
         }

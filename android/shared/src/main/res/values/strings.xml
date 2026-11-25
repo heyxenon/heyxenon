@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Every word the phone and watch apps show, in one place. Words only the
+     model reads, such as a tool's errors, stay with the tool, and so do the
+     names of what a tool needs, such as "your calendar", which go into both. -->
+<resources>
+    <string name="app_name" translatable="false">xenon</string>
+    <string name="stop">Stop</string>
+
+    <!-- Joining the network -->
+    <string name="join_joining">Joining…</string>
+    <string name="join_sign_in">Sign in</string>
+    <string name="join_sign_in_on_phone">Sign in on phone</string>
+    <string name="join_failed">Couldn\'t join: %1$s</string>
+
+    <!-- The devices on the network -->
+    <string name="devices_this">This is %1$s</string>
+    <string name="devices_online">%1$s · online</string>
+    <string name="devices_offline">%1$s · offline</string>
+
+    <!-- The model -->
+    <string name="model_title">Model</string>
+    <string name="model_provider">Provider</string>
+    <string name="model_model">Model</string>
+    <string name="model_key">API key</string>
+    <string name="model_save">Save</string>
+    <string name="model_change">Change model</string>
+
+    <!-- Chat -->
+    <string name="chat_ask">Ask xenon…</string>
+    <string name="chat_send">Send</string>
+    <string name="chat_continue">Continue</string>
+    <!-- What tapping Continue sends, as the person's message. -->
+    <string name="chat_continue_message">Continue.</string>
+
+    <!-- Ringing -->
+    <string name="ring_channel">Ringing</string>
+    <string name="ringing">xenon is ringing</string>
+    <string name="ringing_from">%1$s is ringing this phone</string>
+
+    <!-- Notices -->
+    <string name="running_channel">Running in the background</string>
+    <string name="running">xenon is on</string>
+    <string name="access_channel">Access</string>
+    <string name="access_needed">xenon needs %1$s</string>
+
+    <string name="accessibility_description">Lets xenon read what is on your screen, and tap, swipe and type when you ask it to.</string>
+</resources>

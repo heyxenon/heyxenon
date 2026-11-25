@@ -11,9 +11,7 @@ import kotlin.concurrent.thread
 import org.json.JSONArray
 import org.json.JSONObject
 
-data class Peer(val name: String, val online: Boolean) {
-    override fun toString() = if (online) "$name · online" else "$name · offline"
-}
+data class Peer(val name: String, val online: Boolean)
 
 // Network is where this device stands on the network, for a screen to show.
 data class Network(
