@@ -79,6 +79,8 @@ static class Words
     public const string StopTip = "Stop (Esc)";
 
     // The tray.
+    public const string SignInToJoin = "Sign in to join your network";
+    public const string JoinFailed = "Couldn't join your network";
     public const string Open = "Open xenon";
     public const string Quit = "Quit xenon";
 

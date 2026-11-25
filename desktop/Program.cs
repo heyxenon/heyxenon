@@ -24,6 +24,7 @@ static class Program
 sealed partial class App : Application
 {
     readonly Node node = new();
+    readonly NativeMenuItem status = new(); // what needs the person, at the top of the tray's menu
     MainWindow? window;
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
@@ -61,13 +62,38 @@ sealed partial class App : Application
         open.Click += (_, _) => Open();
         var quit = new NativeMenuItem(Words.Quit);
         quit.Click += (_, _) => desktop.Shutdown();
+        status.Click += (_, _) => Open();
         var tray = new TrayIcon
         {
             Icon = new WindowIcon(typeof(App).Assembly.GetManifestResourceStream("icon.png")!),
-            ToolTipText = Words.AppName,
-            Menu = [open, quit],
+            Menu = [status, open, new NativeMenuItemSeparator(), quit],
         };
         tray.Clicked += (_, _) => Open();
         TrayIcon.SetIcons(this, [tray]);
+        node.Changed += () => ShowStatus(tray);
+        ShowStatus(tray);
+    }
+
+    // ShowStatus puts what needs the person, if anything, at the top of the
+    // tray's menu and in its tooltip; the window has the rest. It checks in
+    // the same order as DevicesView.Update.
+    void ShowStatus(TrayIcon tray)
+    {
+        string? line = null;
+        if (node.Error != null)
+        {
+            line = Words.JoinFailed;
+        }
+        else if (node.Link != null)
+        {
+            line = Words.SignInToJoin;
+        }
+        else if (node.Name == null)
+        {
+            line = Words.Joining;
+        }
+        status.Header = line;
+        status.IsVisible = line != null;
+        tray.ToolTipText = line ?? Words.AppName;
     }
 }

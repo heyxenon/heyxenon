@@ -24,8 +24,9 @@ sealed class Node
     public string? Name { get; private set; }
     public Peer[] Peers { get; private set; } = [];
 
-    // Started is raised with each new Bind, Changed when the state above changes,
-    // and Chatted with the chat events: "chats", "history", "step", "turn" and "queue".
+    // Started is raised with each new Bind, Changed when the state above
+    // changes, and Chatted with the chat events: "chats", "history", "step",
+    // "turn" and "queue". All three are raised on the UI thread.
     public event Action? Started;
     public event Action? Changed;
     public event Action<string, JsonElement>? Chatted;
@@ -65,6 +66,7 @@ sealed class Node
     public void Restart()
     {
         Name = null;
+        Link = null;
         Xenon?.Stop();
         Start();
     }
