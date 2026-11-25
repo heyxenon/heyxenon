@@ -71,4 +71,5 @@ class Gate(private val context: Context, private val screen: Class<out Activity>
     }
 }
 
-private val List<Access>.what get() = map { it.what }.distinct().joinToString(" and ")
+// what names everything in the list for the person, as in "your calendar and notifications".
+val List<Access>.what get() = map { it.what }.distinct().joinToString(" and ")

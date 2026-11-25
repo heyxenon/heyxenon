@@ -1,6 +1,7 @@
 package dev.xenon
 
 import dev.xenon.access.Gate
+import dev.xenon.chat.Chats
 import dev.xenon.tools.Tools
 
 // XenonApp is the phone's DeviceApp. It also answers the person's chat with
@@ -14,16 +15,16 @@ class XenonApp : DeviceApp() {
 
     private val keys by lazy { Keys(this) }
 
-    // chat is the one chat; it outlives a rejoin.
-    val chat = Chat(::call)
+    // chats is what the screen shows of the chats; it outlives a rejoin.
+    val chats = Chats(::call, gate) { network.name }
 
     val hasModel get() = pickedModel() != null
 
     override fun deviceSettings() = settings(this, tools, pickedModel())
 
     override fun show(topic: String, body: String) {
-        if (topic == "step" || topic == "done") {
-            chat.onEvent(topic, body)
+        if (topic in Chats.TOPICS) {
+            chats.onEvent(topic, body)
         } else {
             super.show(topic, body)
         }

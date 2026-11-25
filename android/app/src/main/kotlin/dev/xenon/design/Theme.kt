@@ -25,10 +25,12 @@ fun XenonTheme(content: @Composable () -> Unit) {
 
 // Space is the spacing scale screens lay things out with.
 object Space {
+    val xs = 4.dp
     val s = 8.dp
     val m = 12.dp
     val l = 16.dp
     val xl = 24.dp
+    val xxl = 32.dp
 }
 
 private val Day = lightColorScheme(

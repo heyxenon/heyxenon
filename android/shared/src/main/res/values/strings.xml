@@ -6,6 +6,7 @@
     <string name="app_name" translatable="false">xenon</string>
     <string name="stop">Stop</string>
     <string name="back">Back</string>
+    <string name="try_again">Try again</string>
 
     <!-- Joining the network -->
     <string name="join_joining">Joining…</string>
@@ -35,9 +36,37 @@
     <string name="model_change">Change model</string>
 
     <!-- Chat -->
+    <string name="chat_list">Chats</string>
+    <string name="chat_none">No chats yet</string>
+    <string name="chat_new">New chat</string>
+    <string name="chat_empty">What should xenon do?</string>
     <string name="chat_ask">Ask xenon…</string>
     <string name="chat_send">Send</string>
+    <string name="chat_sending">Sending…</string>
+    <string name="chat_working">Working on it</string>
+    <string name="chat_thought">Thought it through</string>
+    <plurals name="chat_tools">
+        <item quantity="one">Used a tool</item>
+        <item quantity="other">Used %d tools</item>
+    </plurals>
+    <string name="chat_steps_show">Show the steps</string>
+    <string name="chat_steps_hide">Hide the steps</string>
+    <string name="chat_failed">xenon couldn\'t finish that: %1$s</string>
+    <string name="chat_stopped">Stopped.</string>
+    <string name="chat_away">%1$s went offline while answering.</string>
+    <string name="chat_waiting">Waiting</string>
+    <!-- %1$s is the device the waiting message was sent from. -->
+    <string name="chat_waiting_from">Waiting · from %1$s</string>
+    <!-- Read out for the button that stops a waiting message; %1$s is the message. -->
+    <string name="chat_unqueue">Don\'t send “%1$s”</string>
+    <string name="chat_list_failed">Couldn\'t load the chats: %1$s</string>
+    <string name="chat_open_failed">Couldn\'t open this chat</string>
+    <string name="chat_nothing_yet">Nothing in this chat on this phone yet.</string>
+    <string name="chat_send_failed">Couldn\'t send: %1$s</string>
+    <string name="chat_stop_failed">Couldn\'t stop: %1$s</string>
+    <string name="chat_unqueue_failed">Couldn\'t stop it being sent: %1$s</string>
     <string name="chat_continue">Continue</string>
+    <string name="chat_continue_text">Allow it, then continue.</string>
     <!-- What tapping Continue sends, as the person's message. -->
     <string name="chat_continue_message">Continue.</string>
 
