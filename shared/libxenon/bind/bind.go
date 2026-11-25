@@ -132,6 +132,11 @@ func (x *Xenon) newAgent(c thinking.Config, d device) (*thinking.Agent, error) {
 // minutes, so the app calls Start off its UI thread.
 func (x *Xenon) Start() error {
 	node, err := network.Up(x.ctx, x.config)
+	if err != nil {
+		// Off the network, the device answers its chats on its own; on it,
+		// it first catches up with the others (see chats.Join).
+		x.chats.Ready()
+	}
 	// No internet or no server yet: Up gave up waiting, so try again.
 	for err != nil && !errors.Is(err, network.ErrSignIn) && x.ctx.Err() == nil {
 		time.Sleep(time.Second)
@@ -152,6 +157,9 @@ func (x *Xenon) Start() error {
 	mux.Handle("/mcp", mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return x.tools },
 		&mcp.StreamableHTTPOptions{Stateless: true}))
 	mux.HandleFunc("PUT /files/{name}", x.receive)
+	chats := x.chats.Handler()
+	mux.Handle("/chats", chats)
+	mux.Handle("/chats/", chats)
 	if err := node.Serve(mux); err != nil {
 		node.Close()
 		return err
@@ -165,9 +173,15 @@ func (x *Xenon) Start() error {
 	x.net = node
 	x.mu.Unlock()
 
+	x.chats.Join(x.ctx, node, x.config.PeerPort)
 	x.send("up", node)
-	node.OnPeers(func(peers []network.Peer) { x.send("peers", peers) })
+	node.OnPeers(func(peers []network.Peer) {
+		x.send("peers", peers)
+		x.chats.SeePeers(peers)
+	})
 	node.OnRemoved(func() {
+		// The device is no longer on the network, so its chats go with it.
+		x.chats.Close()
 		node.Forget(x.config)
 		x.send("removed", nil)
 	})
@@ -229,7 +243,7 @@ func (x *Xenon) Call(name, args string) (string, error) {
 		})
 		return "{}", err
 	case "leave":
-		return "{}", node.Leave(x.ctx, x.config)
+		return "{}", x.leave(node, args)
 	}
 	return "", fmt.Errorf("no call named %q", name)
 }

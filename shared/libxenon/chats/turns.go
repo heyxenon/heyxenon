@@ -2,6 +2,7 @@ package chats
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
 	"maps"
 	"slices"
@@ -15,19 +16,28 @@ import (
 // turn is the turn this device runs: the chat it answers, the messages it
 // answers, and its context, which Stop cancels.
 type turn struct {
+	id       string
 	chat     string
 	messages []string // their IDs
 	ctx      context.Context
 	stop     context.CancelCauseFunc // with thinking.ErrStopped when a person stops it
+	stored   *session.Event          // the chat's last event, which its steps come after
+	ended    chan struct{}           // closed once it has ended
 }
 
 // Run answers the queue until ctx ends: one turn at a time, each for the
-// chat of the oldest message and every message waiting for it. Messages
-// still queued when the app closed are answered when it opens again. A
+// chat of the oldest message and every message waiting for it. It starts
+// once the chats are Ready. Messages still queued when the app closed are
+// answered when it opens again. A
 // chat whose turn stored none of its messages, as when there is no model,
 // is passed over until another message comes, so it doesn't hold up the
 // others.
 func (c *Chats) Run(ctx context.Context) {
+	select {
+	case <-c.ready:
+	case <-ctx.Done():
+		return
+	}
 	passedOver := map[string]bool{}
 	for ctx.Err() == nil {
 		t, messages := c.take(ctx, passedOver)
@@ -47,10 +57,13 @@ func (c *Chats) Run(ctx context.Context) {
 
 // take starts a turn for the chat of the oldest queued message, with every
 // message queued for it, oldest first, leaving out the chats in skip. It
-// returns nil when nothing waits.
+// returns nil when nothing waits, or when the device is leaving.
 func (c *Chats) take(ctx context.Context, skip map[string]bool) (*turn, []Queued) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	if c.leaving {
+		return nil, nil
+	}
 	query := c.db.WithContext(ctx).Order("arrived, id")
 	if len(skip) > 0 {
 		query = query.Where("chat NOT IN ?", slices.Collect(maps.Keys(skip)))
@@ -60,14 +73,24 @@ func (c *Chats) take(ctx context.Context, skip map[string]bool) (*turn, []Queued
 		return nil, nil
 	}
 	chat := oldest[0].Chat
+	// A chat being caught up with a peer waits; catchUp rings once it's done.
+	// Taking its lock now means a catch-up that starts later sees the turn.
+	lock := c.chatLock(chat)
+	if !lock.TryLock() {
+		return nil, nil
+	}
+	defer lock.Unlock()
 	var messages []Queued
 	if err := c.db.WithContext(ctx).Where("chat = ?", chat).Order("arrived, id").Find(&messages).Error; err != nil {
 		return nil, nil
 	}
-	t := &turn{chat: chat}
+	t := &turn{id: rand.Text(), chat: chat, ended: make(chan struct{})}
 	t.ctx, t.stop = context.WithCancelCause(ctx)
 	for _, m := range messages {
 		t.messages = append(t.messages, m.ID)
+	}
+	if last, err := c.get(ctx, chat, 1); err == nil && last.Events().Len() > 0 {
+		t.stored = last.Events().At(0)
 	}
 	c.running = t
 	return t, messages
@@ -77,11 +100,12 @@ func (c *Chats) take(ctx context.Context, skip map[string]bool) (*turn, []Queued
 // those of them its chat holds now, whether or not the turn went well. It
 // reports whether it took any off.
 func (c *Chats) answer(ctx context.Context, t *turn, messages []Queued) bool {
+	defer close(t.ended)
 	defer t.stop(nil)
-	c.tellTurn(t.chat, true, nil)
+	c.tellTurn(t, true, nil)
 	c.tellQueue(ctx, t.chat)
 
-	err := c.runTurn(t.ctx, t.chat, messages)
+	err := c.runTurn(t, messages)
 	if ctx.Err() != nil {
 		// The app is closing; the messages stay queued for when it opens.
 		c.setRunning(nil)
@@ -95,15 +119,15 @@ func (c *Chats) answer(ctx context.Context, t *turn, messages []Queued) bool {
 		err = unqueueErr
 	}
 	c.setRunning(nil)
-	c.tellTurn(t.chat, false, err)
+	c.tellTurn(t, false, err)
 	c.tellQueue(ctx, t.chat)
 	c.tellList(ctx)
 	return taken
 }
 
-// runTurn has this device's agent answer messages in chat, telling the app
-// each step of the reply as it comes.
-func (c *Chats) runTurn(ctx context.Context, chat string, messages []Queued) error {
+// runTurn has this device's agent answer messages in turn t, telling the
+// app and the peers each step of the reply as it comes.
+func (c *Chats) runTurn(t *turn, messages []Queued) error {
 	agent, err := c.config.Agent()
 	if err != nil {
 		return err
@@ -112,14 +136,17 @@ func (c *Chats) runTurn(ctx context.Context, chat string, messages []Queued) err
 	for i, m := range messages {
 		said[i] = thinking.Message{ID: m.ID, Text: m.Text}
 	}
+	steps := c.relay(t.chat, t.id)
+	defer steps.close()
 	onParts := func(parts []*genai.Part) {
 		// What only the model needs, such as thought signatures, stays out,
 		// as in history.
 		if parts = written(&genai.Content{Parts: parts}); len(parts) > 0 {
-			c.config.Tell("step", step{Chat: chat, Parts: parts})
+			c.config.Tell("step", step{Chat: t.chat, Parts: parts})
+			steps.send(parts)
 		}
 	}
-	return agent.Answer(ctx, chat, said, onParts)
+	return agent.Answer(t.ctx, t.chat, said, onParts)
 }
 
 // unqueueStored takes off the queue those of messages that chat holds. It
@@ -163,6 +190,45 @@ func (c *Chats) Stop(chat string) {
 	}
 }
 
+// Ready lets Run start answering. Join calls it once this device has caught
+// up with the peers online; call it yourself when the device can't reach
+// the network. A message still queued here may have been answered on
+// another device meanwhile, and answering it on a stale copy would answer
+// it twice.
+func (c *Chats) Ready() {
+	c.readyOnce.Do(func() { close(c.ready) })
+}
+
+// answeringChat reports whether this device runs a turn of chat now.
+func (c *Chats) answeringChat(chat string) bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.running != nil && c.running.chat == chat
+}
+
+// runningAny reports whether this device runs a turn now.
+func (c *Chats) runningAny() bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.running != nil
+}
+
+// stopRunning stops the turn this device runs, if any, and waits for it to
+// end, as long as ctx lets it: what it stores as it stops is then here.
+func (c *Chats) stopRunning(ctx context.Context) {
+	c.mu.Lock()
+	t := c.running
+	c.mu.Unlock()
+	if t == nil {
+		return
+	}
+	t.stop(thinking.ErrStopped)
+	select {
+	case <-t.ended:
+	case <-ctx.Done():
+	}
+}
+
 func (c *Chats) setRunning(t *turn) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -175,7 +241,9 @@ func (c *Chats) answering(message string) bool {
 	return c.running != nil && slices.Contains(c.running.messages, message)
 }
 
-// step tells the app a piece of a reply as it streams.
+// step tells the app a piece of a reply's text or thoughts as it streams.
+// The entry the chat stores of the reply comes after its last step; a step
+// relayed from a peer that comes later than that is dropped.
 type step struct {
 	Chat  string        `json:"chat"`
 	Parts []*genai.Part `json:"parts"`
@@ -189,10 +257,16 @@ type turnNews struct {
 	Error   string `json:"error,omitempty"`
 }
 
-func (c *Chats) tellTurn(chat string, running bool, err error) {
-	t := turnNews{Chat: chat, Device: c.config.Device(), Running: running}
+// tellTurn tells the app and the peers that this device's turn of chat
+// started or ended.
+func (c *Chats) tellTurn(t *turn, running bool, err error) {
+	c.mu.Lock()
+	c.lastTurnIDs[t.chat] = t.id
+	c.mu.Unlock()
+	news := turnNews{Chat: t.chat, Device: c.config.Device(), Running: running}
 	if err != nil {
-		t.Error = err.Error()
+		news.Error = err.Error()
 	}
-	c.config.Tell("turn", t)
+	c.config.Tell("turn", news)
+	c.tellPeers(t.chat)
 }
