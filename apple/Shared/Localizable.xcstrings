@@ -373,6 +373,16 @@
         }
       }
     },
+    "Not Now" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not Now"
+          }
+        }
+      }
+    },
     "Offline" : {
       "localizations" : {
         "en" : {
@@ -393,6 +403,16 @@
         }
       }
     },
+    "Open at Login" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open at Login"
+          }
+        }
+      }
+    },
     "Open xenon" : {
       "localizations" : {
         "en" : {
@@ -403,12 +423,12 @@
         }
       }
     },
-    "Open xenon when you log in, so your other devices can reach this Mac?" : {
+    "Open xenon when you log in?" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open xenon when you log in, so your other devices can reach this Mac?"
+            "value" : "Open xenon when you log in?"
           }
         }
       }
@@ -539,6 +559,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sign in to xenon on your other devices, and ask xenon from any of them."
+          }
+        }
+      }
+    },
+    "So your other devices can reach this Mac." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So your other devices can reach this Mac."
           }
         }
       }

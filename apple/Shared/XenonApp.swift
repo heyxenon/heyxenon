@@ -14,7 +14,7 @@ struct XenonApp: App {
     var body: some Scene {
         Window("xenon", id: "xenon") {
             MainView(device: device)
-                .task { await askToOpenAtLogin() }
+                .task { askToOpenAtLogin() }
         }
         .defaultSize(width: 900, height: 640)
         MenuBarExtra("xenon", systemImage: "sparkle") {
@@ -32,33 +32,43 @@ struct XenonApp: App {
 }
 
 #if os(macOS)
-// askToOpenAtLogin asks the person once whether xenon opens at login, so the
-// Mac's tools stay reachable from their other devices. When registering
-// fails, it asks again next launch.
+// askToOpenAtLogin asks the person once whether Xenon opens at login, so the
+// Mac's tools stay reachable from their other devices. If registering fails,
+// it says why; the person can still add Xenon in System Settings.
 @MainActor
-private func askToOpenAtLogin() async {
+private func askToOpenAtLogin() {
     guard !UserDefaults.standard.bool(forKey: "askedToOpenAtLogin") else { return }
-    if await allowed("Open xenon when you log in, so your other devices can reach this Mac?") {
-        do {
-            try SMAppService.mainApp.register()
-        } catch {
-            return
-        }
-    }
     UserDefaults.standard.set(true, forKey: "askedToOpenAtLogin")
+    NSApp.activate()
+    let alert = NSAlert()
+    alert.messageText = String(localized: "Open xenon when you log in?")
+    alert.informativeText = String(localized: "So your other devices can reach this Mac.")
+    alert.addButton(withTitle: String(localized: "Open at Login"))
+    alert.addButton(withTitle: String(localized: "Not Now"))
+    guard alert.runModal() == .alertFirstButtonReturn else { return }
+    do {
+        try SMAppService.mainApp.register()
+    } catch {
+        NSAlert(error: error).runModal()
+    }
 }
 
+// MenuBarItems is the menu of Xenon's icon in the menu bar, which stays
+// after the window closes.
 struct MenuBarItems: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        Button("Open xenon") {
+        Button("Open xenon", systemImage: "macwindow") {
             openWindow(id: "xenon")
             NSApp.activate()
         }
-        Button("Quit xenon") {
+        .keyboardShortcut("0")
+        Divider()
+        Button("Quit xenon", systemImage: "power") {
             NSApp.terminate(nil)
         }
+        .keyboardShortcut("q")
     }
 }
 #endif
