@@ -1,4 +1,5 @@
 import SwiftUI
+import Valet
 import Xenon
 #if os(macOS)
 import ServiceManagement
@@ -93,10 +94,11 @@ final class Device: NSObject, BindHostProtocol {
     var link: URL?
     var name: String?
     var peers: [Peer] = []
-    var choosing = false
+    var needsModel = false // until a model and its key are saved
     let chat = Chat()
     let gate = Gate()
     @ObservationIgnored private var xenon: BindXenon?
+    @ObservationIgnored private var knownModels: [Provider] = []
 
     override init() {
         super.init()
@@ -113,11 +115,11 @@ final class Device: NSObject, BindHostProtocol {
             "zone": TimeZone.current.identifier,
             "tools": Tools.names,
         ]
-        let picked = UserDefaults.standard
-        if let provider = picked.string(forKey: "provider"), let key = try? keys.string(forKey: provider) {
-            settings["model"] = ["provider": provider, "name": picked.string(forKey: "model") ?? "", "key": key]
+        if let provider, let key = try? keys.string(forKey: provider) {
+            settings["model"] = ["provider": provider, "name": model ?? "", "key": key]
+            needsModel = false
         } else {
-            choosing = true
+            needsModel = true
         }
         var failed: NSError?
         let json = try! JSONSerialization.data(withJSONObject: settings)
@@ -136,17 +138,30 @@ final class Device: NSObject, BindHostProtocol {
         }.start()
     }
 
-    func models() -> [Provider] {
-        guard let json = try? xenon?.call("models", args: "{}") else { return [] }
-        return (try? JSONDecoder().decode([Provider].self, from: Data(json.utf8))) ?? []
+    // provider and model name the model Xenon uses, once one is saved.
+    var provider: String? { UserDefaults.standard.string(forKey: "provider") }
+    var model: String? { UserDefaults.standard.string(forKey: "model") }
+
+    // models lists the cloud models Xenon can think with, by provider. The
+    // list never changes, so it's read once.
+    @MainActor
+    func models() async -> [Provider] {
+        if knownModels.isEmpty, let xenon, let read: [Provider] = try? await xenon.callInBackground("models", [:]) {
+            knownModels = read
+        }
+        return knownModels
     }
 
-    // use saves the picked model and restarts xenon, which reads it at startup.
+    // use saves the picked model, and its key unless key is empty, which
+    // keeps the key saved for the provider. Then it restarts xenon, which
+    // reads the model at startup: a running turn stops, and the window
+    // shows joining for a moment.
     func use(provider: String, model: String, key: String) throws {
-        try keys.setString(key, forKey: provider)
+        if !key.isEmpty {
+            try keys.setString(key, forKey: provider)
+        }
         UserDefaults.standard.set(provider, forKey: "provider")
         UserDefaults.standard.set(model, forKey: "model")
-        choosing = false
         restart()
     }
 
@@ -239,4 +254,15 @@ extension BindXenon {
         }
         return result
     }
+
+    // callInBackground runs a call off the main thread, since some calls
+    // read a lot or reach another device, and decodes its answer.
+    func callInBackground<Answer: Decodable>(_ name: String, _ args: [String: String]) async throws -> Answer {
+        let json = String(decoding: try JSONEncoder().encode(args), as: UTF8.self)
+        let answer = try await Task.detached { try self.call(name, args: json) }.value
+        return try JSONDecoder().decode(Answer.self, from: Data(answer.utf8))
+    }
 }
+
+// API keys, stored in the Keychain.
+let keys = Valet.valet(with: Identifier(nonEmpty: "xenon")!, accessibility: .afterFirstUnlock)

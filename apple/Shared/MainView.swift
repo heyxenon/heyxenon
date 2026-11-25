@@ -72,7 +72,7 @@ private struct JoinFailed: View {
 // the pages open from, and the chat shows first.
 private struct Joined: View {
     enum Page: Hashable {
-        case devices
+        case devices, model
     }
 
     let device: Device
@@ -85,28 +85,32 @@ private struct Joined: View {
                 NavigationLink(value: Page.devices) {
                     Label("Devices", systemImage: "laptopcomputer.and.iphone")
                 }
+                NavigationLink(value: Page.model) {
+                    Label("Model", systemImage: "cpu")
+                }
             }
             .navigationTitle("xenon")
         } detail: {
             switch page {
             case .devices:
                 DevicesPage(name: device.name ?? "", peers: device.peers)
+            case .model:
+                ModelPicker(models: device.models, provider: device.provider, model: device.model, keySaved: !device.needsModel, onPicked: device.use)
             case nil:
                 chat
+            }
+        }
+        .onAppear {
+            if device.needsModel {
+                page = .model
             }
         }
     }
 
     private var chat: some View {
-        Group {
-            if device.choosing {
-                ModelPicker(providers: device.models(), onPicked: device.use)
-            } else {
-                ChatView(chat: device.chat, gate: device.gate) { device.choosing = true }
-            }
-        }
-        .padding(Space.xl)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Color.canvas)
+        ChatView(chat: device.chat, gate: device.gate)
+            .padding(Space.xl)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(Color.canvas)
     }
 }

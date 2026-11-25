@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "A cloud service gets what you ask, and what xenon reads to answer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cloud service gets what you ask, and what xenon reads to answer."
+          }
+        }
+      }
+    },
     "Accessibility" : {
       "localizations" : {
         "en" : {
@@ -73,16 +83,6 @@
         }
       }
     },
-    "Change model" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Change model"
-          }
-        }
-      }
-    },
     "Choose…" : {
       "localizations" : {
         "en" : {
@@ -113,6 +113,16 @@
         }
       }
     },
+    "Couldn't save the API key: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save the API key: %@"
+          }
+        }
+      }
+    },
     "Devices" : {
       "localizations" : {
         "en" : {
@@ -139,6 +149,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Joining your network…"
+          }
+        }
+      }
+    },
+    "Leave it empty to keep the saved key." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave it empty to keep the saved key."
           }
         }
       }
@@ -359,6 +379,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "xenon"
+          }
+        }
+      }
+    },
+    "xenon keeps it in this device's keychain." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "xenon keeps it in this device's keychain."
           }
         }
       }

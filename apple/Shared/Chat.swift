@@ -1,5 +1,4 @@
 import SwiftUI
-import Valet
 import Xenon
 
 // One chat per launch. TODO: chat list, history, voice.
@@ -63,7 +62,6 @@ final class Chat {
 struct ChatView: View {
     let chat: Chat
     let gate: Gate
-    let changeModel: () -> Void
     @State private var text = ""
 
     var body: some View {
@@ -100,7 +98,6 @@ struct ChatView: View {
                     Button("Send", action: send).disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
-            Button("Change model", action: changeModel)
         }
     }
 
@@ -111,57 +108,3 @@ struct ChatView: View {
         text = ""
     }
 }
-
-// Provider is an entry from Call("models").
-struct Provider: Decodable, Identifiable {
-    struct Model: Decodable, Identifiable {
-        let id: String
-        let name: String
-    }
-
-    let id: String
-    let name: String
-    let models: [Model]
-}
-
-struct ModelPicker: View {
-    let providers: [Provider]
-    let onPicked: (_ provider: String, _ model: String, _ key: String) throws -> Void
-    @State private var provider: String?
-    @State private var model: String?
-    @State private var key = ""
-    @State private var failure: String?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Space.s) {
-            Text("Model").font(.headline)
-            Picker("Provider", selection: $provider) {
-                Text("Choose…").tag(String?.none)
-                ForEach(providers) { Text($0.name).tag(Optional($0.id)) }
-            }
-            .onChange(of: provider) { model = nil }
-            if let models = providers.first(where: { $0.id == provider })?.models {
-                Picker("Model", selection: $model) {
-                    Text("Choose…").tag(String?.none)
-                    ForEach(models) { Text($0.name).tag(Optional($0.id)) }
-                }
-            }
-            SecureField("API key", text: $key).textFieldStyle(.roundedBorder)
-            Button("Save") {
-                guard let provider, let model else { return }
-                do {
-                    try onPicked(provider, model, key)
-                } catch {
-                    failure = error.localizedDescription
-                }
-            }
-            .disabled(provider == nil || model == nil || key.isEmpty)
-            if let failure {
-                Text(failure).foregroundStyle(Color.fail)
-            }
-        }
-    }
-}
-
-// API keys, stored in the Keychain.
-let keys = Valet.valet(with: Identifier(nonEmpty: "xenon")!, accessibility: .afterFirstUnlock)
