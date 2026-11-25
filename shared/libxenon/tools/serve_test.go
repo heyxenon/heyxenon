@@ -14,11 +14,11 @@ func TestServer(t *testing.T) {
 		platform  network.Platform
 		app, want []string
 	}{
-		{network.Android, []string{"device_state", "set_timer"}, []string{"device_state", "devices", "set_timer"}},
-		{network.Android, []string{"device_state"}, []string{"device_state", "devices"}},
-		{network.MacOS, []string{"set_timer"}, []string{"devices"}},
+		{network.Android, []string{"device_state", "set_timer"}, []string{"delete_skill", "device_state", "devices", "list_files", "list_skills", "read_skill", "send_files", "set_timer", "use_device", "write_skill"}},
+		{network.Android, []string{"device_state"}, []string{"delete_skill", "device_state", "devices", "list_files", "list_skills", "read_skill", "send_files", "use_device", "write_skill"}},
+		{network.MacOS, []string{"set_timer"}, []string{"delete_skill", "devices", "list_files", "list_skills", "read_skill", "send_files", "use_device", "write_skill"}},
 	} {
-		s, err := Server(c.platform, c.app, nil, nil)
+		s, err := Server(Device{Platform: c.platform, AppTools: c.app})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -36,6 +36,9 @@ func TestServer(t *testing.T) {
 				t.Fatal(err)
 			}
 			got = append(got, tl.Name)
+			if tl.OutputSchema != nil {
+				t.Errorf("%s publishes an output schema", tl.Name)
+			}
 			if tl.Name == "device_state" && c.platform == network.Android && tl.Description != "Whether the screen is on and locked, battery and orientation." {
 				t.Errorf("Android's device_state reads %q", tl.Description)
 			}
@@ -43,5 +46,8 @@ func TestServer(t *testing.T) {
 		if !slices.Equal(got, c.want) {
 			t.Errorf("%s with %v gets %v, want %v", c.platform, c.app, got, c.want)
 		}
+	}
+	if _, err := Server(Device{Platform: network.Android, AppTools: []string{"device_state", "fly"}}); err == nil {
+		t.Error("an app tool not in the catalogue was accepted")
 	}
 }
