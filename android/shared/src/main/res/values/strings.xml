@@ -11,11 +11,17 @@
     <string name="join_sign_in">Sign in</string>
     <string name="join_sign_in_on_phone">Sign in on phone</string>
     <string name="join_failed">Couldn\'t join: %1$s</string>
+    <string name="join_couldnt">Couldn\'t join your network</string>
+    <string name="join_sign_in_title">Sign in to your network</string>
+    <string name="join_sign_in_text">Your devices reach each other over it. This phone joins once you\'ve signed in.</string>
 
     <!-- The devices on the network -->
     <string name="devices_this">This is %1$s</string>
     <string name="devices_online">%1$s · online</string>
     <string name="devices_offline">%1$s · offline</string>
+    <string name="devices_alone">No other devices yet</string>
+    <string name="peer_online">Online</string>
+    <string name="peer_offline">Offline</string>
 
     <!-- The model -->
     <string name="model_title">Model</string>

@@ -47,7 +47,8 @@ fun startXenon(settings: JSONObject, host: Host, failed: (String?) -> Unit): Xen
         try {
             xenon.start()
         } catch (e: Exception) {
-            failed(e.message)
+            // An error with no message still has to show, or joining seems to go on.
+            failed(e.message ?: e.toString())
         }
     }
     return xenon
