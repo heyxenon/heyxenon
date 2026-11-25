@@ -19,6 +19,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/heyxenon/xenon/libxenon"
+	"github.com/heyxenon/xenon/libxenon/chats"
 	"github.com/heyxenon/xenon/libxenon/network"
 	"github.com/heyxenon/xenon/libxenon/thinking"
 	"github.com/heyxenon/xenon/libxenon/tools"
@@ -39,6 +40,7 @@ type Xenon struct {
 	ctx    context.Context
 	cancel context.CancelFunc
 
+	chats    *chats.Chats
 	tools    *mcp.Server
 	agent    *thinking.Agent // nil if no model is set or it failed to load
 	agentErr error
@@ -79,6 +81,11 @@ func New(settings string, host Host) (*Xenon, error) {
 	c.Network.State = d.State
 	ctx, cancel := context.WithCancel(context.Background())
 	x := &Xenon{host: host, config: c.Network, files: filepath.Join(d.Dir, "xenon"), ctx: ctx, cancel: cancel, toolCalls: map[string]chan toolResult{}}
+	x.chats, err = chats.Open(chats.Config{Dir: d.Dir, Device: x.deviceName, Tell: x.send})
+	if err != nil {
+		cancel()
+		return nil, err
+	}
 	x.tools, err = tools.Server(tools.Device{
 		Platform: d.Platform,
 		AppTools: d.Tools,
@@ -93,6 +100,7 @@ func New(settings string, host Host) (*Xenon, error) {
 	})
 	if err != nil {
 		cancel()
+		x.chats.Close()
 		return nil, err
 	}
 	if d.Model.Name != "" {
@@ -107,7 +115,7 @@ func (x *Xenon) newAgent(c thinking.Config, d device) (*thinking.Agent, error) {
 	if err != nil {
 		return nil, err
 	}
-	c.Dir, c.Zone, c.Model = d.Dir, zone, d.Model
+	c.Chats, c.Zone, c.Model = x.chats.Service(), zone, d.Model
 	c.Tools = ownTools{x}
 	c.EssentialTools = tools.Names(tools.Essential)
 	c.StandardTools = tools.Names(tools.Essential, tools.Standard)
@@ -170,6 +178,7 @@ func (x *Xenon) Stop() {
 	if x.net != nil {
 		x.net.Close()
 	}
+	x.chats.Close()
 }
 
 // Call runs one named call with JSON in and JSON out.
@@ -180,6 +189,14 @@ func (x *Xenon) Call(name, args string) (string, error) {
 	case "models":
 		body, err := json.Marshal(thinking.Models())
 		return string(body), err
+	case "chats":
+		return reply(x.chats.List(x.ctx))
+	case "history":
+		return x.history(args)
+	case "rename":
+		return x.rename(args)
+	case "delete":
+		return x.deleteChat(args)
 	case "ask":
 		return x.ask(args)
 	case "stop":
