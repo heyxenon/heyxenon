@@ -1,0 +1,48 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Xenon"
+             x:Class="Xenon.ModelPicker"
+             AutomationProperties.Name="{x:Static local:Words.WhoAnswers}"
+             AutomationProperties.HelpText="{x:Static local:Words.CloudNote}">
+  <UserControl.Styles>
+    <Style Selector="ComboBox, TextBox">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+  </UserControl.Styles>
+
+  <Border Classes="card" MaxWidth="440" Margin="24" Padding="24" VerticalAlignment="Center">
+    <StackPanel Spacing="16">
+      <StackPanel Spacing="4">
+        <TextBlock Classes="title" Text="{x:Static local:Words.WhoAnswers}" />
+        <TextBlock Classes="caption" TextWrapping="Wrap" Text="{x:Static local:Words.CloudNote}" />
+        <TextBlock x:Name="failed" Classes="fail" TextWrapping="Wrap" IsVisible="False" />
+      </StackPanel>
+
+      <StackPanel Spacing="4">
+        <TextBlock Text="{x:Static local:Words.Service}" />
+        <ComboBox x:Name="providerBox" PlaceholderText="{x:Static local:Words.ChooseService}" IsEnabled="False"
+                  AutomationProperties.Name="{x:Static local:Words.Service}" SelectionChanged="OnProviderChanged" />
+      </StackPanel>
+
+      <StackPanel Spacing="4">
+        <TextBlock Text="{x:Static local:Words.Model}" />
+        <ComboBox x:Name="modelBox" PlaceholderText="{x:Static local:Words.ChooseModel}" IsEnabled="False"
+                  AutomationProperties.Name="{x:Static local:Words.Model}" SelectionChanged="OnModelOrKeyChanged" />
+      </StackPanel>
+
+      <StackPanel Spacing="4">
+        <TextBlock Text="{x:Static local:Words.ApiKey}" />
+        <TextBox x:Name="keyBox" PasswordChar="•" PlaceholderText="{x:Static local:Words.PasteKey}"
+                 AutomationProperties.Name="{x:Static local:Words.ApiKey}" AutomationProperties.HelpText="{x:Static local:Words.KeyKept}"
+                 TextChanged="OnModelOrKeyChanged" />
+        <TextBlock Classes="caption" TextWrapping="Wrap" Text="{x:Static local:Words.KeyKept}" />
+      </StackPanel>
+
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+        <!-- Shown only when there is a model to go back to. -->
+        <Button x:Name="cancel" Content="{x:Static local:Words.Cancel}" IsVisible="False" IsCancel="True" Click="OnCancel" />
+        <Button x:Name="save" Classes="accent" Content="{x:Static local:Words.Save}" IsEnabled="False" IsDefault="True" Click="OnSave" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</UserControl>
