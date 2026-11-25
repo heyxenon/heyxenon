@@ -74,7 +74,7 @@ sealed partial class App : Application
     async Task StartGlobalShortcut()
     {
         await GlobalShortcut.Start(() => Dispatcher.UIThread.Post(Open));
-        window?.Render();
+        window?.ShowShortcutProblem();
     }
 
     void ShowTray(IClassicDesktopStyleApplicationLifetime desktop)

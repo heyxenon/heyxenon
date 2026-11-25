@@ -3,12 +3,12 @@ using Avalonia.Threading;
 
 namespace Xenon;
 
+record Peer(string Name, bool Online);
+
 // Node is this computer on the network. It runs xenon and answers tool calls
 // for as long as the app runs, with or without a window.
 sealed class Node
 {
-    public record Peer(string Name, bool Online);
-
     static readonly JsonSerializerOptions web = new(JsonSerializerDefaults.Web);
 
     public static readonly string Home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create), "Xenon");
@@ -33,6 +33,7 @@ sealed class Node
 
     public void Start()
     {
+        Error = null;
         var model = ModelPicker.Saved();
         Bind joining;
         try
