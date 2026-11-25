@@ -11,13 +11,12 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"path/filepath"
 	"sync"
 	"time"
 	_ "time/tzdata" // iOS has no tz database Go can read
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"google.golang.org/adk/v2/tool"
-	"google.golang.org/adk/v2/tool/mcptoolset"
 
 	"github.com/heyxenon/xenon/libxenon"
 	"github.com/heyxenon/xenon/libxenon/network"
@@ -36,6 +35,7 @@ type Host interface {
 type Xenon struct {
 	host   Host
 	config network.Config
+	files  string // the xenon folder, where files sent here arrive
 	ctx    context.Context
 	cancel context.CancelFunc
 
@@ -78,13 +78,17 @@ func New(settings string, host Host) (*Xenon, error) {
 	c.Network.Hostname = d.Hostname
 	c.Network.State = d.State
 	ctx, cancel := context.WithCancel(context.Background())
-	x := &Xenon{host: host, config: c.Network, ctx: ctx, cancel: cancel, toolCalls: map[string]chan toolResult{}}
+	x := &Xenon{host: host, config: c.Network, files: filepath.Join(d.Dir, "xenon"), ctx: ctx, cancel: cancel, toolCalls: map[string]chan toolResult{}}
 	x.tools, err = tools.Server(tools.Device{
 		Platform: d.Platform,
 		AppTools: d.Tools,
 		RunOnApp: x.runOnApp,
 		Peers:    x.peers,
 		Reach:    func(device string) mcp.Transport { return toolsOn{x, device} },
+		Files:    x.files,
+		Skills:   filepath.Join(d.Dir, "skills"),
+		Send:     x.sendFile,
+		Allow:    x.allow,
 	})
 	if err != nil {
 		cancel()
@@ -102,12 +106,8 @@ func (x *Xenon) newAgent(c thinking.Config, d device) (*thinking.Agent, error) {
 	if err != nil {
 		return nil, err
 	}
-	own, err := mcptoolset.New(mcptoolset.Config{Transport: ownTools{x}})
-	if err != nil {
-		return nil, err
-	}
 	c.Dir, c.Zone, c.Model = d.Dir, zone, d.Model
-	c.Toolsets = []tool.Toolset{own}
+	c.Tools = ownTools{x}
 	c.EssentialTools = tools.Names(tools.Essential)
 	c.StandardTools = tools.Names(tools.Essential, tools.Standard)
 	return thinking.New(c)
@@ -137,6 +137,7 @@ func (x *Xenon) Start() error {
 	// Stateless, so there are no sessions to keep or time out.
 	mux.Handle("/mcp", mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return x.tools },
 		&mcp.StreamableHTTPOptions{Stateless: true}))
+	mux.HandleFunc("PUT /files/{name}", x.receive)
 	if err := node.Serve(mux); err != nil {
 		node.Close()
 		return err

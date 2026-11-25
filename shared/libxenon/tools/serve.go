@@ -12,6 +12,7 @@ import (
 	"embed"
 	"encoding/json"
 	"fmt"
+	"io"
 	"io/fs"
 	"path"
 	"slices"
@@ -78,19 +79,22 @@ type Device struct {
 	RunOnApp func(ctx context.Context, name string, args map[string]any) (map[string]any, error)
 	Peers    func(context.Context) ([]network.Peer, error) // the other devices in the network
 	Reach    func(device string) mcp.Transport             // connects to another device's tools
+	Files    string                                        // its xenon folder, where files sent to it arrive
+	Skills   string                                        // keeps <app>/<skill>/SKILL.md, what xenon learned about apps
+
+	// Send puts a file in another device's xenon folder and returns its name there.
+	Send func(ctx context.Context, device, name string, file io.Reader) (string, error)
+	// Allow asks the app's gate for an access, e.g. "files".
+	Allow func(ctx context.Context, access string) error
 }
 
 // Server serves the tools that run on d's platform: Go's own, and those its
-// app runs.
+// app runs. Go tools return any, so go-sdk derives no output schema for them.
 func Server(d Device) (*mcp.Server, error) {
 	for _, name := range d.AppTools {
 		if !slices.ContainsFunc(catalogue, func(e entry) bool { return e.Name == name }) {
 			return nil, fmt.Errorf("no tool named %q", name)
 		}
-	}
-	inGo := map[string]func(*mcp.Server, *mcp.Tool){
-		"devices":    func(s *mcp.Server, t *mcp.Tool) { mcp.AddTool(s, t, d.devices) },
-		"use_device": func(s *mcp.Server, t *mcp.Tool) { mcp.AddTool(s, t, d.useDevice) },
 	}
 	s := mcp.NewServer(&mcp.Implementation{Name: "xenon"}, nil)
 	for _, e := range catalogue {
@@ -99,16 +103,66 @@ func Server(d Device) (*mcp.Server, error) {
 		}
 		t := e.Tool
 		t.Description = cmp.Or(e.Descriptions[d.Platform], t.Description)
-		if add, ok := inGo[t.Name]; ok {
-			add(s, &t)
-		} else if slices.Contains(d.AppTools, t.Name) {
-			mcp.AddTool(s, &t, func(ctx context.Context, _ *mcp.CallToolRequest, args map[string]any) (*mcp.CallToolResult, any, error) {
-				got, err := d.RunOnApp(ctx, t.Name, args)
-				return nil, got, err
-			})
+		switch t.Name {
+		case "devices":
+			mcp.AddTool(s, &t, d.devices)
+		case "use_device":
+			mcp.AddTool(s, &t, d.useDevice)
+		case "list_files":
+			mcp.AddTool(s, &t, d.listFiles)
+		case "send_files":
+			mcp.AddTool(s, &t, d.sendFiles)
+		case "list_skills":
+			mcp.AddTool(s, &t, d.listSkills)
+		case "read_skill":
+			mcp.AddTool(s, &t, d.readSkill)
+		case "write_skill":
+			mcp.AddTool(s, &t, d.writeSkill)
+		case "delete_skill":
+			mcp.AddTool(s, &t, d.deleteSkill)
+		default:
+			if slices.Contains(d.AppTools, t.Name) {
+				mcp.AddTool(s, &t, func(ctx context.Context, _ *mcp.CallToolRequest, args map[string]any) (*mcp.CallToolResult, any, error) {
+					return d.appToolResult(ctx, t.Name, args)
+				})
+			}
 		}
 	}
 	return s, nil
+}
+
+// appToolResult runs one of the app's tools. Its result may carry a picture,
+// {"type": "image/jpeg", "data": "<base64>"}, which goes back as an image,
+// with the rest of the result as text.
+func (d Device) appToolResult(ctx context.Context, name string, args map[string]any) (*mcp.CallToolResult, any, error) {
+	got, err := d.RunOnApp(ctx, name, args)
+	if err != nil {
+		return nil, nil, err
+	}
+	if got["picture"] == nil {
+		return nil, got, nil
+	}
+	var picture struct {
+		Type string `json:"type"`
+		Data []byte `json:"data"`
+	}
+	// Round-trip through JSON so the base64 "data" decodes into bytes.
+	raw, err := json.Marshal(got["picture"])
+	if err != nil {
+		return nil, nil, err
+	}
+	if err := json.Unmarshal(raw, &picture); err != nil {
+		return nil, nil, err
+	}
+	delete(got, "picture")
+	text, err := json.Marshal(got)
+	if err != nil {
+		return nil, nil, err
+	}
+	return &mcp.CallToolResult{Content: []mcp.Content{
+		&mcp.TextContent{Text: string(text)},
+		&mcp.ImageContent{MIMEType: picture.Type, Data: picture.Data},
+	}}, nil, nil
 }
 
 // Names lists the tools of the given sizes.
