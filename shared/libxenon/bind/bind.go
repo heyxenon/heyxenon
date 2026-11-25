@@ -42,7 +42,7 @@ type Host interface {
 // Xenon is the Go side of the app.
 type Xenon struct {
 	host   Host
-	config network.Config
+	config network.Config // as New read it; never changed after
 	ctx    context.Context
 	cancel context.CancelFunc
 
@@ -56,6 +56,8 @@ type Xenon struct {
 	controller *control.Controller
 	screen     *screen.Screen
 	cancelAsk  context.CancelFunc // nil when no ask is running
+	// pending is the app's changes to this device's state, until Start joins.
+	pending []func(*network.State)
 }
 
 // device is the part of the settings that differs per device.
@@ -116,33 +118,31 @@ func (x *Xenon) SetPresses(can bool) {
 	x.setState(func(s *network.State) { s.Presses = can })
 }
 
-// setState changes this device's state: the one it joins with, and the one
-// the others see once it is on the network.
+// setState changes this device's state as the others see it, once it is on
+// the network.
 func (x *Xenon) setState(change func(*network.State)) {
 	x.mu.Lock()
 	defer x.mu.Unlock()
-	change(&x.config.State)
-	if x.net != nil {
-		x.net.SetState(change)
+	if x.net == nil {
+		x.pending = append(x.pending, change)
+		return
 	}
+	x.net.SetState(change)
 }
 
 // Start joins the network and returns once the device is on it. A device
 // that has not signed in yet gets the event "link" to show; it can take
 // minutes, so the app calls Start off its UI thread.
 func (x *Xenon) Start() error {
-	x.mu.Lock()
-	config := x.config
-	x.mu.Unlock()
-	node, err := network.Up(x.ctx, config)
+	node, err := network.Up(x.ctx, x.config)
 	// No internet or no server yet: Up gave up waiting, so try again.
 	for err != nil && !errors.Is(err, network.ErrSignIn) && x.ctx.Err() == nil {
 		time.Sleep(time.Second)
-		node, err = network.Up(x.ctx, config)
+		node, err = network.Up(x.ctx, x.config)
 	}
 	if errors.Is(err, network.ErrSignIn) {
 		shown := func(link string) { x.send("link", map[string]string{"link": link}) }
-		node, err = network.Ask(x.ctx, config, shown)
+		node, err = network.Ask(x.ctx, x.config, shown)
 	}
 	if err != nil {
 		if x.ctx.Err() != nil {
@@ -175,8 +175,10 @@ func (x *Xenon) Start() error {
 	}
 	x.net, x.buddy, x.screen = node, buddy, screen
 	x.controller = control.NewController(node, buddy, func(target string) { x.send("released", map[string]string{"target": target}) })
-	app := x.config.State // what the app set while joining, not the buddy's own fields
-	node.SetState(func(s *network.State) { s.Buddy, s.Presses = app.Buddy, app.Presses })
+	for _, change := range x.pending {
+		node.SetState(change)
+	}
+	x.pending = nil
 	x.mu.Unlock()
 
 	x.send("up", node)
