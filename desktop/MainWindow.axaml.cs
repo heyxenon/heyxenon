@@ -7,6 +7,7 @@ sealed partial class MainWindow : Window
 {
     readonly Node node;
     Chat? chat;
+    Control? chatView;
 
     public MainWindow(Node node)
     {
@@ -36,14 +37,17 @@ sealed partial class MainWindow : Window
             return;
         }
         chat = new Chat(xenon);
-        void Pick() => body.Content = ModelPicker.View(xenon, node.Restart);
+        chatView = chat.View(() => ChangeModel(xenon));
         if (node.HasModel)
         {
-            body.Content = chat.View(Pick);
+            body.Content = chatView;
         }
         else
         {
-            Pick();
+            body.Content = new ModelPicker(xenon, node.Restart);
         }
     }
+
+    // ChangeModel shows the model picker, which can go back to the chat.
+    void ChangeModel(Bind xenon) => body.Content = new ModelPicker(xenon, node.Restart, () => body.Content = chatView);
 }
