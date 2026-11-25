@@ -5,8 +5,8 @@ using Avalonia.Markup.Xaml;
 
 namespace Xenon;
 
-// One app for Windows and Linux, with the UI built in code and its theme in
-// App.axaml. It keeps running in the tray after its window closes, until Quit.
+// One app for Windows and Linux; its theme is in App.axaml. It keeps running
+// in the tray after its window closes, until Quit.
 static class Program
 {
     [STAThread]

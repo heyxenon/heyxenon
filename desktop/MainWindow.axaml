@@ -1,0 +1,30 @@
+<!-- xenon's window: the devices down the side, and the chat or the model
+     picker beside them. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Xenon"
+        x:Class="Xenon.MainWindow"
+        Title="{x:Static local:Words.AppName}"
+        Width="960" Height="680" MinWidth="720" MinHeight="480">
+  <Grid ColumnDefinitions="280,*">
+    <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
+      <!-- The device card sits at the foot of the side bar. -->
+      <DockPanel Margin="16" LastChildFill="False">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,16">
+          <!-- xenon's mark, from shared/assets/logo/mark.svg. -->
+          <Viewbox Width="28" Height="28" VerticalAlignment="Center" AutomationProperties.Name="{x:Static local:Words.AppName}">
+            <Canvas Width="240" Height="240">
+              <Path Stroke="{DynamicResource MarkBlue}" StrokeThickness="18" StrokeLineCap="Round"
+                    Data="M24 120h14c40 0 46-100 82 0s42 0 82 0h14" />
+              <Path Stroke="{DynamicResource MarkInk}" StrokeThickness="18" StrokeLineCap="Round"
+                    Data="M24 120h14c40 0 46 100 82 0s42 0 82 0h14" />
+            </Canvas>
+          </Viewbox>
+          <TextBlock Classes="title" Text="{x:Static local:Words.AppName}" VerticalAlignment="Center" />
+        </StackPanel>
+        <local:DevicesView x:Name="devices" DockPanel.Dock="Bottom" />
+      </DockPanel>
+    </Border>
+    <ContentControl x:Name="body" Grid.Column="1" Margin="24" />
+  </Grid>
+</Window>
