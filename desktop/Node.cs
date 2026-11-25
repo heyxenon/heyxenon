@@ -64,6 +64,7 @@ sealed class Node
     public void Restart()
     {
         Name = null;
+        Link = null;
         Xenon?.Stop();
         Start();
     }
