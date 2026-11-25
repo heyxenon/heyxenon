@@ -26,13 +26,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import bind.Xenon
+import dev.xenon.access.Gate
 import java.util.UUID
 import org.json.JSONArray
 import org.json.JSONObject
 
 // One chat per launch. TODO: chat list, history, voice.
-class Chat(private val xenon: Xenon) {
+class Chat(private val call: (name: String, args: String) -> String) {
     class Turn(val text: String) {
         var thought by mutableStateOf("")
         var reply by mutableStateOf("")
@@ -48,7 +48,7 @@ class Chat(private val xenon: Xenon) {
         val turn = Turn(text)
         turns += turn
         try {
-            xenon.call("ask", JSONObject().put("chat", id).put("text", text).toString())
+            call("ask", JSONObject().put("chat", id).put("text", text).toString())
         } catch (e: Exception) {
             turn.error = e.message
             turn.done = true
@@ -56,7 +56,7 @@ class Chat(private val xenon: Xenon) {
     }
 
     fun stop() {
-        xenon.call("stop", "{}")
+        call("stop", "{}")
     }
 
     fun onEvent(topic: String, body: String) {
@@ -80,7 +80,7 @@ class Chat(private val xenon: Xenon) {
 }
 
 @Composable
-fun ChatScreen(chat: Chat, modifier: Modifier, onChangeModel: () -> Unit) {
+fun ChatScreen(chat: Chat, gate: Gate, modifier: Modifier, onChangeModel: () -> Unit) {
     var text by remember { mutableStateOf("") }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -93,6 +93,9 @@ fun ChatScreen(chat: Chat, modifier: Modifier, onChangeModel: () -> Unit) {
                     Text(turn.reply)
                     turn.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 }
+            }
+            if (gate.missing.isNotEmpty() && !chat.answering) {
+                item { Button(onClick = { gate.continued(); chat.ask("Continue.") }) { Text("Continue") } }
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -108,8 +111,8 @@ fun ChatScreen(chat: Chat, modifier: Modifier, onChangeModel: () -> Unit) {
 }
 
 @Composable
-fun ModelPicker(xenon: Xenon, onPicked: (provider: String, model: String, key: String) -> Unit) {
-    val providers = remember { JSONArray(xenon.call("models", "{}")).objects() }
+fun ModelPicker(call: (name: String, args: String) -> String, onPicked: (provider: String, model: String, key: String) -> Unit) {
+    val providers = remember { JSONArray(call("models", "{}")).objects() }
     var provider by remember { mutableStateOf<JSONObject?>(null) }
     var model by remember { mutableStateOf<JSONObject?>(null) }
     var key by remember { mutableStateOf("") }
