@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 
 namespace Xenon;
 
@@ -7,8 +8,8 @@ namespace Xenon;
 sealed partial class MainWindow : Window
 {
     readonly Node node;
-    Chat? chat;
-    Control? chatView;
+    ChatView? chat;
+    bool listing; // set while the list is filled, so its selection isn't a pick
 
     public MainWindow(Node node)
     {
@@ -42,7 +43,7 @@ sealed partial class MainWindow : Window
         base.OnClosed(e);
     }
 
-    public void FocusInput() => chat?.FocusInput();
+    public void FocusInput() => chat?.FocusBox();
 
     public void ShowShortcutProblem()
     {
@@ -52,19 +53,22 @@ sealed partial class MainWindow : Window
 
     void OnChanged() => devices.Update(node);
 
-    void OnChatted(string topic, JsonElement json) => chat?.OnEvent(topic, json);
-
+    // Keeps the open chat across a new Bind, as after the model changes.
     void OnStarted()
     {
         if (node.Xenon is not { } xenon)
         {
             return;
         }
-        chat = new Chat(xenon);
-        chatView = chat.View(() => ChangeModel(xenon));
+        var open = chat?.Id;
+        chat = new ChatView(xenon, node);
+        chat.ChatStarted += PickOpenChat;
+        _ = ListChats(xenon);
+        chat.Open(open);
+        PickOpenChat();
         if (node.HasModel)
         {
-            body.Content = chatView;
+            body.Content = chat;
         }
         else
         {
@@ -72,5 +76,69 @@ sealed partial class MainWindow : Window
         }
     }
 
-    void ChangeModel(Bind xenon) => body.Content = new ModelPicker(xenon, node.Restart, () => body.Content = chatView);
+    async Task ListChats(Bind xenon)
+    {
+        try
+        {
+            List(await Task.Run(() => xenon.Call<Chat[]>("chats", new { })));
+        }
+        catch (InvalidOperationException)
+        {
+            noChats.Text = Words.CouldntListChats;
+            noChats.IsVisible = true;
+        }
+    }
+
+    void OnChatted(string topic, JsonElement body)
+    {
+        if (topic == "chats")
+        {
+            List(body.Deserialize<Chat[]>(GoJson.Options)!);
+            return;
+        }
+        chat?.OnEvent(topic, body);
+    }
+
+    void List(Chat[] chats)
+    {
+        chatList.ItemsSource = chats;
+        PickOpenChat();
+        noChats.Text = Words.NoChats;
+        noChats.IsVisible = chats.Length == 0;
+        chat?.KeepTurns(chats);
+    }
+
+    // A new chat appears in the list once its first message is stored, which
+    // can be before or after send returns.
+    void PickOpenChat()
+    {
+        listing = true;
+        chatList.SelectedItem = (chatList.ItemsSource as Chat[])?.FirstOrDefault(listed => listed.Id == chat?.Id);
+        listing = false;
+    }
+
+    void OnPicked(object? sender, SelectionChangedEventArgs e)
+    {
+        if (!listing && chatList.SelectedItem is Chat picked && chat != null)
+        {
+            chat.Open(picked.Id);
+            body.Content = chat;
+        }
+    }
+
+    void OnNewChat(object? sender, RoutedEventArgs e)
+    {
+        chatList.SelectedItem = null;
+        chat?.Open(null);
+        body.Content = chat;
+        chat?.FocusBox();
+    }
+
+    void OnChangeModel(object? sender, RoutedEventArgs e)
+    {
+        if (node.Xenon is { } xenon)
+        {
+            body.Content = new ModelPicker(xenon, node.Restart, () => body.Content = chat);
+        }
+    }
 }

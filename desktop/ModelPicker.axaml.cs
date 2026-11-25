@@ -18,7 +18,6 @@ sealed partial class ModelPicker : UserControl
 
     static readonly string file = Path.Combine(Node.Home, "model.json");
     static readonly ICredentialStore keys = CredentialManager.Create("xenon");
-    static readonly JsonSerializerOptions web = new(JsonSerializerDefaults.Web);
 
     Provider[] providers = [];
     readonly Action onSaved;
@@ -30,7 +29,7 @@ sealed partial class ModelPicker : UserControl
         {
             return null;
         }
-        var saved = JsonSerializer.Deserialize<Picked>(File.ReadAllText(file), web)!;
+        var saved = JsonSerializer.Deserialize<Picked>(File.ReadAllText(file), GoJson.Options)!;
         var key = keys.Get(saved.Provider, "key")?.Password;
         return key == null ? null : new Choice(saved.Provider, saved.Model, key);
     }
@@ -39,7 +38,7 @@ sealed partial class ModelPicker : UserControl
     {
         keys.AddOrUpdate(provider.Id, "key", key);
         Directory.CreateDirectory(Node.Home);
-        File.WriteAllText(file, JsonSerializer.Serialize(new Picked(provider.Id, model.Id), web));
+        File.WriteAllText(file, JsonSerializer.Serialize(new Picked(provider.Id, model.Id), GoJson.Options));
     }
 
     // onCancel is null when there is no model to keep.
@@ -56,7 +55,7 @@ sealed partial class ModelPicker : UserControl
     {
         try
         {
-            providers = await Task.Run(() => JsonSerializer.Deserialize<Provider[]>(xenon.Call("models", "{}"), web)!);
+            providers = await Task.Run(() => xenon.Call<Provider[]>("models", new { }));
         }
         catch (InvalidOperationException e)
         {
