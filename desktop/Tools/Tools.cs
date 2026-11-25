@@ -36,6 +36,10 @@ static class Tools
 
     public static IEnumerable<string> Names => all.Keys;
 
+    // LackedAccess is set when a tool failed for access the person hadn't
+    // granted. Once the turn ends, the chat clears it and offers Continue.
+    public static bool LackedAccess { get; set; }
+
     // Answer runs the call from a "tool" event and returns what Call("result") takes.
     public static async Task<string> Answer(JsonElement call)
     {
@@ -70,6 +74,7 @@ static class Tools
         {
             if (!await access.Granted())
             {
+                LackedAccess = true;
                 throw new UnauthorizedAccessException(await access.Ask());
             }
         }

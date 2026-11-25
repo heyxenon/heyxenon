@@ -10,8 +10,6 @@ record Peer(string Name, bool Online);
 // for as long as the app runs, with or without a window.
 sealed class Node
 {
-    static readonly JsonSerializerOptions web = new(JsonSerializerDefaults.Web);
-
     public static readonly string Home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create), "Xenon");
 
     // Network is the folder Go keeps the network in; its files, the ones
@@ -27,7 +25,7 @@ sealed class Node
     public Peer[] Peers { get; private set; } = [];
 
     // Started is raised with each new Bind, Changed when the state above changes,
-    // and Chatted with the "step" and "done" events.
+    // and Chatted with the chat events: "chats", "history", "step", "turn" and "queue".
     public event Action? Started;
     public event Action? Changed;
     public event Action<string, JsonElement>? Chatted;
@@ -91,8 +89,11 @@ sealed class Node
             case "removed":
                 Restart(); // signs in again
                 return;
+            case "chats":
+            case "history":
             case "step":
-            case "done":
+            case "turn":
+            case "queue":
                 Chatted?.Invoke(topic, json.RootElement);
                 return;
             case "tool":
@@ -125,7 +126,7 @@ sealed class Node
         ["zone"] = Zone(),
         ["model"] = model,
         ["tools"] = Tools.Names,
-    }, web);
+    }, GoJson.Options);
 
     // Zone returns the local time zone's IANA name, which is what Go expects.
     static string Zone()
