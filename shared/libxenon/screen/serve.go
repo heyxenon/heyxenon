@@ -35,7 +35,7 @@ func (s *Screen) serve(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	if !s.count(pc) {
+	if !s.addWatcher(pc) {
 		pc.Close()
 		http.Error(w, "This device isn't sharing its screen.", http.StatusNotFound)
 		return
@@ -63,7 +63,7 @@ func (s *Screen) ask(ctx context.Context, watcher string) bool {
 	}
 	answered := s.answered
 	s.asking++
-	s.told("asked", map[string]string{"device": watcher})
+	s.event("asked", map[string]string{"device": watcher})
 	s.mu.Unlock()
 	select {
 	case <-answered:
@@ -85,14 +85,14 @@ func (s *Screen) giveUp(answered chan struct{}) {
 	}
 	if s.asking--; s.asking == 0 {
 		s.answered = nil
-		s.told("unasked", nil)
+		s.event("unasked", nil)
 	}
 }
 
-// count counts pc as a watcher until it fails or closes, if this device is
+// addWatcher counts pc as a watcher until it fails or closes, if this device is
 // sharing, and has the app encode while anyone watches. The app hears "encode"
 // under the lock, so on and off reach it in order.
-func (s *Screen) count(pc *webrtc.PeerConnection) bool {
+func (s *Screen) addWatcher(pc *webrtc.PeerConnection) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if !s.node.StateOf(s.node.Name).Sharing {
@@ -103,7 +103,7 @@ func (s *Screen) count(pc *webrtc.PeerConnection) bool {
 		s.idle.Stop()
 	}
 	if len(s.watchers) == 1 {
-		s.told("encode", map[string]bool{"on": true})
+		s.event("encode", map[string]bool{"on": true})
 	}
 	pc.OnConnectionStateChange(func(state webrtc.PeerConnectionState) {
 		if state != webrtc.PeerConnectionStateFailed && state != webrtc.PeerConnectionStateClosed {
@@ -113,7 +113,7 @@ func (s *Screen) count(pc *webrtc.PeerConnection) bool {
 		if s.watchers[pc] {
 			delete(s.watchers, pc)
 			if len(s.watchers) == 0 {
-				s.told("encode", map[string]bool{"on": false})
+				s.event("encode", map[string]bool{"on": false})
 				if s.idle == nil {
 					s.idle = time.AfterFunc(idleShare, s.unshare)
 				} else {
@@ -156,7 +156,7 @@ func (s *Screen) unshare() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if len(s.watchers) == 0 && s.node.StateOf(s.node.Name).Sharing {
-		s.told("unshare", nil)
+		s.event("unshare", nil)
 	}
 }
 
@@ -177,7 +177,7 @@ func (s *Screen) keyFrames(sender *webrtc.RTPSender) {
 	defer close(wanted)
 	go func() {
 		for range wanted {
-			s.told("keyframe", nil)
+			s.event("keyframe", nil)
 			time.Sleep(keyFrameGap)
 		}
 	}()

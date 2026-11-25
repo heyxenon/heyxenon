@@ -143,8 +143,8 @@ func TestWhole(t *testing.T) {
 		"\x00\x00\x00\x01\x67\x42\x00\x00\x00\x01\x68\xce\x00\x00\x00\x01\x65\x88": true, // SPS, PPS, key frame
 		"\x00\x00\x00\x01\x41\x9a\x02":                                             false,
 	} {
-		if whole([]byte(frame)) != want {
-			t.Fatalf("whole(%x) is %v", frame, !want)
+		if isKeyFrame([]byte(frame)) != want {
+			t.Fatalf("isKeyFrame(%x) is %v", frame, !want)
 		}
 	}
 }

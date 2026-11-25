@@ -110,19 +110,19 @@ func (s *Screen) receive(device string, pc *webrtc.PeerConnection, track *webrtc
 			if frame.PrevDroppedPackets > 0 {
 				broken = true
 			}
-			if broken && !whole(frame.Data) {
+			if broken && !isKeyFrame(frame.Data) {
 				pc.WriteRTCP(lost)
 				continue
 			}
 			broken = false
-			s.shown(device, frame.Data)
+			s.frame(device, frame.Data)
 		}
 	}
 }
 
-// whole says whether frame, H.264 in Annex B, is a key frame: one that needs
+// isKeyFrame says whether frame, H.264 in Annex B, is a key frame: one that needs
 // no frame before it.
-func whole(frame []byte) bool {
+func isKeyFrame(frame []byte) bool {
 	for i := 0; i+3 < len(frame); i++ {
 		if frame[i] == 0 && frame[i+1] == 0 && frame[i+2] == 1 && frame[i+3]&0x1f == 5 {
 			return true
@@ -141,6 +141,6 @@ func (s *Screen) unwatched(device string, pc *webrtc.PeerConnection) {
 	s.mu.Unlock()
 	pc.Close()
 	if was {
-		s.told("unwatched", map[string]string{"device": device})
+		s.event("unwatched", map[string]string{"device": device})
 	}
 }

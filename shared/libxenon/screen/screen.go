@@ -19,7 +19,7 @@ type Screen struct {
 	api   *webrtc.API
 	track *webrtc.TrackLocalStaticSample // this device's screen, as the app encodes it
 	last  int64                          // when the last frame was captured, in microseconds
-	// told is Go telling the app something, from this package to the app's
+	// event is Go telling the app something, from this package to the app's
 	// Host.Event: "encode" {"on":true} starts or stops its encoder as the
 	// first watcher comes and the last goes, "keyframe" asks it for a whole
 	// picture after a watcher lost one, "asked" {"device":"mac"} asks it to
@@ -27,11 +27,11 @@ type Screen struct {
 	// watcher waits for the answer any more, "unshare" ends a share once nobody
 	// watches, and "unwatched" {"device":"s26"} says
 	// a screen this device watched has ended.
-	told func(topic string, v any)
-	// shown is each frame of a screen this device watches, from the network
+	event func(topic string, v any)
+	// frame is each frame of a screen this device watches, from the network
 	// to the app's decoder (Host.Frame): H.264 for it to draw, from one
 	// goroutine per watched device.
-	shown func(device string, frame []byte)
+	frame func(device string, frame []byte)
 
 	mu       sync.Mutex
 	watchers map[*webrtc.PeerConnection]bool   // connections watching this device
@@ -41,9 +41,9 @@ type Screen struct {
 	idle     *time.Timer                       // unshares after idleShare with nobody watching; nil until one leaves
 }
 
-// New is node's screen; told and shown are how it reaches the app (see
+// New is node's screen; event and frame are how it reaches the app (see
 // Screen).
-func New(node *network.Node, told func(topic string, v any), shown func(device string, frame []byte)) (*Screen, error) {
+func New(node *network.Node, event func(topic string, v any), frame func(device string, frame []byte)) (*Screen, error) {
 	conn, err := node.ListenPacket()
 	if err != nil {
 		return nil, err
@@ -66,8 +66,8 @@ func New(node *network.Node, told func(topic string, v any), shown func(device s
 		node:     node,
 		api:      webrtc.NewAPI(webrtc.WithSettingEngine(settings)),
 		track:    track,
-		told:     told,
-		shown:    shown,
+		event:    event,
+		frame:    frame,
 		watchers: map[*webrtc.PeerConnection]bool{},
 		watching: map[string]*webrtc.PeerConnection{},
 	}, nil
