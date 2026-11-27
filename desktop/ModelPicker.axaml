@@ -2,7 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:design="clr-namespace:Xenon.Design"
              x:Class="Xenon.ModelPicker"
-             AutomationProperties.Name="{x:Static design:Words+Model.WhoAnswers}"
+             AutomationProperties.Name="{x:Static design:Words+Model.Label}"
              AutomationProperties.HelpText="{x:Static design:Words+Model.CloudNote}">
   <UserControl.Styles>
     <Style Selector="ComboBox, TextBox">
@@ -13,7 +13,10 @@
   <Border Classes="card" MaxWidth="440" Margin="24" Padding="24" VerticalAlignment="Center">
     <StackPanel Spacing="16">
       <StackPanel Spacing="4">
-        <TextBlock Classes="title" Text="{x:Static design:Words+Model.WhoAnswers}" />
+        <TextBlock Classes="title" Text="{x:Static design:Words+Model.Label}" />
+        <!-- The saved model, so the person always sees who answers. -->
+        <TextBlock Classes="caption" FontWeight="SemiBold" Text="{x:Static design:Words+Model.WhoAnswers}" />
+        <TextBlock x:Name="current" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
         <TextBlock Classes="caption" TextWrapping="Wrap" Text="{x:Static design:Words+Model.CloudNote}" />
         <TextBlock x:Name="failed" Classes="fail" TextWrapping="Wrap" IsVisible="False" />
       </StackPanel>
@@ -30,12 +33,13 @@
                   AutomationProperties.Name="{x:Static design:Words+Model.Label}" SelectionChanged="OnModelOrKeyChanged" />
       </StackPanel>
 
-      <StackPanel Spacing="4">
+      <StackPanel x:Name="keyPart" Spacing="4">
         <TextBlock Text="{x:Static design:Words+Model.Key}" />
         <TextBox x:Name="keyBox" PasswordChar="•" PlaceholderText="{x:Static design:Words+Model.KeyPaste}"
                  AutomationProperties.Name="{x:Static design:Words+Model.Key}" AutomationProperties.HelpText="{x:Static design:Words+Model.KeyKeptComputer}"
                  TextChanged="OnModelOrKeyChanged" />
         <TextBlock Classes="caption" TextWrapping="Wrap" Text="{x:Static design:Words+Model.KeyKeptComputer}" />
+        <TextBlock x:Name="keyKept" Classes="caption" TextWrapping="Wrap" Text="{x:Static design:Words+Model.KeyEmptyKeeps}" />
       </StackPanel>
 
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">

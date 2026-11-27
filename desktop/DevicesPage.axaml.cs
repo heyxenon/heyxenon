@@ -6,9 +6,10 @@ using Avalonia.Media;
 
 namespace Xenon;
 
-record DeviceRow(string Name, bool Online, Geometry? Icon)
+// Sharing says the device's screen can be watched now; SharingOff that it is
+// online but has screen sharing off.
+record DeviceRow(string Name, bool Online, Geometry? Icon, string Status, bool Sharing = false, bool SharingOff = false)
 {
-    public string Status => Online ? Words.Devices.StatusOnline : Words.Devices.StatusOffline;
     public string Spoken => $"{Name}, {Status}";
 }
 
@@ -27,8 +28,17 @@ sealed partial class DevicesPage : UserControl
     {
         thisDevice.Text = Words.Devices.This(node.Name ?? "");
         thisIcon.Data = Icon(Node.Kind, "");
-        peers.ItemsSource = node.Peers.Select(peer => new DeviceRow(peer.Shown, peer.Online, Icon(peer.State?.Kind ?? "", peer.OS))).ToArray();
-        noPeers.IsVisible = alone.IsVisible = node.Peers.Length == 0;
+        DeviceRow[] here = [new(node.Name ?? "", true, Icon(Node.Kind, ""), Words.Devices.ThisComputer)];
+        devices.ItemsSource = here.Concat(node.Peers.Select(Row)).ToArray();
+        alone.IsVisible = node.Peers.Length == 0;
+    }
+
+    static DeviceRow Row(Peer peer)
+    {
+        var sharing = peer.Online && peer.State?.Sharing == true;
+        return new(peer.Shown, peer.Online, Icon(peer.State?.Kind ?? "", peer.OS),
+            peer.Online ? Words.Devices.StatusOnline : Words.Devices.StatusOffline,
+            Sharing: sharing, SharingOff: peer.Online && peer.State != null && !sharing);
     }
 
     // Falls back to the device's system when it didn't say its kind.

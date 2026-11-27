@@ -10,7 +10,7 @@ record Peer(string Name, bool Online, string OS, PeerState? State)
     public string Shown => State?.Label is { Length: > 0 } label ? label : Name;
 }
 
-record PeerState(string Label, string Kind);
+record PeerState(string Label, string Kind, bool Sharing);
 
 // Node is this computer on the network. It runs xenon and answers tool calls
 // for as long as the app runs, with or without a window.

@@ -43,25 +43,37 @@
           </Button>
           <TextBlock DockPanel.Dock="Top" Classes="caption" FontWeight="SemiBold" Margin="4,0,0,4" Text="{x:Static design:Words+Chat.List}" />
 
+          <!-- Settings stay at the foot while the chats above them scroll. -->
           <StackPanel DockPanel.Dock="Bottom" Spacing="2" Margin="0,12,0,0">
+            <Border Height="1" Background="{DynamicResource Rule}" Margin="0,0,0,8" />
             <Button Classes="page" Click="OnDevices" AutomationProperties.Name="{x:Static design:Words+Devices.Title}">
-              <StackPanel Orientation="Horizontal" Spacing="10">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                 <PathIcon Data="{StaticResource IconDevices}" />
-                <TextBlock Text="{x:Static design:Words+Devices.Title}" VerticalAlignment="Center" />
-              </StackPanel>
+                <StackPanel Grid.Column="1">
+                  <TextBlock Text="{x:Static design:Words+Devices.Title}" />
+                  <TextBlock x:Name="devicesSummary" Classes="caption" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Grid>
+            </Button>
+            <Button Classes="page" Click="OnChangeModel" AutomationProperties.Name="{x:Static design:Words+Model.Label}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                <PathIcon Data="{StaticResource IconModel}" />
+                <StackPanel Grid.Column="1">
+                  <TextBlock Text="{x:Static design:Words+Model.Label}" />
+                  <TextBlock x:Name="modelSummary" Classes="caption" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Grid>
             </Button>
             <Button Classes="page" Click="OnPermissions" AutomationProperties.Name="{x:Static design:Words+Permissions.Title}">
-            <StackPanel Orientation="Horizontal" Spacing="10">
-              <PathIcon Data="{StaticResource IconPermissions}" />
-              <TextBlock Text="{x:Static design:Words+Permissions.Title}" VerticalAlignment="Center" />
-            </StackPanel>
-          </Button>
-          <Button Classes="page" Click="OnChangeModel" AutomationProperties.Name="{x:Static design:Words+Model.Change}">
-              <StackPanel Orientation="Horizontal" Spacing="10">
-                <PathIcon Data="{StaticResource IconModel}" />
-                <TextBlock Text="{x:Static design:Words+Model.Change}" VerticalAlignment="Center" />
-              </StackPanel>
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                <PathIcon Data="{StaticResource IconPermissions}" />
+                <StackPanel Grid.Column="1">
+                  <TextBlock Text="{x:Static design:Words+Permissions.Title}" />
+                  <TextBlock x:Name="permissionsSummary" Classes="caption" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Grid>
             </Button>
+            <TextBlock x:Name="version" Classes="caption" Margin="8,8,0,0" />
           </StackPanel>
           <TextBlock x:Name="shortcutProblem" DockPanel.Dock="Bottom" Classes="caption" TextWrapping="Wrap" Margin="4,12,0,0" IsVisible="False" />
 

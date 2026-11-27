@@ -11,7 +11,8 @@ sealed partial class ModelPicker : UserControl
     // Provider and Model mirror Go's "models"; Picked mirrors model.json.
     public record Model(string Id, string Name);
     public record Provider(string Id, string Name, Model[] Models);
-    record Picked(string Provider, string Model);
+    // Name is the model's name as people see it, kept to show who answers.
+    record Picked(string Provider, string Model, string? Name = null);
 
     // Name is the model's ID, as Go's "model" setting expects. A model from a
     // signed-in account, such as ChatGPT, has no key.
@@ -21,6 +22,7 @@ sealed partial class ModelPicker : UserControl
     static readonly ICredentialStore keys = CredentialManager.Create("xenon");
 
     Provider[] providers = [];
+    HashSet<string> accounts = []; // the providers of accounts, which need no key
     readonly Action<string> onSaved; // with the chosen model's name
     readonly Action? onCancel;
 
@@ -34,14 +36,25 @@ sealed partial class ModelPicker : UserControl
         return new Choice(saved.Provider, saved.Model, keys.Get(saved.Provider, "key")?.Password);
     }
 
-    public static void Save(string provider, string model, string? key)
+    // SavedName is the saved model's name as people see it, or null with none.
+    public static string? SavedName()
+    {
+        if (!File.Exists(file))
+        {
+            return null;
+        }
+        var saved = JsonSerializer.Deserialize<Picked>(File.ReadAllText(file), GoJson.Options)!;
+        return saved.Name ?? saved.Model;
+    }
+
+    public static void Save(string provider, string model, string name, string? key)
     {
         if (key != null)
         {
             keys.AddOrUpdate(provider, "key", key);
         }
         Directory.CreateDirectory(Node.Home);
-        File.WriteAllText(file, JsonSerializer.Serialize(new Picked(provider, model), GoJson.Options));
+        File.WriteAllText(file, JsonSerializer.Serialize(new Picked(provider, model, name), GoJson.Options));
     }
 
     // onCancel is null when there is no model to keep.
@@ -51,6 +64,7 @@ sealed partial class ModelPicker : UserControl
         this.onSaved = onSaved;
         this.onCancel = onCancel;
         cancel.IsVisible = onCancel != null;
+        current.Text = SavedName() ?? Words.Model.NothingAnswers;
         _ = ListProviders(xenon);
     }
 
@@ -59,6 +73,7 @@ sealed partial class ModelPicker : UserControl
         try
         {
             providers = await Task.Run(() => xenon.Call<Provider[]>("models", new { }));
+            accounts = (await Task.Run(() => xenon.Call<Account[]>("accounts", new { }))).Select(account => account.Provider).ToHashSet();
         }
         catch (InvalidOperationException e)
         {
@@ -68,7 +83,22 @@ sealed partial class ModelPicker : UserControl
         }
         providerBox.ItemsSource = providers.Select(provider => provider.Name).ToArray();
         providerBox.IsEnabled = true;
+        PickSaved();
         providerBox.Focus();
+    }
+
+    // PickSaved starts the boxes at the saved model, so saving again changes nothing.
+    void PickSaved()
+    {
+        if (Saved() is not { } saved)
+        {
+            return;
+        }
+        providerBox.SelectedIndex = Array.FindIndex(providers, provider => provider.Id == saved.Provider);
+        if (ChosenProvider is { } provider)
+        {
+            modelBox.SelectedIndex = Array.FindIndex(provider.Models, model => model.Id == saved.Name);
+        }
     }
 
     // Does nothing until the providers are listed and the box is enabled.
@@ -76,16 +106,24 @@ sealed partial class ModelPicker : UserControl
 
     Provider? ChosenProvider => providerBox.SelectedIndex < 0 ? null : providers[providerBox.SelectedIndex];
 
+    // A signed-in account's provider needs no key.
+    bool NeedsKey => ChosenProvider is not { } provider || !accounts.Contains(provider.Id);
+
+    // A provider with a key kept already can keep it.
+    bool HasKey => ChosenProvider is { } provider && keys.Get(provider.Id, "key") != null;
+
     void OnProviderChanged(object? sender, SelectionChangedEventArgs e)
     {
         modelBox.ItemsSource = ChosenProvider?.Models.Select(model => model.Name).ToArray();
         modelBox.IsEnabled = ChosenProvider != null;
+        keyPart.IsVisible = NeedsKey;
+        keyKept.IsVisible = HasKey;
         save.IsEnabled = Ready();
     }
 
     void OnModelOrKeyChanged(object? sender, RoutedEventArgs e) => save.IsEnabled = Ready();
 
-    bool Ready() => ChosenProvider != null && modelBox.SelectedIndex >= 0 && !string.IsNullOrWhiteSpace(keyBox.Text);
+    bool Ready() => ChosenProvider != null && modelBox.SelectedIndex >= 0 && (!NeedsKey || HasKey || !string.IsNullOrWhiteSpace(keyBox.Text));
 
     void OnCancel(object? sender, RoutedEventArgs e) => onCancel?.Invoke();
 
@@ -93,7 +131,8 @@ sealed partial class ModelPicker : UserControl
     {
         var provider = ChosenProvider!;
         var model = provider.Models[modelBox.SelectedIndex];
-        Save(provider.Id, model.Id, keyBox.Text!.Trim());
+        var key = keyBox.Text?.Trim();
+        Save(provider.Id, model.Id, model.Name, NeedsKey && !string.IsNullOrEmpty(key) ? key : null);
         onSaved(model.Name);
     }
 }

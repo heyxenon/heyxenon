@@ -136,7 +136,7 @@ sealed partial class Onboarding : UserControl
         {
             var signedIn = await Task.Run(() => xenon.Call<Account>("account.signIn", new { provider = account.Provider }));
             var plan = (await Task.Run(() => xenon.Call<ModelPicker.Provider[]>("models", new { }))).First(provider => provider.Id == account.Provider);
-            ModelPicker.Save(plan.Id, plan.Models[0].Id, key: null);
+            ModelPicker.Save(plan.Id, plan.Models[0].Id, plan.Models[0].Name, key: null);
             Decide(Words.Account.SignedIn(account.Name, signedIn.Email ?? ""));
         }
         catch (InvalidOperationException failure)

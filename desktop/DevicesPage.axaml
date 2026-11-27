@@ -39,32 +39,35 @@
         <TextBlock Classes="caption" Margin="4,0" TextWrapping="Wrap" Text="{x:Static design:Words+Devices.ThisAbout}" />
       </StackPanel>
 
+      <!-- This device first, then the others. -->
       <StackPanel Spacing="6">
-        <TextBlock Classes="caption" FontWeight="SemiBold" Margin="4,0" Text="{x:Static design:Words+Devices.Others}" />
         <Border Classes="card">
-          <Panel>
-            <ItemsControl x:Name="peers" AutomationProperties.Name="{x:Static design:Words+Devices.Others}">
-              <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                  <StackPanel Spacing="12" />
-                </ItemsPanelTemplate>
-              </ItemsControl.ItemsPanel>
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="local:DeviceRow">
-                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" AutomationProperties.Name="{Binding Spoken}">
-                    <Border Classes="badge" Classes.online="{Binding Online}">
-                      <PathIcon Data="{Binding Icon}" />
-                    </Border>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                      <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
-                      <TextBlock Classes="caption" Text="{Binding Status}" />
-                    </StackPanel>
-                  </Grid>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-            <TextBlock x:Name="noPeers" Classes="quiet" Text="{x:Static design:Words+Devices.Alone}" />
-          </Panel>
+          <ItemsControl x:Name="devices" AutomationProperties.Name="{x:Static design:Words+Devices.Title}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Spacing="12" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="local:DeviceRow">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" AutomationProperties.Name="{Binding Spoken}">
+                  <Border Classes="badge" Classes.online="{Binding Online}">
+                    <PathIcon Data="{Binding Icon}" />
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                    <TextBlock Classes="caption" Text="{Binding Status}" />
+                    <TextBlock Classes="caption" TextWrapping="Wrap" IsVisible="{Binding SharingOff}"
+                               Text="{x:Static design:Words+Devices.SharingOff}" />
+                  </StackPanel>
+                  <!-- Watching needs the desktop's Go side to pass frames, which
+                       it can't yet, so the button shows but doesn't open a view. -->
+                  <Button Grid.Column="2" VerticalAlignment="Center" IsVisible="{Binding Sharing}" IsEnabled="False"
+                          Content="{x:Static design:Words+Devices.SeeScreen}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
         </Border>
         <TextBlock x:Name="alone" Classes="caption" Margin="4,0" TextWrapping="Wrap" Text="{x:Static design:Words+Devices.AloneHow}" />
       </StackPanel>

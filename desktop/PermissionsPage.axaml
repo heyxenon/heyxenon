@@ -25,7 +25,10 @@
                 <TextBlock Classes="caption" TextWrapping="Wrap" Text="{x:Static design:Words+Permissions.ReadWindowsAbout}" />
               </StackPanel>
               <Panel Grid.Column="2" VerticalAlignment="Center">
-                <TextBlock x:Name="readingOn" Classes="quiet" Text="{x:Static design:Words+Common.On}" />
+                <StackPanel x:Name="readingOn" Orientation="Horizontal" Spacing="4">
+                  <PathIcon Data="{StaticResource IconCheck}" Width="14" Height="14" Foreground="{DynamicResource Ok}" />
+                  <TextBlock Classes="quiet" VerticalAlignment="Center" Text="{x:Static design:Words+Common.On}" />
+                </StackPanel>
                 <Button x:Name="turnOnReading" Content="{x:Static design:Words+Common.TurnOn}" Click="OnTurnOnReading"
                         AutomationProperties.Name="{x:Static design:Words+Permissions.TurnOnReadWindows}" />
               </Panel>
@@ -37,7 +40,10 @@
                 <TextBlock Classes="caption" TextWrapping="Wrap" Text="{x:Static design:Words+Permissions.ClickAndTypeAbout}" />
               </StackPanel>
               <Panel Grid.Column="2" VerticalAlignment="Center">
-                <TextBlock x:Name="inputOn" Classes="quiet" Text="{x:Static design:Words+Common.On}" />
+                <StackPanel x:Name="inputOn" Orientation="Horizontal" Spacing="4">
+                  <PathIcon Data="{StaticResource IconCheck}" Width="14" Height="14" Foreground="{DynamicResource Ok}" />
+                  <TextBlock Classes="quiet" VerticalAlignment="Center" Text="{x:Static design:Words+Common.On}" />
+                </StackPanel>
                 <Button x:Name="turnOnInput" Content="{x:Static design:Words+Common.TurnOn}" Click="OnTurnOnInput"
                         AutomationProperties.Name="{x:Static design:Words+Permissions.TurnOnClickAndType}" />
               </Panel>

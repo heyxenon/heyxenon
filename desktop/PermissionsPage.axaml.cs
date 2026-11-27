@@ -7,9 +7,6 @@ namespace Xenon;
 
 sealed partial class PermissionsPage : UserControl
 {
-    // The person may turn a permission on in the desktop's settings meanwhile.
-    readonly DispatcherTimer recheck = new() { Interval = TimeSpan.FromSeconds(2) };
-
     readonly Action? onContinue;
 
     // With onContinue, the page is the first run's last step, which never
@@ -24,14 +21,29 @@ sealed partial class PermissionsPage : UserControl
             next.IsVisible = true;
         }
         openAtLogin.IsChecked = Startup.Enabled;
-        recheck.Tick += async (_, _) => await Check();
         AttachedToVisualTree += async (_, _) =>
         {
-            recheck.Start();
+            if (TopLevel.GetTopLevel(this) is Window window)
+            {
+                window.Activated += OnActivated;
+            }
             await Check();
         };
-        DetachedFromVisualTree += (_, _) => recheck.Stop();
+        DetachedFromVisualTree += (_, e) =>
+        {
+            if (e.RootVisual is Window window)
+            {
+                window.Activated -= OnActivated;
+            }
+        };
     }
+
+    // The person may have turned a permission on in the desktop's settings
+    // while xenon was in the back.
+    async void OnActivated(object? sender, EventArgs e) => await Check();
+
+    // OffCount counts the permissions not allowed yet, for the sidebar.
+    public static async Task<int> OffCount() => (await Reading() ? 0 : 1) + (Input.AllowedNow ? 0 : 1);
 
     async Task Check()
     {
@@ -52,7 +64,7 @@ sealed partial class PermissionsPage : UserControl
         }
     }
 
-    static void Show(bool on, TextBlock onText, Button turnOn)
+    static void Show(bool on, Control onText, Button turnOn)
     {
         onText.IsVisible = on;
         turnOn.IsVisible = !on;

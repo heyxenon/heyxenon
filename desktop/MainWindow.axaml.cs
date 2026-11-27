@@ -34,6 +34,18 @@ sealed partial class MainWindow : Window
         OnStarted();
         OnChanged();
         ShowShortcutProblem();
+        version.Text = Words.App.Version(typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "");
+        Activated += (_, _) => ShowSummaries();
+    }
+
+    // The foot's one-line summaries: the devices online, who answers, and
+    // what isn't allowed yet.
+    async void ShowSummaries()
+    {
+        devicesSummary.Text = Words.Devices.OnlineCount(node.Peers.Count(peer => peer.Online) + (node.Name != null ? 1 : 0));
+        modelSummary.Text = ModelPicker.SavedName() ?? Words.Model.ChooseWho;
+        var off = await PermissionsPage.OffCount();
+        permissionsSummary.Text = off > 0 ? Words.Permissions.OffCount(off) : Words.Permissions.AllAllowed;
     }
 
     void OnChanged()
@@ -48,6 +60,7 @@ sealed partial class MainWindow : Window
             onboarding.Update(node, Node.Welcomed);
         }
         ShowIntro();
+        ShowSummaries();
         (body.Content as DevicesPage)?.Update();
     }
 
