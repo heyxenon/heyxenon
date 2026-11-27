@@ -10,6 +10,13 @@ state/
 /apple/Shared/Assets.xcassets/Icons/
 /desktop/Design/Look.axaml
 /desktop/Design/Icons.axaml
+/android/shared/src/main/kotlin/dev/xenon/design/Words.kt
+/android/shared/src/main/res/values*/words.xml
+/android/shared/src/main/res/xml/locales_config.xml
+/android/shared/src/debug/res/values-en-rXA/
+/apple/Shared/Design/Words.swift
+/apple/Shared/Words.xcstrings
+/desktop/Design/Words.g.cs
 /android/shared/src/main/res/drawable/ic_launcher_foreground.xml
 /android/shared/src/main/res/drawable/ic_launcher_monochrome.xml
 /android/shared/src/main/res/drawable/ic_notification.xml
