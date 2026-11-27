@@ -37,6 +37,18 @@ static class Words
     public static string LeaveAnywayWhy(string why) => $"{why}. If you leave anyway, what the other devices haven't copied is lost.";
     public const string LeaveAnyway = "Leave Anyway";
 
+    // The permissions page.
+    public const string Permissions = "Permissions";
+    public const string ReadWindows = "Read what's in each window";
+    public const string ReadWindowsWhy = "Apps opened before xenon may need reopening before it can read them.";
+    public const string ClickAndType = "Click and type for you";
+    public const string ClickAndTypeWhy = "Your computer will ask whether xenon may use the keyboard and mouse, and remembers your answer.";
+    public const string On = "On";
+    public const string TurnOn = "Turn on";
+    public const string TurnOnReadWindows = "Turn on " + ReadWindows;
+    public const string TurnOnClickAndType = "Turn on " + ClickAndType;
+    public const string AsksWhenNeeded = "xenon also asks the first time a tool needs one.";
+
     // The model picker.
     public const string WhoAnswers = "Who answers";
     public const string CloudNote = "xenon thinks with a cloud service. The service gets what you ask, and what xenon reads to answer.";

@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Xenon"
+             x:Class="Xenon.PermissionsPage"
+             AutomationProperties.Name="{x:Static local:Words.Permissions}">
+  <UserControl.Styles>
+    <Style Selector="Grid.permission PathIcon">
+      <Setter Property="Width" Value="20" />
+      <Setter Property="Height" Value="20" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </UserControl.Styles>
+
+  <ScrollViewer>
+    <StackPanel MaxWidth="640" Margin="24" Spacing="24">
+      <TextBlock Classes="title" Text="{x:Static local:Words.Permissions}" />
+
+      <StackPanel Spacing="6">
+        <Border Classes="card">
+          <StackPanel Spacing="16">
+            <Grid Classes="permission" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+              <PathIcon Data="{StaticResource IconWindow}" />
+              <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                <TextBlock Text="{x:Static local:Words.ReadWindows}" />
+                <TextBlock Classes="caption" TextWrapping="Wrap" Text="{x:Static local:Words.ReadWindowsWhy}" />
+              </StackPanel>
+              <Panel Grid.Column="2" VerticalAlignment="Center">
+                <TextBlock x:Name="readingOn" Classes="quiet" Text="{x:Static local:Words.On}" />
+                <Button x:Name="turnOnReading" Content="{x:Static local:Words.TurnOn}" Click="OnTurnOnReading"
+                        AutomationProperties.Name="{x:Static local:Words.TurnOnReadWindows}" />
+              </Panel>
+            </Grid>
+            <Grid Classes="permission" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+              <PathIcon Data="{StaticResource IconKeyboard}" />
+              <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                <TextBlock Text="{x:Static local:Words.ClickAndType}" />
+                <TextBlock Classes="caption" TextWrapping="Wrap" Text="{x:Static local:Words.ClickAndTypeWhy}" />
+              </StackPanel>
+              <Panel Grid.Column="2" VerticalAlignment="Center">
+                <TextBlock x:Name="inputOn" Classes="quiet" Text="{x:Static local:Words.On}" />
+                <Button x:Name="turnOnInput" Content="{x:Static local:Words.TurnOn}" Click="OnTurnOnInput"
+                        AutomationProperties.Name="{x:Static local:Words.TurnOnClickAndType}" />
+              </Panel>
+            </Grid>
+          </StackPanel>
+        </Border>
+        <TextBlock Classes="caption" Margin="4,0" TextWrapping="Wrap" Text="{x:Static local:Words.AsksWhenNeeded}" />
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

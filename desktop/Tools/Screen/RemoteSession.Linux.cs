@@ -54,6 +54,9 @@ static class RemoteSession
         return true;
     });
 
+    // True while a session runs, or a kept token will start one without asking.
+    public static bool Allowed => starting is { IsCompletedSuccessfully: true } || File.Exists(tokenFile);
+
     // Started returns the session, starting one if there is none or the last start failed.
     public static Task<Session> Started()
     {

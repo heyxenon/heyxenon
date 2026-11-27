@@ -48,7 +48,13 @@
                 <TextBlock Text="{x:Static local:Words.Devices}" VerticalAlignment="Center" />
               </StackPanel>
             </Button>
-            <Button Classes="page" Click="OnChangeModel" AutomationProperties.Name="{x:Static local:Words.ChangeModel}">
+            <Button Classes="page" Click="OnPermissions" AutomationProperties.Name="{x:Static local:Words.Permissions}">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <PathIcon Data="{StaticResource IconPermissions}" />
+              <TextBlock Text="{x:Static local:Words.Permissions}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Classes="page" Click="OnChangeModel" AutomationProperties.Name="{x:Static local:Words.ChangeModel}">
               <StackPanel Orientation="Horizontal" Spacing="10">
                 <PathIcon Data="{StaticResource IconModel}" />
                 <TextBlock Text="{x:Static local:Words.ChangeModel}" VerticalAlignment="Center" />

@@ -179,6 +179,8 @@ sealed partial class MainWindow : Window
 
     void OnDevices(object? sender, RoutedEventArgs e) => ShowPage(new DevicesPage(node));
 
+    void OnPermissions(object? sender, RoutedEventArgs e) => ShowPage(new PermissionsPage());
+
     void OnNewChat(object? sender, RoutedEventArgs e)
     {
         chatList.SelectedItem = null;
