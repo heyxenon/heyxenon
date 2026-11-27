@@ -1,9 +1,9 @@
 #if os(macOS)
 import AppKit
 
-// tap_at clicks a place in the window in front, read off a screenshot.
-struct TapAt: Tool {
-    let name = "tap_at"
+// zoom zooms in or out at a place in the window in front, 0 to 1000 across it.
+struct Zoom: Tool {
+    let name = "zoom"
     let needs = [Access.accessibility]
     let elements: Elements
 
@@ -11,14 +11,16 @@ struct TapAt: Tool {
         guard let x = args["x"] as? Int, let y = args["y"] as? Int else {
             throw ToolError("x and y are missing.")
         }
-        let seconds = args["seconds"] as? Double ?? 0
-        guard (0...5).contains(seconds) else {
-            throw ToolError("seconds is 0 to 5.")
+        let direction = args["direction"] as? String
+        guard direction == "in" || direction == "out" else {
+            throw ToolError("direction is in or out.")
         }
         let window = try FrontWindow()
         let point = try window.point(x: x, y: y)
         try await Input.front(window.element)
-        try await Input.click(at: point, holding: seconds, right: args["right"] as? Bool == true)
+        // Zooming in spreads the fingers, as a pinch out does.
+        await Cursor.pinch(at: point, out: direction == "in", seconds: CursorLook.zoom)
+        Input.zoom(closer: direction == "in", at: point)
         return try await elements.settled().json
     }
 }
