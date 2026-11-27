@@ -51,8 +51,6 @@ import kotlinx.coroutines.launch
 fun ChatScreen(
     chats: Chats,
     gate: Gate,
-    focusInput: Boolean,
-    onFocused: () -> Unit,
     settings: DrawerSettings,
     answers: Boolean,
     open: (Page) -> Unit,
@@ -118,7 +116,7 @@ fun ChatScreen(
                     },
                 )
             },
-            bottomBar = { Bottom(chats, gate, focusInput, onFocused, answers, ::tryTo) },
+            bottomBar = { ChatInput(chats, gate, answers, Modifier.navigationBarsPadding().imePadding(), tryTo = ::tryTo) },
             snackbarHost = { SnackbarHost(snackbar) },
         ) { padding ->
             Column(Modifier.fillMaxSize().padding(padding)) {
@@ -147,7 +145,14 @@ private fun holdsNothing(chats: Chats) =
     !chats.opening && chats.history.isEmpty() && chats.queue.isEmpty() && chats.steps.isEmpty() && chats.turn == null
 
 @Composable
-private fun Bottom(chats: Chats, gate: Gate, focusInput: Boolean, onFocused: () -> Unit, answers: Boolean, tryTo: (Int, suspend () -> Unit) -> Unit) {
+fun ChatInput(
+    chats: Chats,
+    gate: Gate,
+    answers: Boolean,
+    modifier: Modifier = Modifier,
+    focusInput: Boolean = false,
+    tryTo: (Int, suspend () -> Unit) -> Unit,
+) {
     var text by rememberSaveable { mutableStateOf("") }
     // A failed send keeps the message's ID, so sending again doesn't get it answered twice.
     var message by rememberSaveable(chats.open) { mutableStateOf(newMessageId()) }
@@ -165,7 +170,7 @@ private fun Bottom(chats: Chats, gate: Gate, focusInput: Boolean, onFocused: () 
             }
         }
     }
-    Column(Modifier.navigationBarsPadding().imePadding()) {
+    Column(modifier) {
         if (chats.open != null && chats.open == chats.continueIn && !running) {
             val words = stringResource(R.string.chat_continue_message)
             ContinueCard(gate, enabled = !sending) {
@@ -194,7 +199,6 @@ private fun Bottom(chats: Chats, gate: Gate, focusInput: Boolean, onFocused: () 
             },
             stop = { tryTo(R.string.chat_stop_failed) { chats.stop() } },
             focusInput = focusInput,
-            onFocused = onFocused,
             answers = answers,
         )
     }

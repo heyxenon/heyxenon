@@ -50,10 +50,6 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 class MainActivity : DeviceActivity() {
-    // assisted is set when xenon opens as the phone's assistant, until the
-    // message box has the focus and the keyboard is up.
-    private var assisted by mutableStateOf(false)
-
     private val allowing = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {}
 
     // Whatever the person answers Android goes to Go, so a device waiting to watch hears no as well.
@@ -75,8 +71,6 @@ class MainActivity : DeviceActivity() {
         var laidOut = false
         splash.setKeepOnScreenCondition { !laidOut }
         splash.setOnExitAnimationListener(::land)
-        // A saved state means the screen was only rebuilt, not opened again.
-        if (savedInstanceState == null) openedBy(intent)
         setContent {
             XenonTheme {
                 Surface(Modifier.fillMaxSize()) { Screen(app) }
@@ -109,12 +103,6 @@ class MainActivity : DeviceActivity() {
             .withEndAction(splash::remove)
     }
 
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        openedBy(intent)
-    }
-
-    // The person may have just chosen xenon as the assistant in Settings. And
     // Android shows its capture question only over an app in front, so an ask
     // that came while this one was away waits for it here.
     override fun onResume() {
@@ -149,10 +137,6 @@ class MainActivity : DeviceActivity() {
         getSystemService(NotificationManager::class.java).cancel(Notices.ASKED)
         capturing.launch(captureIntent())
         if (asked) Presser.current?.share()
-    }
-
-    private fun openedBy(intent: Intent) {
-        if (intent.action == Intent.ACTION_ASSIST) assisted = true
     }
 
     // Android lets no app ask to be the assistant, so this opens the default
@@ -202,8 +186,6 @@ class MainActivity : DeviceActivity() {
             Page.Chat -> ChatScreen(
                 app.chats,
                 app.gate,
-                focusInput = assisted,
-                onFocused = { assisted = false },
                 settings = drawerSettings(app),
                 answers = app.hasModel,
             ) { page = it }
