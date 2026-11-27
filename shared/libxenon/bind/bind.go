@@ -22,6 +22,7 @@ import (
 	"github.com/heyxenon/xenon/libxenon"
 	"github.com/heyxenon/xenon/libxenon/chats"
 	"github.com/heyxenon/xenon/libxenon/control"
+	"github.com/heyxenon/xenon/libxenon/internal/words"
 	"github.com/heyxenon/xenon/libxenon/network"
 	"github.com/heyxenon/xenon/libxenon/screen"
 	"github.com/heyxenon/xenon/libxenon/thinking"
@@ -185,6 +186,7 @@ func (x *Xenon) Start() error {
 	x.mu.Lock()
 	config := x.config
 	x.mu.Unlock()
+	x.tellStatus()
 	node, err := network.Up(x.ctx, config)
 	if err != nil {
 		// Off the network, the device answers its chats on its own; on it,
@@ -247,6 +249,7 @@ func (x *Xenon) Start() error {
 		x.send("peers", peers)
 		x.send("state", own)
 		x.send("control", control.ViewOf(node.Name, own, peers))
+		x.send("status", x.status(peers))
 		x.chats.SeePeers(peers)
 	})
 	node.OnRemoved(func() {
@@ -317,7 +320,7 @@ func (x *Xenon) Call(name, args string) (string, error) {
 	node, buddy, controller, screen := x.net, x.buddy, x.controller, x.screen
 	x.mu.Unlock()
 	if node == nil {
-		return "", errors.New("This device isn't on the network yet.")
+		return "", &words.Word{Key: "devices.not_joined"}
 	}
 	switch name {
 	case "set": // changes only the fields given, e.g. {"label":"My Mac"}
