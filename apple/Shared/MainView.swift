@@ -148,6 +148,11 @@ private struct Joined: View {
             await device.loadAccounts()
         }
         .focusedSceneValue(\.newChat, newChat)
+        .onChange(of: device.requestedPage) { _, wanted in
+            guard let wanted else { return }
+            open(wanted)
+            device.requestedPage = nil
+        }
         .onChange(of: page, initial: true) {
             // No page keeps the chat on screen, since going back on iPhone
             // picks none; New chat clears it.

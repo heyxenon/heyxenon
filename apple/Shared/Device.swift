@@ -77,6 +77,7 @@ final class Device: NSObject, BindHostProtocol {
     var needsModel = false // until a model is saved
     var welcomed: Bool // first run is over
     var accounts: [Account] = [] // subscription accounts, signed in or not
+    var requestedPage: Page? // a page another window asks the main window to show
     let chats = Chats()
     let gate = Gate()
     @ObservationIgnored weak var player: Player? // the remote's, for frame to feed

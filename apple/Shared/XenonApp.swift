@@ -33,7 +33,7 @@ struct XenonApp: App {
         MenuBarExtra {
             MenuBarItems(device: device)
         } label: {
-            MenuBarLabel()
+            MenuBarLabel(device: device)
         }
     }
     #else
@@ -92,6 +92,11 @@ struct MenuBarItems: View {
             Text(Words.Join.joiningShort)
         }
         Divider()
+        Button {
+            AskPanel.show(typing: true)
+        } label: {
+            Label(Words.Chat.askLabel, image: "send")
+        }
         Button {
             openWindow(id: "xenon")
             NSApp.activate()
