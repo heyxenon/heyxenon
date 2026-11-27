@@ -11,6 +11,11 @@ record Chat(string Id, string Title, DateTimeOffset Updated, Turn? Turn)
     public string Name => Title.Length > 0 ? Title : Words.NewChat;
 }
 
+record ChatRow(Chat Chat, bool Answering)
+{
+    public string Name => Chat.Name;
+}
+
 // Author is "user" or "xenon"; Stopped marks a reply cut short by Stop.
 record Entry(string Id, string Author, DateTimeOffset At, string Device, Part[] Parts, bool Stopped);
 

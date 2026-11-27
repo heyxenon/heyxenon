@@ -71,15 +71,24 @@
                 <TextBlock Classes="quiet" Text="{x:Static local:Words.Stopped}" IsVisible="{Binding Stopped}" />
               </StackPanel>
             </DataTemplate>
-            <DataTemplate x:DataType="local:Thought">
-              <Expander Header="{x:Static local:Words.Thought}" AutomationProperties.Name="{x:Static local:Words.Thought}">
-                <TextBlock Classes="quiet" Text="{Binding Text}" TextWrapping="Wrap" />
+            <DataTemplate x:DataType="local:Work">
+              <Expander Header="{Binding Summary}" AutomationProperties.Name="{Binding Summary}">
+                <ItemsControl ItemsSource="{Binding Steps}" Margin="0,0,0,4">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Spacing="6" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                </ItemsControl>
               </Expander>
+            </DataTemplate>
+            <DataTemplate x:DataType="local:Thought">
+              <TextBlock Classes="quiet" FontStyle="Italic" Text="{Binding Text}" TextWrapping="Wrap" />
             </DataTemplate>
             <DataTemplate x:DataType="local:Ran">
               <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="8" AutomationProperties.Name="{Binding Spoken}">
                 <Ellipse Width="5" Height="5" Fill="{DynamicResource Quiet}" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="1" Classes="quiet" FontWeight="SemiBold" Text="{Binding Tool}" />
+                <TextBlock Grid.Column="1" Classes="quiet" FontWeight="SemiBold" Text="{Binding Name}" />
                 <TextBlock Grid.Column="2" Classes="quiet" Text="{Binding Details}" TextTrimming="CharacterEllipsis"
                            IsVisible="{Binding Details, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
               </Grid>
@@ -88,14 +97,18 @@
         </ItemsControl>
 
         <!-- The streaming reply, until its stored entry replaces it. -->
-        <TextBlock x:Name="thinking" Classes="quiet" TextWrapping="Wrap" IsVisible="False" />
+        <Expander x:Name="thinkingFold" Header="{x:Static local:Words.Thought}" AutomationProperties.Name="{x:Static local:Words.Thought}" IsVisible="False">
+          <TextBlock x:Name="thinking" Classes="quiet" FontStyle="Italic" TextWrapping="Wrap" />
+        </Expander>
         <local:MarkdownView x:Name="replying" IsVisible="False" />
 
         <StackPanel x:Name="working" Orientation="Horizontal" Spacing="8" IsVisible="False">
           <ProgressBar IsIndeterminate="True" Width="48" MinWidth="0" VerticalAlignment="Center" AutomationProperties.Name="{x:Static local:Words.Working}" />
-          <TextBlock x:Name="workingText" Classes="quiet" AutomationProperties.LiveSetting="Polite" />
+          <TextBlock x:Name="workingText" Classes="quiet" />
         </StackPanel>
         <TextBlock x:Name="note" Classes="quiet" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+        <!-- Announces a finished reply to screen readers; it takes no room. -->
+        <TextBlock x:Name="announcer" Height="0" Opacity="0" AutomationProperties.LiveSetting="Polite" />
         <StackPanel x:Name="troubleView" Spacing="2" IsVisible="False">
           <TextBlock x:Name="troubleHeadline" Classes="fail" TextWrapping="Wrap" />
           <TextBlock x:Name="troubleWhy" Classes="caption" TextWrapping="Wrap" />

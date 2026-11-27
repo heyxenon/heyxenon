@@ -20,7 +20,14 @@ record Thought(string Text) : Line;
 
 record Ran(string Tool, string Details) : Line
 {
-    public string Spoken => Words.XenonUsed(Tool, Details);
+    public string Name => Lines.ToolName(Tool);
+    public string Spoken => Words.XenonUsed(Name, Details);
+}
+
+// Folds the thinking and tool calls between two replies into one line.
+record Work(Line[] Steps) : Line
+{
+    public string Summary => Steps.OfType<Ran>().Count() is var tools and > 0 ? Words.UsedTools(tools) : Words.Thought;
 }
 
 // A queued message, or one still being sent, which can't be taken back yet.
@@ -32,6 +39,30 @@ record Waiting(string Id, string Text, string Caption, bool CanTakeBack)
 
 static class Lines
 {
+    // Folds a thought or tool call into the Work line just before it.
+    public static void Add(IList<Line> lines, Line line)
+    {
+        if (line is not (Thought or Ran))
+        {
+            lines.Add(line);
+        }
+        else if (lines.Count > 0 && lines[^1] is Work work)
+        {
+            lines[^1] = new Work([.. work.Steps, line]);
+        }
+        else
+        {
+            lines.Add(new Work([line]));
+        }
+    }
+
+    // open_app becomes "Open app".
+    public static string ToolName(string tool)
+    {
+        var words = tool.Replace('_', ' ');
+        return words.Length == 0 ? words : char.ToUpperInvariant(words[0]) + words[1..];
+    }
+
     public static IEnumerable<Line> Of(Entry entry)
     {
         var lastText = Array.FindLastIndex(entry.Parts, part => !string.IsNullOrEmpty(part.Text));

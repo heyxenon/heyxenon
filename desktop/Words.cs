@@ -48,10 +48,13 @@ static class Words
     public const string Empty = "What should xenon do?";
     public const string Opening = "Opening the chat";
     public const string Thought = "Thought it through";
+    public static string UsedTools(int count) => count == 1 ? "Used 1 tool" : $"Used {count} tools";
+    public const string Answering = "Answering";
     public static string YouSaid(string text) => $"You: {text}";
     public static string XenonSaid(string text) => $"xenon: {text}";
     public static string XenonStopped(string text) => $"xenon: {text} {Stopped}";
     public static string XenonUsed(string tool, string details) => details.Length > 0 ? $"xenon used {tool}: {details}" : $"xenon used {tool}";
+    public static string WorkingFor(string doing, TimeSpan time) => $"{doing} · {(int)time.TotalMinutes}:{time.Seconds:00}";
     public const string Working = "Working on it";
     public static string WorkingOn(string device) => $"{device} is working on it";
     public const string Stopped = "Stopped.";

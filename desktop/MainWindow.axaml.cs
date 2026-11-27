@@ -10,6 +10,7 @@ sealed partial class MainWindow : Window
     readonly Node node;
     ChatView? chat;
     bool listing; // set while the list is filled, so its selection isn't a pick
+    Chat[] chats = [];
 
     public MainWindow(Node node)
     {
@@ -97,15 +98,25 @@ sealed partial class MainWindow : Window
             return;
         }
         chat?.OnEvent(topic, body);
+        if (topic == "turn")
+        {
+            ShowChats();
+        }
     }
 
-    void List(Chat[] chats)
+    void List(Chat[] listed)
     {
-        chatList.ItemsSource = chats;
-        PickOpenChat();
+        chats = listed;
+        chat?.KeepTurns(chats);
         noChats.Text = Words.NoChats;
         noChats.IsVisible = chats.Length == 0;
-        chat?.KeepTurns(chats);
+        ShowChats();
+    }
+
+    void ShowChats()
+    {
+        chatList.ItemsSource = chats.Select(listed => new ChatRow(listed, chat?.IsAnswering(listed.Id) == true)).ToArray();
+        PickOpenChat();
     }
 
     // A new chat appears in the list once its first message is stored, which
@@ -113,15 +124,15 @@ sealed partial class MainWindow : Window
     void PickOpenChat()
     {
         listing = true;
-        chatList.SelectedItem = (chatList.ItemsSource as Chat[])?.FirstOrDefault(listed => listed.Id == chat?.Id);
+        chatList.SelectedItem = (chatList.ItemsSource as ChatRow[])?.FirstOrDefault(row => row.Chat.Id == chat?.Id);
         listing = false;
     }
 
     void OnPicked(object? sender, SelectionChangedEventArgs e)
     {
-        if (!listing && chatList.SelectedItem is Chat picked && chat != null)
+        if (!listing && chatList.SelectedItem is ChatRow picked && chat != null)
         {
-            chat.Open(picked.Id);
+            chat.Open(picked.Chat.Id);
             body.Content = chat;
         }
     }

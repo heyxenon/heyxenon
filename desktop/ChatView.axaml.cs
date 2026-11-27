@@ -23,6 +23,13 @@ sealed partial class ChatView : UserControl
     (string Headline, string Why)? trouble; // why a call failed, until the next one
     string? continueIn; // the chat whose turn lacked access, until Continue is sent
 
+    // When the open chat's turn started and its first line, so the current tool
+    // isn't taken from an earlier turn.
+    DateTime? runningSince;
+    int turnStart;
+    bool wasRunning;
+    readonly DispatcherTimer clock = new() { Interval = TimeSpan.FromSeconds(1) };
+
     // opened counts the chats opened, so an answer that comes after the
     // person moved on is dropped. queueNews and wholeNews count the queue
     // events and whole histories, so a slower read doesn't undo them.
@@ -37,6 +44,7 @@ sealed partial class ChatView : UserControl
         // Tunnel, so Enter sends before the box adds a new line.
         AddHandler(KeyDownEvent, OnKey, RoutingStrategies.Tunnel);
         input.TextChanged += (_, _) => Show();
+        clock.Tick += (_, _) => ShowWorking();
         Show();
     }
 
@@ -44,6 +52,9 @@ sealed partial class ChatView : UserControl
     public string? Id { get; private set; }
 
     public event Action? ChatStarted;
+
+    // Counts a turn running on any device.
+    public bool IsAnswering(string chat) => turns.GetValueOrDefault(chat)?.Running == true;
 
     // Counts a turn running on any device.
     bool Running => Id != null && turns.GetValueOrDefault(Id)?.Running == true;
@@ -77,6 +88,9 @@ sealed partial class ChatView : UserControl
         DropSteps();
         loading = false;
         trouble = null;
+        runningSince = null;
+        wasRunning = false;
+        clock.Stop();
         Show();
         if (id != null)
         {
@@ -212,7 +226,7 @@ sealed partial class ChatView : UserControl
             entries.Add(entry);
             foreach (var line in Lines.Of(entry))
             {
-                lines.Add(line);
+                Lines.Add(lines, line);
             }
         }
     }
@@ -224,7 +238,7 @@ sealed partial class ChatView : UserControl
             if (part.Thought)
             {
                 thinking.Text += part.Text;
-                thinking.IsVisible = true;
+                thinkingFold.IsVisible = true;
             }
             else
             {
@@ -237,7 +251,7 @@ sealed partial class ChatView : UserControl
     void DropSteps()
     {
         thinking.Text = replying.Text = "";
-        thinking.IsVisible = replying.IsVisible = false;
+        thinkingFold.IsVisible = replying.IsVisible = false;
     }
 
     void ShowQueue(Queued[] queue)
@@ -265,8 +279,9 @@ sealed partial class ChatView : UserControl
         var turn = Id == null ? null : turns.GetValueOrDefault(Id);
         var running = Running;
         loadingBar.IsVisible = loading;
+        FollowTurn(running);
         working.IsVisible = running;
-        workingText.Text = turn == null || Here(turn.Device) ? Words.Working : Words.WorkingOn(turn.Device);
+        ShowWorking();
         note.Text = turn?.State switch
         {
             // A reply stopped part way already says so under its text.
@@ -281,6 +296,49 @@ sealed partial class ChatView : UserControl
         continueButton.IsVisible = Id != null && Id == continueIn && !running;
         empty.IsVisible = lines.Count == 0 && queued.Length + sending.Count == 0 && !running && !loading && shownTrouble == null;
         ShowButtons(running);
+    }
+
+    void FollowTurn(bool running)
+    {
+        if (running && runningSince == null)
+        {
+            runningSince = DateTime.Now;
+            turnStart = lines.Count;
+            clock.Start();
+        }
+        else if (!running && runningSince != null)
+        {
+            runningSince = null;
+            clock.Stop();
+        }
+        if (wasRunning && !running && lines.LastOrDefault() is Wrote reply)
+        {
+            announcer.Text = reply.Spoken;
+        }
+        wasRunning = running;
+    }
+
+    void ShowWorking()
+    {
+        var turn = Id == null ? null : turns.GetValueOrDefault(Id);
+        var doing = turn == null || Here(turn.Device) ? CurrentTool() ?? Words.Working : Words.WorkingOn(turn.Device);
+        workingText.Text = runningSince is { } since ? Words.WorkingFor(doing, DateTime.Now - since) : doing;
+    }
+
+    string? CurrentTool()
+    {
+        for (var i = lines.Count - 1; i >= turnStart; i--)
+        {
+            if (lines[i] is Said)
+            {
+                return null;
+            }
+            if (lines[i] is Work work && work.Steps.OfType<Ran>().LastOrDefault() is { } ran)
+            {
+                return ran.Name;
+            }
+        }
+        return null;
     }
 
     void ShowTrouble((string Headline, string Why)? shown)
