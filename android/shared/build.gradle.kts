@@ -16,6 +16,10 @@ dependencies {
     compileOnly(files("../app/libs/xenon.aar"))
     implementation(platform("androidx.compose:compose-bom:2026.09.00"))
     implementation("androidx.compose.runtime:runtime")
+    // Types used by the generated design/Look.kt.
+    implementation("androidx.compose.animation:animation-core")
+    implementation("androidx.compose.ui:ui-graphics")
+    implementation("androidx.compose.ui:ui-unit")
     implementation("androidx.activity:activity:1.13.0")
     implementation("androidx.core:core:1.18.0")
     implementation("androidx.lifecycle:lifecycle-process:2.9.4")
