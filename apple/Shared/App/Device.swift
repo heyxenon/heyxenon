@@ -74,6 +74,8 @@ final class Device: NSObject, BindHostProtocol {
     var said: String? // what the last step of controlling or sharing said
     var controlled: String? // the device this one presses on now
     var watched: String? // the device whose screen shows here now
+    var picturing = false // the watched screen's first frame has come
+    var watchEnded: String? // why watching ended, shown until the person closes the view
     var needsModel = false // until a model is saved
     var welcomed: Bool // first run is over
     var accounts: [Account] = [] // subscription accounts, signed in or not
@@ -361,7 +363,11 @@ final class Device: NSObject, BindHostProtocol {
     // Feeds the remote's picture while it watches device.
     func frame(_ device: String?, frame: Data?) {
         DispatchQueue.main.async { [self] in
-            if device == watched, let frame { player?.play(frame) }
+            guard device == watched, let frame else { return }
+            player?.play(frame)
+            if !picturing {
+                picturing = true
+            }
         }
     }
 
@@ -419,7 +425,7 @@ final class Device: NSObject, BindHostProtocol {
             case "unwatched":
                 if let device = watched, device == (try? JSONDecoder().decode([String: String].self, from: body))?["device"] {
                     // A watch that failed has said why already.
-                    said = said ?? Words.Control.watchEnded(device)
+                    watchEnded = said ?? Words.Watching.ended(device)
                     watched = nil
                 }
             #if os(macOS)

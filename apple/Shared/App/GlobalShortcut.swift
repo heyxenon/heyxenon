@@ -43,6 +43,7 @@ struct MenuBarLabel: View {
                     NSApp.activate()
                 }
                 GlobalShortcut.listen { AskPanel.show(typing: true) }
+                WatchPanel.shared.setUp(device: device)
             }
     }
 }

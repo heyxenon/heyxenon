@@ -23,13 +23,6 @@ struct XenonApp: App {
                 NewChatCommand()
             }
         }
-        // It opens only from Control or Watch, not at launch or from the
-        // Window menu.
-        Window(Words.Control.remote, id: "remote") {
-            Remote(device: device)
-        }
-        .restorationBehavior(.disabled)
-        .commandsRemoved()
         MenuBarExtra {
             MenuBarItems(device: device)
         } label: {
