@@ -100,6 +100,13 @@ sealed partial class ChatView : UserControl
 
     public void FocusBox() => input.Focus();
 
+    // Shows why an action the window took for this chat failed.
+    public void Tell(string why)
+    {
+        trouble = (why, "");
+        Show();
+    }
+
     // Entries that arrive during the read are kept after the ones read.
     async Task Load(string id)
     {

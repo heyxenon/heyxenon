@@ -66,6 +66,10 @@ static class Words
     // The chats.
     public const string Chats = "Chats";
     public const string NoChats = "No chats yet";
+    public const string Delete = "Delete";
+    public const string DeleteChatAsk = "Delete this chat?";
+    public const string DeleteChatEverywhere = "It goes from all your devices.";
+    public static string CouldntDelete(string why) => $"Couldn't delete the chat: {why}";
     public const string CouldntListChats = "Couldn't list the chats.";
     public const string NewChat = "New chat";
     public const string NewChatTip = "New chat (Ctrl+N)";

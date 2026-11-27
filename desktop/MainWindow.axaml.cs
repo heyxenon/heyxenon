@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 
@@ -165,6 +166,43 @@ sealed partial class MainWindow : Window
         {
             chat.Open(picked.Chat.Id);
             body.Content = chat;
+        }
+    }
+
+    void OnDeleteChat(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is ChatRow row)
+        {
+            Delete(row.Chat);
+        }
+    }
+
+    void OnChatListKey(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Avalonia.Input.Key.Delete && chatList.SelectedItem is ChatRow row)
+        {
+            e.Handled = true;
+            Delete(row.Chat);
+        }
+    }
+
+    async void Delete(Chat deleted)
+    {
+        if (node.Xenon is not { } xenon || !await Confirm.Ask(this, Words.DeleteChatAsk, Words.DeleteChatEverywhere, Words.Delete))
+        {
+            return;
+        }
+        try
+        {
+            await Task.Run(() => xenon.Call<JsonElement>("delete", new { chat = deleted.Id }));
+            if (chat?.Id == deleted.Id)
+            {
+                NewChat();
+            }
+        }
+        catch (InvalidOperationException failure)
+        {
+            chat?.Tell(Words.CouldntDelete(failure.Message));
         }
     }
 
