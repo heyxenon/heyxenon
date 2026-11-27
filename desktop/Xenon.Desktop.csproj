@@ -49,6 +49,20 @@
     <EmbeddedResource Include="Assets/tray-icon.png" LogicalName="tray-icon.png" />
   </ItemGroup>
 
+  <!-- cmd/design writes Design/ from common/ before each build; it isn't
+       checked in. The files are added here because they may not exist yet
+       when the project is read. -->
+  <ItemGroup>
+    <DesignSource Include="../common/look/**;../common/icons/**;../shared/libxenon/cmd/design/**" />
+  </ItemGroup>
+  <Target Name="Design" BeforeTargets="BeforeBuild" Inputs="@(DesignSource)" Outputs="Design/Look.axaml;Design/Icons.axaml">
+    <Exec Command="go run ./cmd/design" WorkingDirectory="../shared/libxenon" />
+    <ItemGroup>
+      <AvaloniaXaml Remove="Design/Look.axaml;Design/Icons.axaml" />
+      <AvaloniaXaml Include="Design/Look.axaml;Design/Icons.axaml" SubType="Designer" />
+    </ItemGroup>
+  </Target>
+
   <!-- The Go side, built into libs/ by shared/libxenon/build.sh desktop. -->
   <ItemGroup>
     <None Include="libs/*" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

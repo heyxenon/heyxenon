@@ -16,7 +16,25 @@ dependencies {
     compileOnly(files("../app/libs/xenon.aar"))
     implementation(platform("androidx.compose:compose-bom:2026.09.00"))
     implementation("androidx.compose.runtime:runtime")
+    // Types used by the generated design/Look.kt.
+    implementation("androidx.compose.animation:animation-core")
+    implementation("androidx.compose.ui:ui-graphics")
+    implementation("androidx.compose.ui:ui-unit")
     implementation("androidx.activity:activity:1.13.0")
     implementation("androidx.core:core:1.18.0")
     implementation("androidx.lifecycle:lifecycle-process:2.9.4")
 }
+
+// cmd/design writes the look and icons from common/ before each build; they
+// aren't checked in. Gradle skips it when nothing it reads has changed.
+val design = tasks.register<Exec>("design") {
+    workingDir = file("../../shared/libxenon")
+    commandLine("go", "run", "./cmd/design")
+    inputs.dir("../../common/look")
+    inputs.dir("../../common/icons")
+    inputs.dir("../../shared/libxenon/cmd/design")
+    outputs.file("src/main/kotlin/dev/xenon/design/Look.kt")
+    outputs.files("src/main/res/values/colors.xml", "src/main/res/values-night/colors.xml")
+    outputs.files(fileTree("src/main/res/drawable") { include("icon_*.xml") })
+}
+tasks.named("preBuild") { dependsOn(design) }

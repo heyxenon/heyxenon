@@ -1,0 +1,33 @@
+# xenon
+
+xenon does what you ask on your devices, the way you would, on Android and Wear OS, iPhone and Mac, Linux and Windows.
+
+## Build
+
+Each app bundles the Go library in `shared/libxenon`. `shared/libxenon/build.sh` builds it, with Go, and gomobile for Android and Apple.
+
+**Android and Wear OS.** Gradle generates the look and icons on its own.
+
+```sh
+shared/libxenon/build.sh android
+cd android && ./gradlew assembleDebug
+```
+
+**Mac and iPhone.** Generate once before `xcodegen`, so the project includes the files; Xcode regenerates on each build after that.
+
+```sh
+shared/libxenon/build.sh apple
+(cd shared/libxenon && go run ./cmd/design)
+cd apple && xcodegen
+```
+
+Then build `apple/Xenon.xcodeproj` in Xcode.
+
+**Linux and Windows.** `dotnet build` generates the look and icons on its own.
+
+```sh
+shared/libxenon/build.sh desktop
+cd desktop && dotnet build
+```
+
+The look and icons are generated from `common/` during the build and are gitignored, so edit `common/`, not the generated files.

@@ -1,2 +1,12 @@
 scope
 state/
+
+# Written by shared/libxenon/cmd/design during each app's build.
+/android/shared/src/main/kotlin/dev/xenon/design/Look.kt
+/android/shared/src/main/res/values/colors.xml
+/android/shared/src/main/res/values-night/colors.xml
+/android/shared/src/main/res/drawable/icon_*.xml
+/apple/Shared/Design/Look.swift
+/apple/Shared/Assets.xcassets/Icons/
+/desktop/Design/Look.axaml
+/desktop/Design/Icons.axaml
