@@ -1,11 +1,11 @@
 package bind
 
 import (
-	"cmp"
 	"encoding/json"
-	"errors"
+	"slices"
 
 	"github.com/heyxenon/xenon/libxenon/chats"
+	"github.com/heyxenon/xenon/libxenon/internal/words"
 	"github.com/heyxenon/xenon/libxenon/network"
 	"github.com/heyxenon/xenon/libxenon/thinking"
 )
@@ -39,6 +39,7 @@ func (x *Xenon) useModel(args string) (string, error) {
 	x.mu.Unlock()
 	x.setState(func(s *network.State) { s.Model = who.Name })
 	x.chats.AgentChanged()
+	x.tellStatus()
 	return "{}", nil
 }
 
@@ -46,8 +47,11 @@ func (x *Xenon) useModel(args string) (string, error) {
 func (x *Xenon) thinker() (chats.Agent, error) {
 	x.mu.Lock()
 	defer x.mu.Unlock()
-	if x.agent == nil {
-		return nil, cmp.Or(x.agentErr, errors.New("no model configured"))
+	switch {
+	case x.agentErr != nil:
+		return nil, x.agentErr
+	case x.agent == nil:
+		return nil, &words.Word{Key: "model.nothing_answers"}
 	}
 	return x.agent, nil
 }
@@ -57,4 +61,34 @@ func (x *Xenon) thinksOn() string {
 	x.mu.Lock()
 	defer x.mu.Unlock()
 	return x.thinkOn
+}
+
+// tellStatus tells the app the word it shows for who answers.
+func (x *Xenon) tellStatus() {
+	var peers []network.Peer
+	if node, err := x.node(); err == nil {
+		peers, _ = node.Peers(x.ctx)
+	}
+	x.send("status", x.status(peers))
+}
+
+// status is the word the app shows for who answers, given the peers: that
+// nothing answers, or that the device this one thinks on is offline, or {}
+// when all is well.
+func (x *Xenon) status(peers []network.Peer) words.Word {
+	x.mu.Lock()
+	thinks, on := x.agent != nil, x.thinkOn
+	x.mu.Unlock()
+	here := x.deviceName()
+	if on == "" || on == here {
+		if !thinks {
+			return words.Word{Key: "model.nothing_answers"}
+		}
+		return words.Word{}
+	}
+	online := slices.ContainsFunc(peers, func(p network.Peer) bool { return p.Name == on && p.Online })
+	if here != "" && !online { // off the network, it can't tell yet
+		return words.Word{Key: "chat.offline", Args: words.Args{"device": on}}
+	}
+	return words.Word{}
 }
