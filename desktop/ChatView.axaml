@@ -67,7 +67,7 @@
             </DataTemplate>
             <DataTemplate x:DataType="local:Wrote">
               <StackPanel Spacing="4">
-                <SelectableTextBlock Classes="chat" Text="{Binding Text}" TextWrapping="Wrap" AutomationProperties.Name="{Binding Spoken}" />
+                <local:MarkdownView Text="{Binding Text}" AutomationProperties.Name="{Binding Spoken}" />
                 <TextBlock Classes="quiet" Text="{x:Static local:Words.Stopped}" IsVisible="{Binding Stopped}" />
               </StackPanel>
             </DataTemplate>
@@ -89,7 +89,7 @@
 
         <!-- The streaming reply, until its stored entry replaces it. -->
         <TextBlock x:Name="thinking" Classes="quiet" TextWrapping="Wrap" IsVisible="False" />
-        <SelectableTextBlock x:Name="replying" Classes="chat" TextWrapping="Wrap" IsVisible="False" />
+        <local:MarkdownView x:Name="replying" IsVisible="False" />
 
         <StackPanel x:Name="working" Orientation="Horizontal" Spacing="8" IsVisible="False">
           <ProgressBar IsIndeterminate="True" Width="48" MinWidth="0" VerticalAlignment="Center" AutomationProperties.Name="{x:Static local:Words.Working}" />

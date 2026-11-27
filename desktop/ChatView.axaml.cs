@@ -221,9 +221,16 @@ sealed partial class ChatView : UserControl
     {
         foreach (var part in parts)
         {
-            var shown = part.Thought ? thinking : replying;
-            shown.Text += part.Text;
-            shown.IsVisible = true;
+            if (part.Thought)
+            {
+                thinking.Text += part.Text;
+                thinking.IsVisible = true;
+            }
+            else
+            {
+                replying.Text += part.Text;
+                replying.IsVisible = true;
+            }
         }
     }
 

@@ -13,7 +13,7 @@ record Said(string Text) : Line
 // Stopped marks a reply cut short by Stop.
 record Wrote(string Text, bool Stopped = false) : Line
 {
-    public string Spoken => Stopped ? Words.XenonStopped(Text) : Words.XenonSaid(Text);
+    public string Spoken => Stopped ? Words.XenonStopped(MarkdownView.Plain(Text)) : Words.XenonSaid(MarkdownView.Plain(Text));
 }
 
 record Thought(string Text) : Line;
