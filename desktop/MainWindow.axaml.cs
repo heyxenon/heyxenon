@@ -26,6 +26,20 @@ sealed partial class MainWindow : Window
         ShowShortcutProblem();
     }
 
+    void OnChanged()
+    {
+        var onNetwork = node.Name != null;
+        if (onNetwork && !joined.IsVisible)
+        {
+            // Hidden controls can't take the focus, so it goes in once shown.
+            Dispatcher.UIThread.Post(FocusInput, DispatcherPriority.Loaded);
+        }
+        welcome.IsVisible = !onNetwork;
+        joined.IsVisible = onNetwork;
+        welcome.Update(node);
+        (body.Content as DevicesPage)?.Update();
+    }
+
     protected override void OnClosing(WindowClosingEventArgs e)
     {
         if (e.CloseReason == WindowCloseReason.WindowClosing)
@@ -45,15 +59,11 @@ sealed partial class MainWindow : Window
         base.OnClosed(e);
     }
 
-    public void FocusInput() => chat?.FocusBox();
-
     public void ShowShortcutProblem()
     {
         shortcutProblem.Text = GlobalShortcut.Problem;
         shortcutProblem.IsVisible = GlobalShortcut.Problem != null;
     }
-
-    void OnChanged() => devices.Update(node);
 
     // Keeps the open chat across a new Bind, as after the model changes.
     void OnStarted()
@@ -78,9 +88,23 @@ sealed partial class MainWindow : Window
         }
     }
 
+    // Focuses the model picker's first box, or else the chat's message box.
+    public void FocusInput()
+    {
+        if (body.Content is ModelPicker picker)
+        {
+            picker.FocusFirst();
+        }
+        else
+        {
+            chat?.FocusBox();
+        }
+    }
+
     void ShowChat()
     {
         body.Content = chat;
+        PickOpenChat();
         Dispatcher.UIThread.Post(() => chat?.FocusBox(), DispatcherPriority.Loaded);
     }
 
@@ -144,6 +168,17 @@ sealed partial class MainWindow : Window
         }
     }
 
+    // Unpicks the chat, so picking even the open one goes back to it.
+    void ShowPage(Control page)
+    {
+        listing = true;
+        chatList.SelectedItem = null;
+        listing = false;
+        body.Content = page;
+    }
+
+    void OnDevices(object? sender, RoutedEventArgs e) => ShowPage(new DevicesPage(node));
+
     void OnNewChat(object? sender, RoutedEventArgs e)
     {
         chatList.SelectedItem = null;
@@ -155,7 +190,7 @@ sealed partial class MainWindow : Window
     {
         if (node.Xenon is { } xenon)
         {
-            body.Content = new ModelPicker(xenon, node.Restart, ShowChat);
+            ShowPage(new ModelPicker(xenon, node.Restart, ShowChat));
         }
     }
 }

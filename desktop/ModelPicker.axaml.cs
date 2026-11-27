@@ -68,6 +68,9 @@ sealed partial class ModelPicker : UserControl
         providerBox.Focus();
     }
 
+    // Does nothing until the providers are listed and the box is enabled.
+    public void FocusFirst() => providerBox.Focus();
+
     Provider? ChosenProvider => providerBox.SelectedIndex < 0 ? null : providers[providerBox.SelectedIndex];
 
     void OnProviderChanged(object? sender, SelectionChangedEventArgs e)

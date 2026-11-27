@@ -6,18 +6,36 @@ static class Words
 {
     public const string AppName = "xenon";
 
-    // The network.
-    public const string Devices = "Devices";
-    public const string OtherDevices = "Your other devices";
-    public const string JoinNetwork = "Join your network";
-    public const string SignInWhy = "Sign in so your other devices can reach this computer.";
+    // Joining the network.
+    public const string Welcome = "Ask for what you want done. xenon does it on your computer, the way you would.";
+    public const string SignInWhy = "Sign in on each of your devices to join them together, and ask xenon from any of them.";
     public const string SignIn = "Sign in";
-    public const string Joining = "Joining…";
-    public static string CouldntJoin(string why) => $"Couldn't join: {why}.";
+    public const string WaitingForBrowser = "Waiting for the browser…";
+    public const string JoiningNetwork = "Joining your network…";
+    public const string JoinFailed = "Couldn't join your network";
+    public const string TryAgain = "Try again";
+
+    // The devices page.
+    public const string Devices = "Devices";
     public static string ThisIs(string device) => $"This is {device}";
-    public const string Alone = "Just this computer so far. Add your phone or another computer, and ask xenon from any of them.";
-    public const string Online = "online";
-    public const string Offline = "offline";
+    public const string SeenByThisName = "Your other devices see it by this name.";
+    public const string OpenAtLogin = "Open at login";
+    public const string OpenAtLoginWhy = "So your other devices can reach this computer.";
+    public const string OtherDevices = "Other devices";
+    public const string NoOtherDevices = "No other devices yet";
+    public const string SignInOthers = "Sign in to xenon on your other devices, and ask xenon from any of them.";
+    public const string Online = "Online";
+    public const string Offline = "Offline";
+    public const string LeaveNetwork = "Leave the network";
+    public const string LeaveKeepsNone = "This device signs out and keeps none of the chats.";
+    public const string LeaveNetworkAsk = "Leave the network?";
+    public const string LeaveOthersKeep = "Your other devices keep the chats.";
+    public const string LeaveAlone = "This is your only device, so its chats are deleted for good.";
+    public const string Leave = "Leave";
+    public const string Leaving = "Leaving…";
+    public const string CouldntLeave = "Couldn't leave";
+    public static string LeaveAnywayWhy(string why) => $"{why}. If you leave anyway, what the other devices haven't copied is lost.";
+    public const string LeaveAnyway = "Leave Anyway";
 
     // The model picker.
     public const string WhoAnswers = "Who answers";
@@ -46,7 +64,7 @@ static class Words
     public const string Messages = "Messages";
     public const string History = "History";
     public const string Empty = "What should xenon do?";
-    public const string Opening = "Opening the chat";
+    public const string OpeningChat = "Opening the chat";
     public const string Thought = "Thought it through";
     public static string UsedTools(int count) => count == 1 ? "Used 1 tool" : $"Used {count} tools";
     public const string Answering = "Answering";
@@ -81,7 +99,6 @@ static class Words
 
     // The tray.
     public const string SignInToJoin = "Sign in to join your network";
-    public const string JoinFailed = "Couldn't join your network";
     public const string Open = "Open xenon";
     public const string Quit = "Quit xenon";
 

@@ -3,7 +3,14 @@ using Avalonia.Threading;
 
 namespace Xenon;
 
-record Peer(string Name, bool Online);
+// State is null while the device is offline.
+record Peer(string Name, bool Online, string OS, PeerState? State)
+{
+    // The device's own label when it has one, else its network name.
+    public string Shown => State?.Label is { Length: > 0 } label ? label : Name;
+}
+
+record PeerState(string Label, string Kind);
 
 // Node is this computer on the network. It runs xenon and answers tool calls
 // for as long as the app runs, with or without a window.
@@ -22,6 +29,9 @@ sealed class Node
     public string? Link { get; private set; }
     public string? Name { get; private set; }
     public Peer[] Peers { get; private set; } = [];
+
+    // A computer with its own battery counts as a laptop.
+    public static string Kind => DeviceState.HasBattery() ? "laptop" : "desktop";
 
     // Started comes with each new Bind, Changed with each state change, and
     // Chatted with each chat event, all on the UI thread.
@@ -84,7 +94,7 @@ sealed class Node
                 Name = json.RootElement.GetProperty("Name").GetString();
                 break;
             case "peers":
-                Peers = json.Deserialize<Peer[]>() ?? [];
+                Peers = json.Deserialize<Peer[]>(GoJson.Options) ?? [];
                 break;
             case "removed":
                 Restart(); // signs in again
@@ -120,8 +130,7 @@ sealed class Node
         ["dir"] = Network,
         ["hostname"] = Environment.MachineName.ToLowerInvariant(),
         ["label"] = Environment.MachineName,
-        // A computer with a battery of its own is a laptop.
-        ["kind"] = DeviceState.HasBattery() ? "laptop" : "desktop",
+        ["kind"] = Kind,
         ["platform"] = OperatingSystem.IsWindows() ? "windows" : "linux",
         ["zone"] = Zone(),
         ["model"] = model,

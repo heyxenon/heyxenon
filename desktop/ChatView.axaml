@@ -63,7 +63,7 @@
   <Grid RowDefinitions="*,Auto">
     <ScrollViewer x:Name="scroll" AutomationProperties.Name="{x:Static local:Words.Messages}">
       <StackPanel MaxWidth="760" Margin="24,16" Spacing="12">
-        <ProgressBar x:Name="loadingBar" IsIndeterminate="True" IsVisible="False" AutomationProperties.Name="{x:Static local:Words.Opening}" />
+        <ProgressBar x:Name="loadingBar" IsIndeterminate="True" IsVisible="False" AutomationProperties.Name="{x:Static local:Words.OpeningChat}" />
 
         <ItemsControl x:Name="history" AutomationProperties.Name="{x:Static local:Words.History}">
           <ItemsControl.ItemsPanel>

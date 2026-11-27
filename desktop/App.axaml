@@ -138,6 +138,10 @@
       <Setter Property="AutomationProperties.Name" Value="{Binding $parent[ComboBox].(AutomationProperties.Name)}" />
     </Style>
 
+    <Style Selector="Button.danger">
+      <Setter Property="Foreground" Value="{DynamicResource Fail}" />
+    </Style>
+
     <Style Selector="Border.card">
       <Setter Property="Background" Value="{DynamicResource Card}" />
       <Setter Property="BorderBrush" Value="{DynamicResource Line}" />

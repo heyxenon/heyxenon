@@ -111,7 +111,7 @@ sealed partial class App : Application
         }
         else if (node.Name == null)
         {
-            line = Words.Joining;
+            line = Words.JoiningNetwork;
         }
         status.Header = line;
         status.IsVisible = line != null;
