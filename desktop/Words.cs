@@ -51,14 +51,14 @@ static class Words
 
     // The model picker.
     public const string WhoAnswers = "Who answers";
-    public const string CloudNote = "xenon thinks with a cloud service. The service gets what you ask, and what xenon reads to answer.";
-    public const string Service = "Service";
-    public const string ChooseService = "Choose a service";
+    public const string CloudNote = "A cloud service gets what you ask, and what xenon reads to answer.";
+    public const string Service = "Provider";
+    public const string ChooseService = "Choose a provider";
     public const string Model = "Model";
     public const string ChooseModel = "Choose a model";
     public const string ApiKey = "API key";
-    public const string PasteKey = "Paste the service's key";
-    public const string KeyKept = "Kept in this computer's credential store.";
+    public const string PasteKey = "Paste the provider's key";
+    public const string KeyKept = "xenon keeps it in this computer's credential store.";
     public static string CouldntListModels(string why) => $"Couldn't list the models: {why}.";
     public const string Cancel = "Cancel";
     public const string Save = "Save";
