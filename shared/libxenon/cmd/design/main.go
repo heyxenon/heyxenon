@@ -1,4 +1,4 @@
-// Command design writes every app's look and icons from the sources in shared/.
+// Command design writes every app's look, icons and words from the sources in shared/.
 package main
 
 import (
@@ -28,6 +28,9 @@ func run(check bool) error {
 		return err
 	}
 	if err := files.addIcons(root); err != nil {
+		return err
+	}
+	if err := files.addWords(root); err != nil {
 		return err
 	}
 	if check {
