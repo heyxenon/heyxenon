@@ -246,7 +246,7 @@ sealed partial class AskPanel : Window
             since = null;
             Breathe(false);
             clock.Stop();
-            Answer(turn.State == "failed" ? Words.Chat.Failed(turn.Error ?? "") : written);
+            Answer(turn.State == "failed" ? Words.Chat.Failed(GoJson.Say(turn.Error ?? "")) : written);
             meta.Text = ChatView.Clock(DateTime.Now - started);
         }
         stop.IsVisible = since != null;

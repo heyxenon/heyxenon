@@ -6,8 +6,9 @@ using Avalonia.Threading;
 
 namespace Xenon;
 
-// Account is a sign-in with a subscription, as Go's "account" calls answer it.
-record Account(string Provider, string Name, string? Email, string? Problem);
+// Account is a sign-in with a subscription, as Go's "account" calls answer
+// it; Problem is a word, said through GoJson.Say.
+record Account(string Provider, string Name, string? Email, JsonElement? Problem);
 
 sealed partial class Onboarding : UserControl
 {
@@ -135,6 +136,10 @@ sealed partial class Onboarding : UserControl
         try
         {
             var signedIn = await Task.Run(() => xenon.Call<Account>("account.signIn", new { provider = account.Provider }));
+            if (signedIn.Problem is { } why)
+            {
+                throw new InvalidOperationException(GoJson.Say(why));
+            }
             var plan = (await Task.Run(() => xenon.Call<ModelPicker.Provider[]>("models", new { }))).First(provider => provider.Id == account.Provider);
             var model = plan.Models[0];
             await node.UseModel(new ModelPicker.Choice(plan.Id, model.Id, Key: null));

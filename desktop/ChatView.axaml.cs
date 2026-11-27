@@ -302,7 +302,7 @@ sealed partial class ChatView : UserControl
             _ => null,
         };
         note.IsVisible = note.Text != null;
-        var shownTrouble = trouble ?? (turn?.State == "failed" ? (Words.Chat.CouldntFinish, turn.Error ?? "") : null);
+        var shownTrouble = trouble ?? (turn?.State == "failed" ? (Words.Chat.CouldntFinish, GoJson.Say(turn.Error ?? "")) : null);
         ShowTrouble(shownTrouble);
         continueButton.IsVisible = Id != null && Id == continueIn && !running;
         empty.IsVisible = lines.Count == 0 && queued.Length + sending.Count == 0 && !running && !loading && shownTrouble == null;

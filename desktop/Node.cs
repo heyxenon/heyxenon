@@ -66,7 +66,7 @@ sealed class Node
             }
             catch (InvalidOperationException e)
             {
-                Dispatcher.UIThread.Post(() => Fail(e.Message));
+                Dispatcher.UIThread.Post(() => Fail(GoJson.Say(e.Message)));
                 return;
             }
             // Ahead of the events Go sent while starting, which need the Bind.
@@ -77,7 +77,7 @@ sealed class Node
             }
             catch (InvalidOperationException e)
             {
-                Dispatcher.UIThread.Post(() => Fail(e.Message));
+                Dispatcher.UIThread.Post(() => Fail(GoJson.Say(e.Message)));
             }
         });
     }
