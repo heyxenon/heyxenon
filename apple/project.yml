@@ -22,7 +22,7 @@ targetTemplates:
     sources: [Shared]
     # cmd/design rewrites only what changed, so Xcode recompiles only after a change in common/.
     preBuildScripts:
-      - name: Write the look and icons
+      - name: Write the look, icons and words
         script: cd "$SRCROOT/../shared/libxenon" && PATH="$PATH:/usr/local/go/bin:/opt/homebrew/bin" go run ./cmd/design
         basedOnDependencyAnalysis: false
     dependencies:

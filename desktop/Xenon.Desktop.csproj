@@ -19,6 +19,7 @@
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />
     <PackageReference Include="Devlooped.CredentialManager" Version="2.7.0" />
     <PackageReference Include="SharpHook" Version="8.0.3" />
+    <PackageReference Include="MessageFormat" Version="8.0.0" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-windows'">
@@ -53,13 +54,15 @@
        checked in. The files are added here because they may not exist yet
        when the project is read. -->
   <ItemGroup>
-    <DesignSource Include="../common/look/**;../common/icons/**;../shared/libxenon/cmd/design/**" />
+    <DesignSource Include="../common/look/**;../common/icons/**;../common/words/**;../shared/libxenon/cmd/design/**" />
   </ItemGroup>
-  <Target Name="Design" BeforeTargets="BeforeBuild" Inputs="@(DesignSource)" Outputs="Design/Look.axaml;Design/Icons.axaml">
+  <Target Name="Design" BeforeTargets="BeforeBuild" Inputs="@(DesignSource)" Outputs="Design/Look.axaml;Design/Icons.axaml;Design/Words.g.cs">
     <Exec Command="go run ./cmd/design" WorkingDirectory="../shared/libxenon" />
     <ItemGroup>
       <AvaloniaXaml Remove="Design/Look.axaml;Design/Icons.axaml" />
       <AvaloniaXaml Include="Design/Look.axaml;Design/Icons.axaml" SubType="Designer" />
+      <Compile Remove="Design/Words.g.cs" />
+      <Compile Include="Design/Words.g.cs" />
     </ItemGroup>
   </Target>
 
