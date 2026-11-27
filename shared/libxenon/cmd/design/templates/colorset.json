@@ -1,0 +1,33 @@
+{{- define "color"}}
+      "color" : {
+        "color-space" : "srgb",
+        "components" : {
+          "alpha" : "{{.Alpha}}",
+          "blue" : "{{.Channel 2}}",
+          "green" : "{{.Channel 1}}",
+          "red" : "{{.Channel 0}}"
+        }
+      },
+{{- end -}}
+{
+  "colors" : [
+    {
+{{- template "color" .Light}}
+      "idiom" : "universal"
+    },
+    {
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+{{- template "color" .Dark}}
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
