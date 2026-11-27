@@ -133,6 +133,17 @@
         }
       }
     },
+    "account.cancelled" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ sign-in was cancelled."
+          }
+        }
+      }
+    },
     "account.continue_with" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -140,6 +151,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continue with %1$@"
+          }
+        }
+      }
+    },
+    "account.couldnt_keep" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "xenon couldn't keep the %1$@ sign-in on this device: %2$@"
+          }
+        }
+      }
+    },
+    "account.didnt_finish" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ didn't finish signing in: %2$@"
+          }
+        }
+      }
+    },
+    "account.models_failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't get your %1$@ models."
+          }
+        }
+      }
+    },
+    "account.no_email" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ didn't say who signed in. Try again."
+          }
+        }
+      }
+    },
+    "account.no_plan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ didn't let xenon use your plan."
+          }
+        }
+      }
+    },
+    "account.not_from_xenon" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That sign-in didn't come from xenon. Try again."
           }
         }
       }
@@ -155,6 +232,39 @@
         }
       }
     },
+    "account.page_couldnt_open" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The %1$@ sign-in page couldn't open: %2$@"
+          }
+        }
+      }
+    },
+    "account.port_taken" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another app is using the port %1$@ signs in through. Close it and try again."
+          }
+        }
+      }
+    },
+    "account.revoke_failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signed out here, but %1$@ couldn't be reached to end the sign-in. You can also disconnect xenon in %1$@'s settings."
+          }
+        }
+      }
+    },
     "account.sign_in_failed" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -162,6 +272,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ sign-in didn't finish."
+          }
+        }
+      }
+    },
+    "account.sign_in_first" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in with %1$@ first."
           }
         }
       }
@@ -195,6 +316,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Signed in to %1$@ as %2$@"
+          }
+        }
+      }
+    },
+    "account.signed_out" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ signed xenon out. Sign in with %1$@ again."
+          }
+        }
+      }
+    },
+    "account.unknown" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no account provider named %1$@."
           }
         }
       }

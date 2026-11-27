@@ -42,6 +42,7 @@ import (
 	"sync"
 
 	"github.com/heyxenon/xenon/libxenon/bind"
+	"github.com/heyxenon/xenon/libxenon/internal/desktop"
 )
 
 type request struct {
@@ -100,6 +101,7 @@ func main() {
 // app is the desktop app at the other end of stdout. It hears from many
 // goroutines, so they write one message at a time.
 type app struct {
+	desktop.Host
 	mu  sync.Mutex
 	out *json.Encoder
 }

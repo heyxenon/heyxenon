@@ -62,16 +62,41 @@ public static class Words
 
     public static class Account
     {
+        public static string Cancelled(string provider) =>
+            Words.Format("account.cancelled", new Dictionary<string, object?> { ["provider"] = provider });
         public static string ContinueWith(string provider) =>
             Words.Format("account.continue_with", new Dictionary<string, object?> { ["provider"] = provider });
+        public static string CouldntKeep(string provider, string why) =>
+            Words.Format("account.couldnt_keep", new Dictionary<string, object?> { ["provider"] = provider, ["why"] = why });
+        public static string DidntFinish(string provider, string why) =>
+            Words.Format("account.didnt_finish", new Dictionary<string, object?> { ["provider"] = provider, ["why"] = why });
+        public static string ModelsFailed(string provider) =>
+            Words.Format("account.models_failed", new Dictionary<string, object?> { ["provider"] = provider });
+        public static string NoEmail(string provider) =>
+            Words.Format("account.no_email", new Dictionary<string, object?> { ["provider"] = provider });
+        public static string NoPlan(string provider) =>
+            Words.Format("account.no_plan", new Dictionary<string, object?> { ["provider"] = provider });
+        public static string NotFromXenon => Words.Text("account.not_from_xenon");
         public static string NotWebAddress => Words.Text("account.not_web_address");
+        public static string PageCouldntOpen(string provider, string why) =>
+            Words.Format("account.page_couldnt_open", new Dictionary<string, object?> { ["provider"] = provider, ["why"] = why });
+        public static string PortTaken(string provider) =>
+            Words.Format("account.port_taken", new Dictionary<string, object?> { ["provider"] = provider });
+        public static string RevokeFailed(string provider) =>
+            Words.Format("account.revoke_failed", new Dictionary<string, object?> { ["provider"] = provider });
         public static string SignInFailed(string provider) =>
             Words.Format("account.sign_in_failed", new Dictionary<string, object?> { ["provider"] = provider });
+        public static string SignInFirst(string provider) =>
+            Words.Format("account.sign_in_first", new Dictionary<string, object?> { ["provider"] = provider });
         public static string SignInOnPhone => Words.Text("account.sign_in_on_phone");
         public static string SignOut(string provider) =>
             Words.Format("account.sign_out", new Dictionary<string, object?> { ["provider"] = provider });
         public static string SignedIn(string provider, string email) =>
             Words.Format("account.signed_in", new Dictionary<string, object?> { ["provider"] = provider, ["email"] = email });
+        public static string SignedOut(string provider) =>
+            Words.Format("account.signed_out", new Dictionary<string, object?> { ["provider"] = provider });
+        public static string Unknown(string provider) =>
+            Words.Format("account.unknown", new Dictionary<string, object?> { ["provider"] = provider });
         public static string Use(string provider) =>
             Words.Format("account.use", new Dictionary<string, object?> { ["provider"] = provider });
         public static string UsePlan(string provider) =>
@@ -600,12 +625,25 @@ public static class Words
             ["join.sign_in_on_phone"] = "Sign in on phone",
             ["join.sign_in_to_join"] = "Sign in to join your network",
             ["join.waiting"] = "Waiting for the browser…",
+            ["account.cancelled"] = "{provider} sign-in was cancelled.",
             ["account.continue_with"] = "Continue with {provider}",
+            ["account.couldnt_keep"] = "xenon couldn''t keep the {provider} sign-in on this device: {why}",
+            ["account.didnt_finish"] = "{provider} didn''t finish signing in: {why}",
+            ["account.models_failed"] = "Couldn''t get your {provider} models.",
+            ["account.no_email"] = "{provider} didn''t say who signed in. Try again.",
+            ["account.no_plan"] = "{provider} didn''t let xenon use your plan.",
+            ["account.not_from_xenon"] = "That sign-in didn't come from xenon. Try again.",
             ["account.not_web_address"] = "That isn't a web address.",
+            ["account.page_couldnt_open"] = "The {provider} sign-in page couldn''t open: {why}",
+            ["account.port_taken"] = "Another app is using the port {provider} signs in through. Close it and try again.",
+            ["account.revoke_failed"] = "Signed out here, but {provider} couldn''t be reached to end the sign-in. You can also disconnect xenon in {provider}''s settings.",
             ["account.sign_in_failed"] = "{provider} sign-in didn''t finish.",
+            ["account.sign_in_first"] = "Sign in with {provider} first.",
             ["account.sign_in_on_phone"] = "Sign in on your phone.",
             ["account.sign_out"] = "Sign out of {provider}",
             ["account.signed_in"] = "Signed in to {provider} as {email}",
+            ["account.signed_out"] = "{provider} signed xenon out. Sign in with {provider} again.",
+            ["account.unknown"] = "There is no account provider named {provider}.",
             ["account.use"] = "Use {provider}",
             ["account.use_plan"] = "Use your {provider} plan. No API key needed.",
             ["account.waiting_for"] = "Waiting for {provider}…",
@@ -948,12 +986,25 @@ public static class Words
             ["join.sign_in_on_phone"] = "[Šíĝñ íñ óñ þĥóñé ~~~~~~~]",
             ["join.sign_in_to_join"] = "[Šíĝñ íñ ţó ĵóíñ ýóúŕ ñéţŵóŕķ ~~~~~~~~~~~~]",
             ["join.waiting"] = "[Ŵáíţíñĝ ƒóŕ ţĥé ƀŕóŵšéŕ… ~~~~~~~~~~]",
+            ["account.cancelled"] = "[{provider} šíĝñ-íñ ŵáš çáñçéĺĺéð. ~~~~~~~~~~]",
             ["account.continue_with"] = "[Çóñţíñúé ŵíţĥ {provider} ~~~~~~]",
+            ["account.couldnt_keep"] = "[ẋéñóñ çóúĺðñ''ţ ķééþ ţĥé {provider} šíĝñ-íñ óñ ţĥíš ðéṽíçé: {why} ~~~~~~~~~~~~~~~~~~~~]",
+            ["account.didnt_finish"] = "[{provider} ðíðñ''ţ ƒíñíšĥ šíĝñíñĝ íñ: {why} ~~~~~~~~~~~]",
+            ["account.models_failed"] = "[Çóúĺðñ''ţ ĝéţ ýóúŕ {provider} ɱóðéĺš. ~~~~~~~~~~~]",
+            ["account.no_email"] = "[{provider} ðíðñ''ţ šáý ŵĥó šíĝñéð íñ. Ţŕý áĝáíñ. ~~~~~~~~~~~~~~~]",
+            ["account.no_plan"] = "[{provider} ðíðñ''ţ ĺéţ ẋéñóñ úšé ýóúŕ þĺáñ. ~~~~~~~~~~~~~]",
+            ["account.not_from_xenon"] = "[Ţĥáţ šíĝñ-íñ ðíðñ'ţ çóɱé ƒŕóɱ ẋéñóñ. Ţŕý áĝáíñ. ~~~~~~~~~~~~~~~~~~~]",
             ["account.not_web_address"] = "[Ţĥáţ íšñ'ţ á ŵéƀ áððŕéšš. ~~~~~~~~~~]",
+            ["account.page_couldnt_open"] = "[Ţĥé {provider} šíĝñ-íñ þáĝé çóúĺðñ''ţ óþéñ: {why} ~~~~~~~~~~~~~~]",
+            ["account.port_taken"] = "[Åñóţĥéŕ áþþ íš úšíñĝ ţĥé þóŕţ {provider} šíĝñš íñ ţĥŕóúĝĥ. Çĺóšé íţ áñð ţŕý áĝáíñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]",
+            ["account.revoke_failed"] = "[Šíĝñéð óúţ ĥéŕé, ƀúţ {provider} çóúĺðñ''ţ ƀé ŕéáçĥéð ţó éñð ţĥé šíĝñ-íñ. Ýóú çáñ áĺšó ðíšçóññéçţ ẋéñóñ íñ {provider}''š šéţţíñĝš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]",
             ["account.sign_in_failed"] = "[{provider} šíĝñ-íñ ðíðñ''ţ ƒíñíšĥ. ~~~~~~~~~~]",
+            ["account.sign_in_first"] = "[Šíĝñ íñ ŵíţĥ {provider} ƒíŕšţ. ~~~~~~~~]",
             ["account.sign_in_on_phone"] = "[Šíĝñ íñ óñ ýóúŕ þĥóñé. ~~~~~~~~~]",
             ["account.sign_out"] = "[Šíĝñ óúţ óƒ {provider} ~~~~~]",
             ["account.signed_in"] = "[Šíĝñéð íñ ţó {provider} áš {email} ~~~~~~~]",
+            ["account.signed_out"] = "[{provider} šíĝñéð ẋéñóñ óúţ. Šíĝñ íñ ŵíţĥ {provider} áĝáíñ. ~~~~~~~~~~~~~~~~]",
+            ["account.unknown"] = "[Ţĥéŕé íš ñó áççóúñţ þŕóṽíðéŕ ñáɱéð {provider}. ~~~~~~~~~~~~~~~]",
             ["account.use"] = "[Ûšé {provider} ~~]",
             ["account.use_plan"] = "[Ûšé ýóúŕ {provider} þĺáñ. Ñó ÅÞÎ ķéý ñééðéð. ~~~~~~~~~~~~~~]",
             ["account.waiting_for"] = "[Ŵáíţíñĝ ƒóŕ {provider}… ~~~~~~]",

@@ -55,12 +55,43 @@ enum Words {
     }
 
     enum Account {
+        static func cancelled(_ provider: String) -> String {
+            String.localizedStringWithFormat(Words.text("account.cancelled"), provider)
+        }
         static func continueWith(_ provider: String) -> String {
             String.localizedStringWithFormat(Words.text("account.continue_with"), provider)
         }
+        static func couldntKeep(_ provider: String, _ why: String) -> String {
+            String.localizedStringWithFormat(Words.text("account.couldnt_keep"), provider, why)
+        }
+        static func didntFinish(_ provider: String, _ why: String) -> String {
+            String.localizedStringWithFormat(Words.text("account.didnt_finish"), provider, why)
+        }
+        static func modelsFailed(_ provider: String) -> String {
+            String.localizedStringWithFormat(Words.text("account.models_failed"), provider)
+        }
+        static func noEmail(_ provider: String) -> String {
+            String.localizedStringWithFormat(Words.text("account.no_email"), provider)
+        }
+        static func noPlan(_ provider: String) -> String {
+            String.localizedStringWithFormat(Words.text("account.no_plan"), provider)
+        }
+        static var notFromXenon: String { Words.text("account.not_from_xenon") }
         static var notWebAddress: String { Words.text("account.not_web_address") }
+        static func pageCouldntOpen(_ provider: String, _ why: String) -> String {
+            String.localizedStringWithFormat(Words.text("account.page_couldnt_open"), provider, why)
+        }
+        static func portTaken(_ provider: String) -> String {
+            String.localizedStringWithFormat(Words.text("account.port_taken"), provider)
+        }
+        static func revokeFailed(_ provider: String) -> String {
+            String.localizedStringWithFormat(Words.text("account.revoke_failed"), provider)
+        }
         static func signInFailed(_ provider: String) -> String {
             String.localizedStringWithFormat(Words.text("account.sign_in_failed"), provider)
+        }
+        static func signInFirst(_ provider: String) -> String {
+            String.localizedStringWithFormat(Words.text("account.sign_in_first"), provider)
         }
         static var signInOnPhone: String { Words.text("account.sign_in_on_phone") }
         static func signOut(_ provider: String) -> String {
@@ -68,6 +99,12 @@ enum Words {
         }
         static func signedIn(_ provider: String, _ email: String) -> String {
             String.localizedStringWithFormat(Words.text("account.signed_in"), provider, email)
+        }
+        static func signedOut(_ provider: String) -> String {
+            String.localizedStringWithFormat(Words.text("account.signed_out"), provider)
+        }
+        static func unknown(_ provider: String) -> String {
+            String.localizedStringWithFormat(Words.text("account.unknown"), provider)
         }
         static func use(_ provider: String) -> String {
             String.localizedStringWithFormat(Words.text("account.use"), provider)
@@ -634,12 +671,25 @@ enum Words {
         "join.sign_in_on_phone": [],
         "join.sign_in_to_join": [],
         "join.waiting": [],
+        "account.cancelled": [("provider", false)],
         "account.continue_with": [("provider", false)],
+        "account.couldnt_keep": [("provider", false), ("why", false)],
+        "account.didnt_finish": [("provider", false), ("why", false)],
+        "account.models_failed": [("provider", false)],
+        "account.no_email": [("provider", false)],
+        "account.no_plan": [("provider", false)],
+        "account.not_from_xenon": [],
         "account.not_web_address": [],
+        "account.page_couldnt_open": [("provider", false), ("why", false)],
+        "account.port_taken": [("provider", false)],
+        "account.revoke_failed": [("provider", false)],
         "account.sign_in_failed": [("provider", false)],
+        "account.sign_in_first": [("provider", false)],
         "account.sign_in_on_phone": [],
         "account.sign_out": [("provider", false)],
         "account.signed_in": [("provider", false), ("email", false)],
+        "account.signed_out": [("provider", false)],
+        "account.unknown": [("provider", false)],
         "account.use": [("provider", false)],
         "account.use_plan": [("provider", false)],
         "account.waiting_for": [("provider", false)],

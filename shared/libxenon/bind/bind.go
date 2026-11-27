@@ -20,6 +20,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/heyxenon/xenon/libxenon"
+	"github.com/heyxenon/xenon/libxenon/accounts"
 	"github.com/heyxenon/xenon/libxenon/chats"
 	"github.com/heyxenon/xenon/libxenon/control"
 	"github.com/heyxenon/xenon/libxenon/internal/words"
@@ -45,6 +46,15 @@ type Host interface {
 	// watches: H.264 in Annex B for the app to decode. It is called from one
 	// goroutine per watched device.
 	Frame(device string, frame []byte)
+	// OpenURL shows a sign-in page in a browser, which the app may close on
+	// the event "account".
+	OpenURL(url string) error
+	// Secret returns what SetSecret kept under name, or "" if nothing is.
+	Secret(name string) (string, error)
+	// SetSecret keeps secret under name where only this app on this device
+	// can read it: the Android Keystore, the keychain, or the system's
+	// credential store.
+	SetSecret(name, secret string) error
 }
 
 // Xenon is the Go side of the app.
@@ -57,6 +67,7 @@ type Xenon struct {
 
 	chats    *chats.Chats
 	answered chan struct{} // closed when chats.Run returns
+	accounts []*accounts.Account
 	tools    *mcp.Server
 	thinking thinking.Config // xenon.json's, which every model's agent starts from
 	zone     string          // the device's time zone, e.g. "Asia/Kolkata"
@@ -104,6 +115,7 @@ func New(settings string, host Host) (*Xenon, error) {
 	c.Network.State = d.State
 	ctx, cancel := context.WithCancel(context.Background())
 	x := &Xenon{host: host, config: c.Network, thinking: c.Thinking, zone: d.Zone, thinkOn: d.Model.ThinkOn, files: filepath.Join(d.Dir, "xenon"), ctx: ctx, cancel: cancel, toolCalls: map[string]chan toolResult{}}
+	x.accounts = accounts.Open(c.Accounts, host, func(s accounts.Status) { x.send("account", s) })
 	x.chats, err = chats.Open(chats.Config{Dir: d.Dir, Device: x.deviceName, Agent: x.thinker, ThinkOn: x.thinksOn, Tell: x.send})
 	if err != nil {
 		cancel()
@@ -148,7 +160,7 @@ func (x *Xenon) newAgent(m thinking.Model) (*thinking.Agent, error) {
 		return nil, err
 	}
 	c := x.thinking
-	c.Chats, c.Zone, c.Model = x.chats.Service(), zone, m
+	c.Chats, c.Zone, c.Model, c.Accounts = x.chats.Service(), zone, m, x.thinkingAccounts()
 	c.Tools = ownTools{x}
 	c.EssentialTools = tools.Names(tools.Essential)
 	c.StandardTools = tools.Names(tools.Essential, tools.Standard)
@@ -295,10 +307,13 @@ func (x *Xenon) Call(name, args string) (string, error) {
 	case "result":
 		return x.result(args)
 	case "models":
-		body, err := json.Marshal(thinking.Models())
-		return string(body), err
+		return x.models()
 	case "model":
 		return x.useModel(args)
+	case "accounts":
+		return x.accountList()
+	case "account.signIn", "account.cancel", "account.signOut":
+		return x.accountCall(name, args)
 	case "chats":
 		return reply(x.chats.List(x.ctx))
 	case "history":
