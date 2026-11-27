@@ -127,6 +127,9 @@ func New(settings string, host Host) (*Xenon, error) {
 		// A bad model setting shouldn't block the network; report it on the first send.
 		x.agent, x.agentErr = x.newAgent(d.Model)
 	}
+	if x.agent != nil {
+		x.config.State.Model = d.Model.Name
+	}
 	x.answered = make(chan struct{})
 	go func() {
 		defer close(x.answered)
@@ -232,7 +235,7 @@ func (x *Xenon) Start() error {
 	x.net, x.buddy, x.screen = node, buddy, screen
 	x.controller = control.NewController(node, buddy, func(target string) { x.send("released", map[string]string{"target": target}) })
 	app := x.config.State // what the app set while joining, not the buddy's own fields
-	node.SetState(func(s *network.State) { s.Buddy, s.Presses = app.Buddy, app.Presses })
+	node.SetState(func(s *network.State) { s.Buddy, s.Presses, s.Model = app.Buddy, app.Presses, app.Model })
 	x.mu.Unlock()
 
 	x.chats.Join(x.ctx, node, config.PeerPort)

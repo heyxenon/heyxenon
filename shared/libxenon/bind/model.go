@@ -6,6 +6,7 @@ import (
 	"errors"
 
 	"github.com/heyxenon/xenon/libxenon/chats"
+	"github.com/heyxenon/xenon/libxenon/network"
 	"github.com/heyxenon/xenon/libxenon/thinking"
 )
 
@@ -28,6 +29,7 @@ func (x *Xenon) useModel(args string) (string, error) {
 	x.mu.Lock()
 	x.agent, x.agentErr = agent, nil
 	x.mu.Unlock()
+	x.setState(func(s *network.State) { s.Model = m.Name })
 	x.chats.AgentChanged()
 	return "{}", nil
 }
