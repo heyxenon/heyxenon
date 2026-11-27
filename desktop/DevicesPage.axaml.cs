@@ -20,7 +20,6 @@ sealed partial class DevicesPage : UserControl
     {
         InitializeComponent();
         this.node = node;
-        openAtLogin.IsChecked = Startup.Enabled;
         Update();
     }
 
@@ -53,18 +52,6 @@ sealed partial class DevicesPage : UserControl
             },
         };
         return Application.Current?.FindResource(key) as Geometry;
-    }
-
-    void OnOpenAtLogin(object? sender, RoutedEventArgs e)
-    {
-        if (openAtLogin.IsChecked == true)
-        {
-            Startup.Enable();
-        }
-        else
-        {
-            Startup.Disable();
-        }
     }
 
     // The only device loses its chats for good, so the question says so.

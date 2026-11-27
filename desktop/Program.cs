@@ -32,9 +32,10 @@ sealed partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            if (!Directory.Exists(Node.Home))
+            // A device that chose a model before the first run existed has been through it.
+            if (!Node.Welcomed && ModelPicker.Saved() != null)
             {
-                Startup.Enable();
+                Node.SetWelcomed();
             }
             node.Start();
             desktop.Exit += (_, _) => node.Stop();

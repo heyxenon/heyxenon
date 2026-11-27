@@ -37,7 +37,7 @@ sealed class Tray
         ShowStop();
     }
 
-    // Same order as WelcomeView.Update, so the tray and the window agree.
+    // Same order as Onboarding.ShowNetwork, so the tray and the window agree.
     void ShowStatus()
     {
         string? line = null;

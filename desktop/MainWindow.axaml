@@ -23,12 +23,13 @@
   </Window.Styles>
 
   <Panel>
-    <local:WelcomeView x:Name="welcome" />
+    <!-- The first run, or signing in again, covers the window. -->
+    <ContentControl x:Name="intro" />
     <Grid x:Name="joined" ColumnDefinitions="280,*">
       <Border BorderBrush="{DynamicResource Rule}" BorderThickness="0,0,1,0">
         <DockPanel Margin="16">
           <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,16">
-            <local:Mark Width="28" Height="28" VerticalAlignment="Center" />
+            <local:Mark x:Name="sideMark" Width="28" Height="28" VerticalAlignment="Center" />
             <TextBlock Classes="title" Text="{x:Static design:Words+App.Name}" VerticalAlignment="Center" />
           </StackPanel>
 
@@ -99,5 +100,6 @@
       </Border>
       <ContentControl x:Name="body" Grid.Column="1" />
     </Grid>
+    <local:Splash x:Name="splash" />
   </Panel>
 </Window>

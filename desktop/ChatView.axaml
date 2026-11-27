@@ -154,7 +154,9 @@
 
     <StackPanel x:Name="empty" Grid.Row="0" Spacing="16" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24">
       <local:Mark Width="64" Height="64" />
-      <TextBlock Classes="display" Text="{x:Static design:Words+Chat.Empty}" TextAlignment="Center" TextWrapping="Wrap" />
+      <TextBlock x:Name="emptyText" Classes="display" TextAlignment="Center" TextWrapping="Wrap" />
+      <Button x:Name="chooseModel" Classes="accent" HorizontalAlignment="Center"
+              Content="{x:Static design:Words+Model.ChooseWho}" Click="OnChooseModel" />
     </StackPanel>
 
     <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" MaxWidth="760" Margin="24,8,24,24">

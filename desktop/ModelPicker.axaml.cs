@@ -9,18 +9,19 @@ namespace Xenon;
 sealed partial class ModelPicker : UserControl
 {
     // Provider and Model mirror Go's "models"; Picked mirrors model.json.
-    record Model(string Id, string Name);
-    record Provider(string Id, string Name, Model[] Models);
+    public record Model(string Id, string Name);
+    public record Provider(string Id, string Name, Model[] Models);
     record Picked(string Provider, string Model);
 
-    // Name is the model's ID, as Go's "model" setting expects.
-    public record Choice(string Provider, string Name, string Key);
+    // Name is the model's ID, as Go's "model" setting expects. A model from a
+    // signed-in account, such as ChatGPT, has no key.
+    public record Choice(string Provider, string Name, string? Key);
 
     static readonly string file = Path.Combine(Node.Home, "model.json");
     static readonly ICredentialStore keys = CredentialManager.Create("xenon");
 
     Provider[] providers = [];
-    readonly Action onSaved;
+    readonly Action<string> onSaved; // with the chosen model's name
     readonly Action? onCancel;
 
     public static Choice? Saved()
@@ -30,19 +31,21 @@ sealed partial class ModelPicker : UserControl
             return null;
         }
         var saved = JsonSerializer.Deserialize<Picked>(File.ReadAllText(file), GoJson.Options)!;
-        var key = keys.Get(saved.Provider, "key")?.Password;
-        return key == null ? null : new Choice(saved.Provider, saved.Model, key);
+        return new Choice(saved.Provider, saved.Model, keys.Get(saved.Provider, "key")?.Password);
     }
 
-    static void Save(Provider provider, Model model, string key)
+    public static void Save(string provider, string model, string? key)
     {
-        keys.AddOrUpdate(provider.Id, "key", key);
+        if (key != null)
+        {
+            keys.AddOrUpdate(provider, "key", key);
+        }
         Directory.CreateDirectory(Node.Home);
-        File.WriteAllText(file, JsonSerializer.Serialize(new Picked(provider.Id, model.Id), GoJson.Options));
+        File.WriteAllText(file, JsonSerializer.Serialize(new Picked(provider, model), GoJson.Options));
     }
 
     // onCancel is null when there is no model to keep.
-    public ModelPicker(Bind xenon, Action onSaved, Action? onCancel = null)
+    public ModelPicker(Bind xenon, Action<string> onSaved, Action? onCancel = null)
     {
         InitializeComponent();
         this.onSaved = onSaved;
@@ -88,8 +91,9 @@ sealed partial class ModelPicker : UserControl
 
     void OnSave(object? sender, RoutedEventArgs e)
     {
-        var chosen = ChosenProvider!;
-        Save(chosen, chosen.Models[modelBox.SelectedIndex], keyBox.Text!.Trim());
-        onSaved();
+        var provider = ChosenProvider!;
+        var model = provider.Models[modelBox.SelectedIndex];
+        Save(provider.Id, model.Id, keyBox.Text!.Trim());
+        onSaved(model.Name);
     }
 }

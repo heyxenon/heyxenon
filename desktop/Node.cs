@@ -24,7 +24,20 @@ sealed class Node
     public static readonly string Files = Path.Combine(Network, "xenon");
 
     public Bind? Xenon { get; private set; }
-    public bool HasModel { get; private set; }
+    // Model is the model Go started with.
+    public ModelPicker.Choice? Model { get; private set; }
+    public bool HasModel => Model != null;
+
+    static readonly string welcomedFile = Path.Combine(Home, "welcomed");
+
+    // Welcomed says whether this device has been through the first run.
+    public static bool Welcomed => File.Exists(welcomedFile);
+
+    public static void SetWelcomed()
+    {
+        Directory.CreateDirectory(Home);
+        File.WriteAllText(welcomedFile, "");
+    }
     public string? Error { get; private set; }
     public string? Link { get; private set; }
     public string? Name { get; private set; }
@@ -39,25 +52,25 @@ sealed class Node
     public event Action? Changed;
     public event Action<string, JsonElement>? Chatted;
 
+    // Start starts Go off the UI thread, so the window can draw meanwhile.
     public void Start()
     {
         Error = null;
         var model = ModelPicker.Saved();
-        Bind joining;
-        try
-        {
-            joining = new Bind(Settings(model), (topic, body) => Dispatcher.UIThread.Post(() => OnEvent(topic, body)));
-        }
-        catch (InvalidOperationException e)
-        {
-            Fail(e.Message);
-            return;
-        }
-        Xenon = joining;
-        HasModel = model != null;
-        Started?.Invoke();
         Task.Run(() =>
         {
+            Bind joining;
+            try
+            {
+                joining = new Bind(Settings(model), (topic, body) => Dispatcher.UIThread.Post(() => OnEvent(topic, body)));
+            }
+            catch (InvalidOperationException e)
+            {
+                Dispatcher.UIThread.Post(() => Fail(e.Message));
+                return;
+            }
+            // Ahead of the events Go sent while starting, which need the Bind.
+            Dispatcher.UIThread.Post(() => OnStarted(joining, model), DispatcherPriority.Send);
             try
             {
                 joining.Start();
@@ -67,6 +80,13 @@ sealed class Node
                 Dispatcher.UIThread.Post(() => Fail(e.Message));
             }
         });
+    }
+
+    void OnStarted(Bind started, ModelPicker.Choice? model)
+    {
+        Xenon = started;
+        Model = model;
+        Started?.Invoke();
         Changed?.Invoke();
     }
 

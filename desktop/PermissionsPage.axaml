@@ -13,7 +13,7 @@
 
   <ScrollViewer>
     <StackPanel MaxWidth="640" Margin="24" Spacing="24">
-      <TextBlock Classes="title" Text="{x:Static design:Words+Permissions.Title}" />
+      <TextBlock x:Name="title" Classes="title" Text="{x:Static design:Words+Permissions.Title}" />
 
       <StackPanel Spacing="6">
         <Border Classes="card">
@@ -42,10 +42,22 @@
                         AutomationProperties.Name="{x:Static design:Words+Permissions.TurnOnClickAndType}" />
               </Panel>
             </Grid>
+            <!-- A setting of xenon's own, so it switches off here too. -->
+            <Grid Classes="permission" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+              <PathIcon Data="{StaticResource IconDesktop}" />
+              <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                <TextBlock Text="{x:Static design:Words+Devices.OpenAtLogin}" />
+                <TextBlock Classes="caption" TextWrapping="Wrap" Text="{x:Static design:Words+Devices.OpenAtLoginComputer}" />
+              </StackPanel>
+              <ToggleSwitch x:Name="openAtLogin" Grid.Column="2" OnContent="" OffContent="" MinWidth="0" VerticalAlignment="Center"
+                            AutomationProperties.Name="{x:Static design:Words+Devices.OpenAtLogin}" IsCheckedChanged="OnOpenAtLogin" />
+            </Grid>
           </StackPanel>
         </Border>
         <TextBlock Classes="caption" Margin="4,0" TextWrapping="Wrap" Text="{x:Static design:Words+Permissions.Also}" />
       </StackPanel>
+      <Button x:Name="next" Classes="accent" HorizontalAlignment="Right" IsVisible="False"
+              Content="{x:Static design:Words+Common.Continue}" Click="OnContinue" />
     </StackPanel>
   </ScrollViewer>
 </UserControl>

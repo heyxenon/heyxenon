@@ -10,9 +10,20 @@ sealed partial class PermissionsPage : UserControl
     // The person may turn a permission on in the desktop's settings meanwhile.
     readonly DispatcherTimer recheck = new() { Interval = TimeSpan.FromSeconds(2) };
 
-    public PermissionsPage()
+    readonly Action? onContinue;
+
+    // With onContinue, the page is the first run's last step, which never
+    // blocks: Continue is always there.
+    public PermissionsPage(Action? onContinue = null)
     {
         InitializeComponent();
+        this.onContinue = onContinue;
+        if (onContinue != null)
+        {
+            title.Text = Words.Permissions.MayUseComputer;
+            next.IsVisible = true;
+        }
+        openAtLogin.IsChecked = Startup.Enabled;
         recheck.Tick += async (_, _) => await Check();
         AttachedToVisualTree += async (_, _) =>
         {
@@ -67,5 +78,19 @@ sealed partial class PermissionsPage : UserControl
         await Input.Allowed();
         turnOnInput.IsEnabled = true;
         await Check();
+    }
+
+    void OnContinue(object? sender, RoutedEventArgs e) => onContinue?.Invoke();
+
+    void OnOpenAtLogin(object? sender, RoutedEventArgs e)
+    {
+        if (openAtLogin.IsChecked == true)
+        {
+            Startup.Enable();
+        }
+        else
+        {
+            Startup.Disable();
+        }
     }
 }

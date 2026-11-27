@@ -36,7 +36,7 @@ sealed partial class ChatView
     async void SendBox()
     {
         var text = input.Text?.Trim();
-        if (string.IsNullOrEmpty(text) || StartingChat)
+        if (string.IsNullOrEmpty(text) || StartingChat || !node.HasModel)
         {
             return;
         }

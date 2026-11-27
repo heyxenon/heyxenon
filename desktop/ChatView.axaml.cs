@@ -52,6 +52,7 @@ sealed partial class ChatView : UserControl
     public string? Id { get; private set; }
 
     public event Action? ChatStarted;
+    public event Action? ChooseModel;
 
     // Counts a turn running on any device.
     public bool IsAnswering(string chat) => turns.GetValueOrDefault(chat)?.Running == true;
@@ -306,6 +307,7 @@ sealed partial class ChatView : UserControl
         continueButton.IsVisible = Id != null && Id == continueIn && !running;
         empty.IsVisible = lines.Count == 0 && queued.Length + sending.Count == 0 && !running && !loading && shownTrouble == null;
         ShowButtons(running);
+        ShowAnswers();
     }
 
     void FollowTurn(bool running)
@@ -360,12 +362,24 @@ sealed partial class ChatView : UserControl
     }
 
     // A button that hides hands the focus to the box, so it isn't lost.
+    // With no model, nothing can answer, so the chat says so and offers the
+    // model page in place of sending.
+    void ShowAnswers()
+    {
+        var answers = node.HasModel;
+        emptyText.Text = answers ? Words.Chat.Empty : Words.Model.NothingAnswers;
+        chooseModel.IsVisible = !answers;
+        input.PlaceholderText = answers ? Words.Chat.Ask : Words.Model.ChooseWho;
+    }
+
+    void OnChooseModel(object? sender, RoutedEventArgs e) => ChooseModel?.Invoke();
+
     void ShowButtons(bool running)
     {
         var focusWasOnButton = stop.IsFocused || send.IsFocused;
         stop.IsVisible = running;
         send.IsVisible = !running || !string.IsNullOrWhiteSpace(input.Text);
-        send.IsEnabled = !StartingChat;
+        send.IsEnabled = !StartingChat && node.HasModel;
         if (focusWasOnButton && !(stop.IsFocused || send.IsFocused))
         {
             input.Focus();

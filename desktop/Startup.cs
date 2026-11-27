@@ -33,7 +33,10 @@ static class Startup
         run?.DeleteValue("xenon", throwOnMissingValue: false);
     }
 #else
-    static readonly string entry = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "autostart", "xenon.desktop");
+    // DoNotVerify, since without it a missing config folder gives "" and a
+    // path relative to wherever xenon started.
+    static readonly string entry = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify), "autostart", "xenon.desktop");
 
     public static bool Enabled => File.Exists(entry);
 

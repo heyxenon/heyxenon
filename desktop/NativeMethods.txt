@@ -5,6 +5,7 @@ GetWindowText
 GetWindowTextLength
 GetWindowThreadProcessId
 RegisterHotKey
+SystemParametersInfo
 VIRTUAL_KEY
 WM_HOTKEY
 WTSQuerySessionInformation

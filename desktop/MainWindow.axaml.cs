@@ -14,6 +14,7 @@ sealed partial class MainWindow : Window
     ChatView? chat;
     bool listing; // set while the list is filled, so its selection isn't a pick
     Chat[] chats = [];
+    readonly Onboarding onboarding = new();
     string? renaming; // the chat whose title is being edited
 
     public MainWindow(Node node)
@@ -21,9 +22,15 @@ sealed partial class MainWindow : Window
         InitializeComponent();
         Icon = new WindowIcon(typeof(MainWindow).Assembly.GetManifestResourceStream("app-icon-256.png")!);
         this.node = node;
+        onboarding.Done += OnOnboarded;
         node.Started += OnStarted;
         node.Changed += OnChanged;
         node.Chatted += OnChatted;
+        // Only while xenon is starting; a window opened later shows at once.
+        if (node.Xenon == null)
+        {
+            Opened += (_, _) => splash.Play();
+        }
         OnStarted();
         OnChanged();
         ShowShortcutProblem();
@@ -31,16 +38,50 @@ sealed partial class MainWindow : Window
 
     void OnChanged()
     {
-        var onNetwork = node.Name != null;
-        if (onNetwork && !joined.IsVisible)
+        var signIn = node.Link != null || node.Error != null;
+        if (intro.Content == null && (!Node.Welcomed || signIn))
+        {
+            intro.Content = onboarding;
+        }
+        if (intro.Content == onboarding)
+        {
+            onboarding.Update(node, Node.Welcomed);
+        }
+        ShowIntro();
+        (body.Content as DevicesPage)?.Update();
+    }
+
+    void ShowIntro()
+    {
+        var hidden = !joined.IsVisible;
+        intro.IsVisible = intro.Content != null;
+        joined.IsVisible = !intro.IsVisible;
+        if (hidden && joined.IsVisible)
         {
             // Hidden controls can't take the focus, so it goes in once shown.
             Dispatcher.UIThread.Post(FocusInput, DispatcherPriority.Loaded);
         }
-        welcome.IsVisible = !onNetwork;
-        joined.IsVisible = onNetwork;
-        welcome.Update(node);
-        (body.Content as DevicesPage)?.Update();
+    }
+
+    // On the network with who answers decided: the first run goes on to the
+    // permissions, and signing in again is done.
+    void OnOnboarded()
+    {
+        intro.Content = Node.Welcomed ? null : new PermissionsPage(FinishFirstRun);
+        ShowIntro();
+    }
+
+    // The model chosen in the first run takes effect now, since restarting
+    // xenon earlier would have lost a sign-in under way.
+    void FinishFirstRun()
+    {
+        Node.SetWelcomed();
+        intro.Content = null;
+        ShowIntro();
+        if (ModelPicker.Saved() != node.Model)
+        {
+            node.Restart();
+        }
     }
 
     protected override void OnClosing(WindowClosingEventArgs e)
@@ -78,17 +119,12 @@ sealed partial class MainWindow : Window
         var open = chat?.Id;
         chat = new ChatView(xenon, node);
         chat.ChatStarted += PickOpenChat;
+        chat.ChooseModel += ShowModelPicker;
         _ = ListChats(xenon);
         chat.Open(open);
         PickOpenChat();
-        if (node.HasModel)
-        {
-            ShowChat();
-        }
-        else
-        {
-            body.Content = new ModelPicker(xenon, node.Restart);
-        }
+        ShowChat();
+        Dispatcher.UIThread.Post(() => splash.Land(intro.Content == onboarding ? onboarding.Mark : sideMark), DispatcherPriority.Loaded);
     }
 
     // Focuses the model picker's first box, or else the chat's message box.
@@ -338,11 +374,13 @@ sealed partial class MainWindow : Window
         ShowChat();
     }
 
-    void OnChangeModel(object? sender, RoutedEventArgs e)
+    void OnChangeModel(object? sender, RoutedEventArgs e) => ShowModelPicker();
+
+    void ShowModelPicker()
     {
         if (node.Xenon is { } xenon)
         {
-            ShowPage(new ModelPicker(xenon, node.Restart, ShowChat));
+            ShowPage(new ModelPicker(xenon, _ => node.Restart(), ShowChat));
         }
     }
 }

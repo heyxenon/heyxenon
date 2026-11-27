@@ -40,17 +40,6 @@
       </StackPanel>
 
       <StackPanel Spacing="6">
-        <Border Classes="card">
-          <Grid ColumnDefinitions="*,Auto">
-            <TextBlock VerticalAlignment="Center" Text="{x:Static design:Words+Devices.OpenAtLogin}" />
-            <ToggleSwitch x:Name="openAtLogin" Grid.Column="1" OnContent="" OffContent="" MinWidth="0"
-                          AutomationProperties.Name="{x:Static design:Words+Devices.OpenAtLogin}" IsCheckedChanged="OnOpenAtLogin" />
-          </Grid>
-        </Border>
-        <TextBlock Classes="caption" Margin="4,0" TextWrapping="Wrap" Text="{x:Static design:Words+Devices.OpenAtLoginComputer}" />
-      </StackPanel>
-
-      <StackPanel Spacing="6">
         <TextBlock Classes="caption" FontWeight="SemiBold" Margin="4,0" Text="{x:Static design:Words+Devices.Others}" />
         <Border Classes="card">
           <Panel>
