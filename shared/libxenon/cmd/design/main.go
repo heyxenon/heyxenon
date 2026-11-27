@@ -2,6 +2,7 @@
 package main
 
 import (
+	"errors"
 	"flag"
 	"fmt"
 	"os"
@@ -12,16 +13,22 @@ import (
 func main() {
 	check := flag.Bool("check", false, "fail if a generated file is out of date, instead of writing it")
 	flag.Parse()
-	if err := run(*check); err != nil {
+	if err := run(*check, flag.Args()); err != nil {
 		fmt.Fprintln(os.Stderr, "design:", err)
 		os.Exit(1)
 	}
 }
 
-func run(check bool) error {
+func run(check bool, args []string) error {
 	root, err := repoRoot()
 	if err != nil {
 		return err
+	}
+	if len(args) > 0 {
+		if len(args) != 2 || args[0] != "i18n" {
+			return errors.New("usage: go run ./cmd/design [-check] | go run ./cmd/design i18n push|pull")
+		}
+		return i18n(root, args[1])
 	}
 	files := generated{}
 	if err := files.addLook(root); err != nil {
