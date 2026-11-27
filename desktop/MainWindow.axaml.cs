@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 namespace Xenon;
 
@@ -13,6 +14,7 @@ sealed partial class MainWindow : Window
     ChatView? chat;
     bool listing; // set while the list is filled, so its selection isn't a pick
     Chat[] chats = [];
+    string? renaming; // the chat whose title is being edited
 
     public MainWindow(Node node)
     {
@@ -145,9 +147,18 @@ sealed partial class MainWindow : Window
         ShowChats();
     }
 
+    // Rebuilding the rows would drop a title being typed, so they wait for it.
     void ShowChats()
     {
-        chatList.ItemsSource = chats.Select(listed => new ChatRow(listed, chat?.IsAnswering(listed.Id) == true)).ToArray();
+        if (renaming == null)
+        {
+            FillChats();
+        }
+    }
+
+    void FillChats()
+    {
+        chatList.ItemsSource = chats.Select(listed => new ChatRow(listed, chat?.IsAnswering(listed.Id) == true, listed.Id == renaming)).ToArray();
         PickOpenChat();
     }
 
@@ -179,10 +190,109 @@ sealed partial class MainWindow : Window
 
     void OnChatListKey(object? sender, KeyEventArgs e)
     {
-        if (e.Key == Avalonia.Input.Key.Delete && chatList.SelectedItem is ChatRow row)
+        if (renaming != null || chatList.SelectedItem is not ChatRow row)
+        {
+            return;
+        }
+        if (e.Key == Avalonia.Input.Key.Delete)
         {
             e.Handled = true;
             Delete(row.Chat);
+        }
+        else if (e.Key == Avalonia.Input.Key.F2)
+        {
+            e.Handled = true;
+            StartRename(row.Chat);
+        }
+    }
+
+    void OnRenameChat(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is ChatRow row)
+        {
+            StartRename(row.Chat);
+        }
+    }
+
+    void StartRename(Chat renamed)
+    {
+        renaming = renamed.Id;
+        FillChats();
+        Dispatcher.UIThread.Post(FocusTitleBox, DispatcherPriority.Loaded);
+    }
+
+    void FocusTitleBox()
+    {
+        var row = (chatList.ItemsSource as ChatRow[])?.FirstOrDefault(row => row.Renaming);
+        if (row != null && chatList.ContainerFromItem(row)?.GetVisualDescendants().OfType<TextBox>().FirstOrDefault() is { } box)
+        {
+            box.Focus();
+            box.SelectAll();
+        }
+    }
+
+    // Shows any titles that changed while one was being edited.
+    void EndRename()
+    {
+        renaming = null;
+        FillChats();
+    }
+
+    // Only after a rename by keyboard; a click elsewhere keeps its focus.
+    void FocusList() => (chatList.ContainerFromIndex(Math.Max(chatList.SelectedIndex, 0)) ?? (Control)chatList).Focus();
+
+    async void OnRenameKey(object? sender, KeyEventArgs e)
+    {
+        if (sender is not TextBox { DataContext: ChatRow row } box)
+        {
+            return;
+        }
+        switch (e.Key)
+        {
+            case Avalonia.Input.Key.Enter:
+                e.Handled = true;
+                var title = box.Text?.Trim() ?? "";
+                EndRename();
+                FocusList();
+                if (title.Length > 0 && title != row.Name)
+                {
+                    await Rename(row.Chat, title);
+                }
+                break;
+            case Avalonia.Input.Key.Escape:
+                e.Handled = true;
+                EndRename();
+                FocusList();
+                break;
+            case Avalonia.Input.Key.Up or Avalonia.Input.Key.Down:
+                e.Handled = true; // the list would move to another chat
+                break;
+        }
+    }
+
+    // Leaving the box cancels, as Esc does.
+    void OnRenameLostFocus(object? sender, RoutedEventArgs e)
+    {
+        if (renaming != null)
+        {
+            EndRename();
+        }
+    }
+
+    // The new title shows once Go's list of chats has it.
+    async Task Rename(Chat renamed, string title)
+    {
+        if (node.Xenon is not { } xenon)
+        {
+            return;
+        }
+        try
+        {
+            await Task.Run(() => xenon.Call<JsonElement>("rename", new { chat = renamed.Id, title }));
+        }
+        catch (InvalidOperationException failure)
+        {
+            chat?.Tell(Words.CouldntRename(failure.Message));
         }
     }
 

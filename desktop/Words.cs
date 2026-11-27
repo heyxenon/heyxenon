@@ -70,6 +70,9 @@ static class Words
     public const string DeleteChatAsk = "Delete this chat?";
     public const string DeleteChatEverywhere = "It goes from all your devices.";
     public static string CouldntDelete(string why) => $"Couldn't delete the chat: {why}";
+    public const string Rename = "Rename";
+    public const string ChatName = "Chat name";
+    public static string CouldntRename(string why) => $"Couldn't rename the chat: {why}";
     public const string CouldntListChats = "Couldn't list the chats.";
     public const string NewChat = "New chat";
     public const string NewChatTip = "New chat (Ctrl+N)";

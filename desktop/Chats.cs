@@ -11,7 +11,7 @@ record Chat(string Id, string Title, DateTimeOffset Updated, Turn? Turn)
     public string Name => Title.Length > 0 ? Title : Words.NewChat;
 }
 
-record ChatRow(Chat Chat, bool Answering)
+record ChatRow(Chat Chat, bool Answering, bool Renaming = false)
 {
     public string Name => Chat.Name;
 }

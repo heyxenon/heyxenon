@@ -71,14 +71,21 @@
                   <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Background="Transparent">
                     <Grid.ContextMenu>
                       <ContextMenu>
-                        <MenuItem Header="{x:Static local:Words.Delete}" Click="OnDeleteChat">
+                        <MenuItem Header="{x:Static local:Words.Rename}" InputGesture="F2" Click="OnRenameChat">
+                          <MenuItem.Icon>
+                            <PathIcon Data="{StaticResource IconRename}" Width="16" Height="16" />
+                          </MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="{x:Static local:Words.Delete}" InputGesture="Delete" Click="OnDeleteChat">
                           <MenuItem.Icon>
                             <PathIcon Data="{StaticResource IconDelete}" Width="16" Height="16" />
                           </MenuItem.Icon>
                         </MenuItem>
                       </ContextMenu>
                     </Grid.ContextMenu>
-                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" IsVisible="{Binding !Renaming}" />
+                    <TextBox Text="{Binding Name, Mode=OneWay}" IsVisible="{Binding Renaming}" MinHeight="0" Padding="6,2" Margin="-6,-2"
+                             AutomationProperties.Name="{x:Static local:Words.ChatName}" KeyDown="OnRenameKey" LostFocus="OnRenameLostFocus" />
                     <Ellipse Grid.Column="1" Width="8" Height="8" Fill="{DynamicResource Focus}" VerticalAlignment="Center"
                              IsVisible="{Binding Answering}" AutomationProperties.Name="{x:Static local:Words.Answering}" />
                   </Grid>
