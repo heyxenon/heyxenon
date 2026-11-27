@@ -57,6 +57,8 @@ type Xenon struct {
 	chats    *chats.Chats
 	answered chan struct{} // closed when chats.Run returns
 	tools    *mcp.Server
+	thinking thinking.Config // xenon.json's, which every model's agent starts from
+	zone     string          // the device's time zone, e.g. "Asia/Kolkata"
 	agent    *thinking.Agent // nil if no model is set or it failed to load
 	agentErr error
 
@@ -98,7 +100,7 @@ func New(settings string, host Host) (*Xenon, error) {
 	c.Network.Hostname = d.Hostname
 	c.Network.State = d.State
 	ctx, cancel := context.WithCancel(context.Background())
-	x := &Xenon{host: host, config: c.Network, files: filepath.Join(d.Dir, "xenon"), ctx: ctx, cancel: cancel, toolCalls: map[string]chan toolResult{}}
+	x := &Xenon{host: host, config: c.Network, thinking: c.Thinking, zone: d.Zone, files: filepath.Join(d.Dir, "xenon"), ctx: ctx, cancel: cancel, toolCalls: map[string]chan toolResult{}}
 	x.chats, err = chats.Open(chats.Config{Dir: d.Dir, Device: x.deviceName, Agent: x.thinker, Tell: x.send})
 	if err != nil {
 		cancel()
@@ -123,7 +125,7 @@ func New(settings string, host Host) (*Xenon, error) {
 	}
 	if d.Model.Name != "" {
 		// A bad model setting shouldn't block the network; report it on the first send.
-		x.agent, x.agentErr = x.newAgent(c.Thinking, d)
+		x.agent, x.agentErr = x.newAgent(d.Model)
 	}
 	x.answered = make(chan struct{})
 	go func() {
@@ -133,12 +135,14 @@ func New(settings string, host Host) (*Xenon, error) {
 	return x, nil
 }
 
-func (x *Xenon) newAgent(c thinking.Config, d device) (*thinking.Agent, error) {
-	zone, err := time.LoadLocation(d.Zone)
+// newAgent is an agent that answers with m.
+func (x *Xenon) newAgent(m thinking.Model) (*thinking.Agent, error) {
+	zone, err := time.LoadLocation(x.zone)
 	if err != nil {
 		return nil, err
 	}
-	c.Chats, c.Zone, c.Model = x.chats.Service(), zone, d.Model
+	c := x.thinking
+	c.Chats, c.Zone, c.Model = x.chats.Service(), zone, m
 	c.Tools = ownTools{x}
 	c.EssentialTools = tools.Names(tools.Essential)
 	c.StandardTools = tools.Names(tools.Essential, tools.Standard)
