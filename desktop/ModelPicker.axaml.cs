@@ -12,11 +12,14 @@ sealed partial class ModelPicker : UserControl
     public record Model(string Id, string Name);
     public record Provider(string Id, string Name, Model[] Models);
     // Name is the model's name as people see it, kept to show who answers.
-    record Picked(string Provider, string Model, string? Name = null);
+    // ThinkOn is the device that answers instead, when there is one.
+    record Picked(string? Provider, string? Model, string? Name = null, string? ThinkOn = null);
 
     // Name is the model's ID, as Go's "model" setting expects. A model from a
     // signed-in account, such as ChatGPT, has no key.
-    public record Choice(string Provider, string Name, string? Key);
+    // ThinkOn names another device that answers for this one, which then
+    // needs no model of its own. It matches Go's "Who".
+    public record Choice(string? Provider, string? Name, string? Key, string? ThinkOn = null);
 
     static readonly string file = Path.Combine(Node.Home, "model.json");
     static readonly ICredentialStore keys = CredentialManager.Create("xenon");
@@ -34,7 +37,8 @@ sealed partial class ModelPicker : UserControl
             return null;
         }
         var saved = JsonSerializer.Deserialize<Picked>(File.ReadAllText(file), GoJson.Options)!;
-        return new Choice(saved.Provider, saved.Model, keys.Get(saved.Provider, "key")?.Password);
+        var key = saved.Provider is { } provider ? keys.Get(provider, "key")?.Password : null;
+        return new Choice(saved.Provider, saved.Model, key, saved.ThinkOn);
     }
 
     // SavedName is the saved model's name as people see it, or null with none.
@@ -45,17 +49,18 @@ sealed partial class ModelPicker : UserControl
             return null;
         }
         var saved = JsonSerializer.Deserialize<Picked>(File.ReadAllText(file), GoJson.Options)!;
-        return saved.Name ?? saved.Model;
+        return saved.ThinkOn != null ? Words.Start.UseAiOn(saved.Name ?? saved.ThinkOn) : saved.Name ?? saved.Model;
     }
 
-    public static void Save(string provider, string model, string name, string? key)
+    // Save keeps the choice Go took; name is what people see for it.
+    public static void Save(Choice choice, string name)
     {
-        if (key != null)
+        if (choice is { Provider: { } provider, Key: { } key })
         {
             keys.AddOrUpdate(provider, "key", key);
         }
         Directory.CreateDirectory(Node.Home);
-        File.WriteAllText(file, JsonSerializer.Serialize(new Picked(provider, model, name), GoJson.Options));
+        File.WriteAllText(file, JsonSerializer.Serialize(new Picked(choice.Provider, choice.Name, name, choice.ThinkOn), GoJson.Options));
     }
 
     // onCancel is null when there is no model to keep.
@@ -141,9 +146,10 @@ sealed partial class ModelPicker : UserControl
         var key = !NeedsKey ? null : string.IsNullOrEmpty(typed) ? keys.Get(provider.Id, "key")?.Password : typed;
         save.IsEnabled = false;
         refused.IsVisible = false;
+        var choice = new Choice(provider.Id, model.Id, key);
         try
         {
-            await node.UseModel(new Choice(provider.Id, model.Id, key));
+            await node.UseModel(choice);
         }
         catch (InvalidOperationException failure)
         {
@@ -152,7 +158,7 @@ sealed partial class ModelPicker : UserControl
             save.IsEnabled = Ready();
             return;
         }
-        Save(provider.Id, model.Id, model.Name, key);
+        Save(choice, model.Name);
         current.Text = model.Name;
         onSaved(model.Name);
     }

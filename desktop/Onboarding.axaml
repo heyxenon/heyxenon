@@ -73,8 +73,26 @@
                 <Button Content="{x:Static design:Words+Common.Back}" Click="OnBack" />
               </StackPanel>
             </StackPanel>
-            <StackPanel x:Name="noDevice" Spacing="12">
-              <TextBlock TextWrapping="Wrap" Text="{x:Static design:Words+Start.NoneAnswers}" />
+            <StackPanel x:Name="otherDevices" Spacing="12">
+              <ItemsControl x:Name="answeringDevices">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Spacing="8" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="local:Peer">
+                    <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="OnThinkOn" IsEnabled="{Binding Online}">
+                      <StackPanel Spacing="2">
+                        <TextBlock Text="{Binding UseAiOn}" />
+                        <TextBlock Classes="caption" Text="{Binding AnswersWith}" />
+                      </StackPanel>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock x:Name="noneAnswers" TextWrapping="Wrap" Text="{x:Static design:Words+Start.NoneAnswers}" />
+              <TextBlock x:Name="thinkOnFailed" Classes="fail" TextWrapping="Wrap" IsVisible="False" />
               <Button Content="{x:Static design:Words+Common.Back}" Click="OnBack" />
             </StackPanel>
             <ContentControl x:Name="picker" />

@@ -44,6 +44,10 @@ sealed partial class Onboarding : UserControl
         whoAnswers.IsVisible = !welcomed;
         decided |= welcomed;
         ShowNetwork(shown);
+        if (otherDevices.IsVisible)
+        {
+            ShowAnswering();
+        }
         if (shown.Name != null && decided)
         {
             Done?.Invoke();
@@ -142,8 +146,9 @@ sealed partial class Onboarding : UserControl
             }
             var plan = (await Task.Run(() => xenon.Call<ModelPicker.Provider[]>("models", new { }))).First(provider => provider.Id == account.Provider);
             var model = plan.Models[0];
-            await node.UseModel(new ModelPicker.Choice(plan.Id, model.Id, Key: null));
-            ModelPicker.Save(plan.Id, model.Id, model.Name, key: null);
+            var choice = new ModelPicker.Choice(plan.Id, model.Id, Key: null);
+            await node.UseModel(choice);
+            ModelPicker.Save(choice, model.Name);
             Decide(Words.Account.SignedIn(account.Name, signedIn.Email ?? ""));
         }
         catch (InvalidOperationException failure)
@@ -186,7 +191,44 @@ sealed partial class Onboarding : UserControl
     }
 
     // No device says it answers yet, so there is none to pick.
-    void OnAnotherDevice(object? sender, RoutedEventArgs e) => ShowAnswer(noDevice);
+    void OnAnotherDevice(object? sender, RoutedEventArgs e)
+    {
+        ShowAnswering();
+        ShowAnswer(otherDevices);
+    }
+
+    // ShowAnswering lists the devices that answer with a model of their own;
+    // only those can be thought on.
+    void ShowAnswering()
+    {
+        var answering = node?.Peers.Where(peer => !string.IsNullOrEmpty(peer.State?.Model)).ToArray() ?? [];
+        answeringDevices.ItemsSource = answering;
+        noneAnswers.IsVisible = answering.Length == 0;
+    }
+
+    // Thinking on another device keeps this one's own model, if any, as Go
+    // replaces the whole choice.
+    async void OnThinkOn(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is not Peer peer || node == null)
+        {
+            return;
+        }
+        var own = ModelPicker.Saved();
+        var choice = new ModelPicker.Choice(own?.Provider, own?.Name, own?.Key, peer.Name);
+        try
+        {
+            await node.UseModel(choice);
+        }
+        catch (InvalidOperationException failure)
+        {
+            thinkOnFailed.Text = failure.Message;
+            thinkOnFailed.IsVisible = true;
+            return;
+        }
+        ModelPicker.Save(choice, peer.Shown);
+        Decide(Words.Start.UseAiOn(peer.Shown));
+    }
 
     void OnLater(object? sender, RoutedEventArgs e) => Decide(Words.Model.NothingAnswers);
 
