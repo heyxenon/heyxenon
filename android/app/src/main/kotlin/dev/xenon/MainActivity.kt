@@ -172,7 +172,7 @@ class MainActivity : DeviceActivity() {
             error != null -> JoinFailed(error, app::rejoin)
             link != null -> SignIn(link)
             name == null -> Joining()
-            remote != null -> RemoteScreen(remote, ::call, if (inCorner) Modifier.fillMaxSize() else Modifier.fillMaxSize().safeDrawingPadding())
+            remote != null -> RemoteScreen(remote, ::call, Modifier.fillMaxSize())
             else -> Joined(app)
         }
     }
