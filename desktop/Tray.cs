@@ -13,11 +13,13 @@ sealed class Tray
     readonly Dictionary<string, string> titles = []; // each chat's title, from Go's list
     string? answering; // the chat whose turn is running
 
-    public Tray(Node node, Action open, Action newChat, Action quit)
+    public Tray(Node node, Action open, Action ask, Action newChat, Action quit)
     {
         this.node = node;
         var openItem = new NativeMenuItem(Words.App.Open);
         openItem.Click += (_, _) => open();
+        var askItem = new NativeMenuItem(Words.Chat.AskLabel);
+        askItem.Click += (_, _) => ask();
         var newChatItem = new NativeMenuItem(Words.Chat.New);
         newChatItem.Click += (_, _) => newChat();
         var quitItem = new NativeMenuItem(Words.App.Quit);
@@ -27,7 +29,7 @@ sealed class Tray
         icon = new TrayIcon
         {
             Icon = new WindowIcon(typeof(Tray).Assembly.GetManifestResourceStream("tray-icon.png")!),
-            Menu = [status, openItem, newChatItem, stop, new NativeMenuItemSeparator(), quitItem],
+            Menu = [status, openItem, askItem, newChatItem, stop, new NativeMenuItemSeparator(), quitItem],
         };
         icon.Clicked += (_, _) => open();
         TrayIcon.SetIcons(Application.Current!, [icon]);

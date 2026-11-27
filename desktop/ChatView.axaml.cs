@@ -280,7 +280,7 @@ sealed partial class ChatView : UserControl
     string Caption(Queued message) => Here(message.From) ? Words.Chat.Waiting : Words.Chat.WaitingFrom(message.From);
 
     // Minutes and seconds, as a clock shows them.
-    static string Clock(TimeSpan time) => $"{(int)time.TotalMinutes}:{time.Seconds:00}";
+    public static string Clock(TimeSpan time) => $"{(int)time.TotalMinutes}:{time.Seconds:00}";
 
     // A device that hasn't joined yet has the name "".
     bool Here(string device) => device == "" || device == node.Name;

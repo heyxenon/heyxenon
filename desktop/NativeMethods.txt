@@ -5,6 +5,7 @@ GetWindowText
 GetWindowTextLength
 GetWindowThreadProcessId
 RegisterHotKey
+SetWindowDisplayAffinity
 SystemParametersInfo
 VIRTUAL_KEY
 WM_HOTKEY

@@ -86,9 +86,26 @@ sealed partial class MainWindow : Window
 
     // The model chosen in the first run takes effect now, since restarting
     // xenon earlier would have lost a sign-in under way.
+    // FirstRunFinished is raised when the person reaches the chat for the first time.
+    public event Action? FirstRunFinished;
+
+    // The open chat, which the quick-ask panel sends to.
+    public string? OpenChatId => chat?.Id;
+
+    // Answering says whether the open chat's turn runs now.
+    public bool Answering => chat?.Id is { } id && chat.IsAnswering(id);
+
+    // OpenChat shows a chat the panel followed, or a new one for null.
+    public void OpenChat(string? id)
+    {
+        chat?.Open(id);
+        ShowChat();
+    }
+
     void FinishFirstRun()
     {
         Node.SetWelcomed();
+        FirstRunFinished?.Invoke();
         intro.Content = null;
         ShowIntro();
         if (ModelPicker.Saved() != node.Model)
@@ -389,7 +406,7 @@ sealed partial class MainWindow : Window
 
     void OnChangeModel(object? sender, RoutedEventArgs e) => ShowModelPicker();
 
-    void ShowModelPicker()
+    public void ShowModelPicker()
     {
         if (node.Xenon is { } xenon)
         {

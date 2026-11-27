@@ -25,6 +25,7 @@ sealed partial class App : Application
 {
     readonly Node node = new();
     MainWindow? window;
+    AskPanel? panel;
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
@@ -40,7 +41,7 @@ sealed partial class App : Application
             node.Start();
             desktop.Exit += (_, _) => node.Stop();
             // The tray icon and the node's events keep the Tray alive.
-            new Tray(node, Open, NewChat, () => desktop.Shutdown());
+            new Tray(node, Open, () => Ask(), NewChat, () => desktop.Shutdown());
             _ = Instance.Listen(Open);
             _ = StartGlobalShortcut();
             if (desktop.Args?.Contains(Startup.Background) != true)
@@ -60,6 +61,12 @@ sealed partial class App : Application
             // Closing it only hides it, but a window closed from outside
             // xenon can't be shown again, so the next open makes a new one.
             window.Closed += (_, _) => window = null;
+            // The panel gives way to the window, and stands in for it while a
+            // turn runs with the window in the back.
+            window.Activated += (_, _) => panel?.PutAway();
+            window.Deactivated += (_, _) => ShowRunning();
+            // After the window has put the focus in its chat, so the panel keeps it.
+            window.FirstRunFinished += () => Dispatcher.UIThread.Post(() => Ask(Words.Start.ShortcutHint("Alt+Shift+Space")), DispatcherPriority.Background);
         }
         if (window.WindowState == WindowState.Minimized)
         {
@@ -75,8 +82,33 @@ sealed partial class App : Application
     // window says why they don't, if they don't.
     async Task StartGlobalShortcut()
     {
-        await GlobalShortcut.Start(() => Dispatcher.UIThread.Post(Open));
+        await GlobalShortcut.Start(() => Dispatcher.UIThread.Post(() => Ask()));
         window?.ShowShortcutProblem();
+    }
+
+    // Ask opens the quick-ask panel, the xenon shortcut's answer.
+    void Ask(string? hint = null) => Panel().Open(hint);
+
+    void ShowRunning()
+    {
+        if (window is { Answering: true, OpenChatId: { } chat })
+        {
+            Panel().ShowRunning(chat);
+        }
+    }
+
+    AskPanel Panel() => panel ??= new AskPanel(node, () => window?.OpenChatId, OpenInChat, ChooseModel);
+
+    void OpenInChat(string? chat)
+    {
+        Open();
+        window!.OpenChat(chat);
+    }
+
+    void ChooseModel()
+    {
+        Open();
+        window!.ShowModelPicker();
     }
 
     void NewChat()
