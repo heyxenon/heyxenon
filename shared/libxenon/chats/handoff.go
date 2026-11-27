@@ -8,6 +8,8 @@ import (
 	"time"
 
 	"google.golang.org/adk/v2/session"
+
+	"github.com/heyxenon/xenon/libxenon/internal/words"
 )
 
 const (
@@ -26,7 +28,7 @@ const (
 // Handoff is a message a device sends the device that runs its chat.
 type Handoff struct {
 	Message Queued `json:"message"`
-	CanRun  bool   `json:"canRun"` // the sender has a model, and can take the chat on
+	CanRun  bool   `json:"canRun"` // the sender has a model and thinks itself, so it can take the chat on
 }
 
 // HandedOff is how the device that runs a chat takes a message: it queues
@@ -39,8 +41,10 @@ type HandedOff struct {
 	Runner  string   `json:"runner,omitempty"`
 }
 
-// deliver gets m to the device that runs its chat. When that device can't
-// be reached, this one takes the chat on, from what the other last told it.
+// deliver gets m to the device that runs its chat, or to the device this
+// one thinks on when it would run the chat itself. When that device can't
+// be reached, this one takes the chat on, from what the other last told it,
+// unless it thinks on another device: then sending fails.
 func (c *Chats) deliver(ctx context.Context, m Queued) error {
 	runner, err := c.runnerOrQueue(ctx, m)
 	if err != nil || runner == "" {
@@ -48,9 +52,9 @@ func (c *Chats) deliver(ctx context.Context, m Queued) error {
 	}
 	net, _ := c.onlinePeers()
 	if net == nil {
-		return c.takeOn(ctx, m, runner) // off the network, this device is on its own
+		return c.takeOnFor(ctx, m, runner) // off the network, no other device can be reached
 	}
-	h := Handoff{Message: m, CanRun: c.canRun()}
+	h := Handoff{Message: m, CanRun: c.canRun() && c.thinkOn() == ""}
 	answer, err := c.handTo(ctx, net, runner, h)
 	if err == nil && answer.Runner != "" && answer.Runner != runner {
 		// The runner handed the chat on already: try the one it names, once.
@@ -67,13 +71,13 @@ func (c *Chats) deliver(ctx context.Context, m Queued) error {
 	case err != nil:
 		// The runner is away, or so slow it may as well be. Should it have
 		// queued m after all, both answer it, and the chat forks.
-		return c.takeOn(ctx, m, runner)
+		return c.takeOnFor(ctx, m, runner)
 	case answer.Queued:
 		return nil
 	case answer.Yours:
 		return c.takeOver(ctx, net, runner, answer, m)
 	}
-	return fmt.Errorf("%s doesn't run this chat and can't say who does", runner)
+	return &words.Word{Key: "chat.no_runner"}
 }
 
 // takeOver takes on m's chat, which runner handed over: this device first
@@ -84,13 +88,14 @@ func (c *Chats) takeOver(ctx context.Context, net *peers, runner string, answer 
 		return fmt.Errorf("%s handed this chat over without its copy of it", runner)
 	}
 	if err := c.catchUp(ctx, net, runner, *answer.Summary); err != nil {
-		return fmt.Errorf("couldn't catch up with %s's copy of the chat: %w", runner, err)
+		return &words.Word{Key: "chat.couldnt_catch_up", Args: words.Args{"device": runner}}
 	}
 	return c.takeOn(ctx, m, runner)
 }
 
-// runnerOrQueue queues m here if this device runs its chat, or if no one
-// does yet, and returns "". Otherwise it returns the device that runs it.
+// runnerOrQueue queues m here if this device runs its chat, or would run it
+// and thinks itself, and returns "". Otherwise it returns the device to hand
+// m to: the one that runs the chat, or the one this device thinks on.
 func (c *Chats) runnerOrQueue(ctx context.Context, m Queued) (string, error) {
 	c.handing.Lock()
 	defer c.handing.Unlock()
@@ -101,7 +106,27 @@ func (c *Chats) runnerOrQueue(ctx context.Context, m Queued) (string, error) {
 	if runner != "" && runner != c.config.Device() {
 		return runner, nil
 	}
+	if on := c.thinkOn(); on != "" {
+		// A turn running or messages waiting here keep the chat here.
+		busy, err := c.busyWith(ctx, m.Chat)
+		if err != nil {
+			return "", err
+		}
+		if !busy {
+			return on, nil
+		}
+	}
 	return "", c.takeOn(ctx, m, runner)
+}
+
+// takeOnFor takes m's chat on here because away, the device that would
+// answer it, can't be reached. A device that thinks on another doesn't, so
+// no other model starts answering by itself.
+func (c *Chats) takeOnFor(ctx context.Context, m Queued, away string) error {
+	if c.thinkOn() != "" {
+		return &words.Word{Key: "chat.offline", Args: words.Args{"device": away}}
+	}
+	return c.takeOn(ctx, m, away)
 }
 
 // takeOn queues m here, so this device runs its chat: it is the chat's
@@ -109,17 +134,29 @@ func (c *Chats) runnerOrQueue(ctx context.Context, m Queued) (string, error) {
 func (c *Chats) takeOn(ctx context.Context, m Queued, runner string) error {
 	if !c.canRun() {
 		if runner == "" || runner == c.config.Device() {
-			return errors.New("this device has no model to answer with")
+			return errNothingAnswers
 		}
-		return fmt.Errorf("%s is away, and this device has no model to answer with", runner)
+		return &words.Word{Key: "chat.away_nothing_answers", Args: words.Args{"device": runner}}
 	}
 	return c.queueHere(ctx, m)
 }
+
+var errNothingAnswers error = &words.Word{Key: "model.nothing_answers"}
 
 // canRun reports whether this device has a model to answer with.
 func (c *Chats) canRun() bool {
 	_, err := c.config.Agent()
 	return err == nil
+}
+
+// thinkOn names the device whose model answers the chats this device would
+// answer itself, or "" when this device answers them.
+func (c *Chats) thinkOn() string {
+	on := c.config.ThinkOn()
+	if on == c.config.Device() {
+		return ""
+	}
+	return on
 }
 
 // handTo sends runner a message for the chat it runs.
@@ -139,7 +176,7 @@ func (c *Chats) receive(ctx context.Context, from string, h Handoff) (HandedOff,
 	defer c.handing.Unlock()
 	chat := h.Message.Chat
 	if gone, err := c.deleted(ctx, chat); err != nil || gone {
-		return HandedOff{}, cmp.Or(err, errors.New("that chat was deleted"))
+		return HandedOff{}, cmp.Or(err, errDeleted)
 	}
 	last, _, err := c.lastEvent(ctx, chat)
 	if err != nil {

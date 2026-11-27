@@ -16,6 +16,7 @@ import (
 	"tailscale.com/tstest/integration/testcontrol"
 
 	"github.com/heyxenon/xenon/libxenon/internal/nettest"
+	"github.com/heyxenon/xenon/libxenon/internal/words"
 	"github.com/heyxenon/xenon/libxenon/network"
 	"github.com/heyxenon/xenon/libxenon/thinking"
 )
@@ -76,22 +77,25 @@ func (a *app) stepsOf(chat string) int {
 // newDevice opens a device's chats, answered by a parrot that replies at
 // once. It answers them once it joins, or once it is Ready off the network.
 func newDevice(t *testing.T, name string) *device {
-	return openDevice(t, name, &parrot{})
+	return openDevice(t, name, &parrot{}, "")
 }
 
 // newWaitingDevice is newDevice with a parrot that waits for the test to
 // let each turn reply.
 func newWaitingDevice(t *testing.T, name string) *device {
-	return openDevice(t, name, newParrot(nil))
+	return openDevice(t, name, newParrot(nil), "")
 }
 
-func openDevice(t *testing.T, name string, p *parrot) *device {
+// openDevice opens a device's chats, answered by p, or by the device
+// thinkOn when it names one.
+func openDevice(t *testing.T, name string, p *parrot, thinkOn string) *device {
 	d := &device{name: name, app: &app{steps: map[string]int{}, turns: map[string]string{}}, parrot: p}
 	c, err := Open(Config{
-		Dir:    t.TempDir(),
-		Device: func() string { return d.name },
-		Agent:  func() (Agent, error) { return p, nil },
-		Tell:   d.app.tell,
+		Dir:     t.TempDir(),
+		Device:  func() string { return d.name },
+		Agent:   func() (Agent, error) { return p, nil },
+		ThinkOn: func() string { return thinkOn },
+		Tell:    d.app.tell,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -137,6 +141,12 @@ func (d *device) join(t *testing.T, control *testcontrol.Server) {
 	}
 	d.Join(context.Background(), node, testPort)
 	node.OnPeers(d.SeePeers)
+}
+
+// isWord reports whether err is the word key.
+func isWord(err error, key string) bool {
+	var w *words.Word
+	return errors.As(err, &w) && w.Key == key
 }
 
 // said lists the texts of what chat holds on d.
@@ -341,14 +351,14 @@ func TestLeavingKeepsTheChats(t *testing.T) {
 	ctx := t.Context()
 	signedOut := func() error { return nil }
 	alone := newDevice(t, "alone")
-	if err := alone.Leave(ctx, false, signedOut); err == nil || !strings.Contains(err.Error(), "no other device") {
+	if err := alone.Leave(ctx, false, signedOut); err == nil || !isWord(err, "leave.no_one_online") {
 		t.Errorf("leaving alone gave %v", err)
 	}
 	waiting := Queued{ID: "m1", Chat: "c1", Text: "hi", Arrived: time.Now().UTC()}
 	if err := alone.db.Create(&waiting).Error; err != nil {
 		t.Fatal(err)
 	}
-	if err := alone.Leave(ctx, false, signedOut); err == nil || !strings.Contains(err.Error(), "being answered") {
+	if err := alone.Leave(ctx, false, signedOut); err == nil || !isWord(err, "leave.busy") {
 		t.Errorf("leaving with a message waiting gave %v", err)
 	}
 

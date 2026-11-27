@@ -22,6 +22,7 @@ import (
 	"github.com/heyxenon/xenon/libxenon"
 	"github.com/heyxenon/xenon/libxenon/chats"
 	"github.com/heyxenon/xenon/libxenon/control"
+	"github.com/heyxenon/xenon/libxenon/internal/words"
 	"github.com/heyxenon/xenon/libxenon/network"
 	"github.com/heyxenon/xenon/libxenon/screen"
 	"github.com/heyxenon/xenon/libxenon/thinking"
@@ -63,6 +64,7 @@ type Xenon struct {
 	mu       sync.Mutex
 	agent    *thinking.Agent // nil if no model is set or it failed to load
 	agentErr error
+	thinkOn  string        // the device that answers the chats this one would, or ""
 	net      *network.Node // nil until Start joins
 	buddy    *control.Buddy
 
@@ -76,14 +78,15 @@ type device struct {
 	Dir      string `json:"dir"`
 	Hostname string `json:"hostname"`
 	network.State
-	Zone  string         `json:"zone"`
-	Model thinking.Model `json:"model"`
-	Tools []string       `json:"tools"` // what this app runs, from the tools folder
+	Zone  string     `json:"zone"`
+	Model whoAnswers `json:"model"`
+	Tools []string   `json:"tools"` // what this app runs, from the tools folder
 }
 
 // New reads the app's settings, e.g.
 // {"dir":"…","hostname":"mac","label":"My Mac","kind":"laptop","platform":"macos",
-// "zone":"Asia/Kolkata","model":{"provider":"anthropic","name":"claude-opus-5-5","key":"…"}}.
+// "zone":"Asia/Kolkata","model":{"provider":"anthropic","name":"claude-opus-5-5","key":"…"}};
+// "model" is what the call "model" takes.
 func New(settings string, host Host) (*Xenon, error) {
 	var d device
 	if err := json.Unmarshal([]byte(settings), &d); err != nil {
@@ -100,8 +103,8 @@ func New(settings string, host Host) (*Xenon, error) {
 	c.Network.Hostname = d.Hostname
 	c.Network.State = d.State
 	ctx, cancel := context.WithCancel(context.Background())
-	x := &Xenon{host: host, config: c.Network, thinking: c.Thinking, zone: d.Zone, files: filepath.Join(d.Dir, "xenon"), ctx: ctx, cancel: cancel, toolCalls: map[string]chan toolResult{}}
-	x.chats, err = chats.Open(chats.Config{Dir: d.Dir, Device: x.deviceName, Agent: x.thinker, Tell: x.send})
+	x := &Xenon{host: host, config: c.Network, thinking: c.Thinking, zone: d.Zone, thinkOn: d.Model.ThinkOn, files: filepath.Join(d.Dir, "xenon"), ctx: ctx, cancel: cancel, toolCalls: map[string]chan toolResult{}}
+	x.chats, err = chats.Open(chats.Config{Dir: d.Dir, Device: x.deviceName, Agent: x.thinker, ThinkOn: x.thinksOn, Tell: x.send})
 	if err != nil {
 		cancel()
 		return nil, err
@@ -125,7 +128,10 @@ func New(settings string, host Host) (*Xenon, error) {
 	}
 	if d.Model.Name != "" {
 		// A bad model setting shouldn't block the network; report it on the first send.
-		x.agent, x.agentErr = x.newAgent(d.Model)
+		x.agent, x.agentErr = x.newAgent(d.Model.Model)
+	}
+	if x.agent != nil {
+		x.config.State.Model = d.Model.Name
 	}
 	x.answered = make(chan struct{})
 	go func() {
@@ -180,6 +186,7 @@ func (x *Xenon) Start() error {
 	x.mu.Lock()
 	config := x.config
 	x.mu.Unlock()
+	x.tellStatus()
 	node, err := network.Up(x.ctx, config)
 	if err != nil {
 		// Off the network, the device answers its chats on its own; on it,
@@ -232,7 +239,7 @@ func (x *Xenon) Start() error {
 	x.net, x.buddy, x.screen = node, buddy, screen
 	x.controller = control.NewController(node, buddy, func(target string) { x.send("released", map[string]string{"target": target}) })
 	app := x.config.State // what the app set while joining, not the buddy's own fields
-	node.SetState(func(s *network.State) { s.Buddy, s.Presses = app.Buddy, app.Presses })
+	node.SetState(func(s *network.State) { s.Buddy, s.Presses, s.Model = app.Buddy, app.Presses, app.Model })
 	x.mu.Unlock()
 
 	x.chats.Join(x.ctx, node, config.PeerPort)
@@ -242,6 +249,7 @@ func (x *Xenon) Start() error {
 		x.send("peers", peers)
 		x.send("state", own)
 		x.send("control", control.ViewOf(node.Name, own, peers))
+		x.send("status", x.status(peers))
 		x.chats.SeePeers(peers)
 	})
 	node.OnRemoved(func() {
@@ -312,7 +320,7 @@ func (x *Xenon) Call(name, args string) (string, error) {
 	node, buddy, controller, screen := x.net, x.buddy, x.controller, x.screen
 	x.mu.Unlock()
 	if node == nil {
-		return "", errors.New("This device isn't on the network yet.")
+		return "", &words.Word{Key: "devices.not_joined"}
 	}
 	switch name {
 	case "set": // changes only the fields given, e.g. {"label":"My Mac"}
