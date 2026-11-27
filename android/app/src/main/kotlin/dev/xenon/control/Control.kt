@@ -50,7 +50,7 @@ fun PeerActions(device: String, call: Call) {
     Row {
         if (pressable) TextButton(onClick = { control(peer, call) }) { Text(stringResource(R.string.control_take)) }
         // One not sharing is asked to.
-        if (state.platform in listOf("android", "macos")) TextButton(onClick = { watch(device) }) { Text(stringResource(R.string.control_watch)) }
+        if (state.platform in listOf("android", "macos")) TextButton(onClick = { watch(device) }) { Text(stringResource(R.string.devices_see_screen)) }
     }
 }
 

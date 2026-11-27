@@ -128,13 +128,8 @@ private fun WhoAnswers(app: XenonApp, otherWays: () -> Unit, settle: () -> Unit)
 // Settled shows who answers, while the network may still be joining.
 @Composable
 private fun Settled(app: XenonApp) {
-    val model = app.pickedModel()
-    val account = app.accounts.list.find { it.provider == model?.provider && it.email.isNotEmpty() }
-    when {
-        account != null -> Done(stringResource(R.string.account_signed_in, account.name, account.email))
-        model != null -> Done(model.name)
-        else -> Quiet(stringResource(R.string.model_nothing_answers))
-    }
+    val saved = whoAnswers(app.pickedModel(), app.accounts.list)
+    if (saved != null) Done(saved) else Quiet(stringResource(R.string.model_nothing_answers))
 }
 
 @Composable

@@ -5,8 +5,8 @@ import dev.xenon.tools.Tools
 import org.json.JSONArray
 import org.json.JSONObject
 
-// Model is the model the agent thinks with, and the key to reach it.
-data class Model(val provider: String, val name: String, val key: String)
+// Model is the model the agent thinks with, and the key to reach it; providerName is for people.
+data class Model(val provider: String, val name: String, val key: String, val providerName: String = provider)
 
 // settings describes this phone to Xenon.
 fun settings(context: Context, tools: Tools, model: Model?): JSONObject {

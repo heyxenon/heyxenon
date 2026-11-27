@@ -18,18 +18,22 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.splashscreen.SplashScreenViewProvider
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.xenon.accessibility.Presser
-import dev.xenon.accessibility.TurnOnPresser
 import dev.xenon.chat.ChatScreen
+import dev.xenon.chat.DrawerSettings
 import dev.xenon.control.Pairings
 import dev.xenon.control.PeerActions
 import dev.xenon.control.RemoteScreen
@@ -38,8 +42,8 @@ import dev.xenon.control.closeRemote
 import dev.xenon.design.Look
 import dev.xenon.design.XenonTheme
 import dev.xenon.design.landingSpot
-import dev.xenon.screen.ShareSwitch
 import dev.xenon.screen.captureIntent
+import dev.xenon.shared.R
 import kotlin.concurrent.thread
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -49,7 +53,6 @@ class MainActivity : DeviceActivity() {
     // assisted is set when xenon opens as the phone's assistant, until the
     // message box has the focus and the keyboard is up.
     private var assisted by mutableStateOf(false)
-    private var isAssistant by mutableStateOf(false)
 
     private val allowing = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {}
 
@@ -116,7 +119,6 @@ class MainActivity : DeviceActivity() {
     // that came while this one was away waits for it here.
     override fun onResume() {
         super.onResume()
-        isAssistant = isAssistant(this)
         resumed = this
         if (XenonApp.askedBy != null) capture()
     }
@@ -194,6 +196,7 @@ class MainActivity : DeviceActivity() {
     @Composable
     private fun Joined(app: XenonApp) {
         var page by rememberSaveable { mutableStateOf(Page.Chat) }
+        LaunchedEffect(Unit) { runCatching { app.accounts.load() } }
         val toChat = { page = Page.Chat }
         when (page) {
             Page.Chat -> ChatScreen(
@@ -201,10 +204,10 @@ class MainActivity : DeviceActivity() {
                 app.gate,
                 focusInput = assisted,
                 onFocused = { assisted = false },
-                chooseAssistant = if (isAssistant) null else ::chooseAssistant,
+                settings = drawerSettings(app),
                 answers = app.hasModel,
             ) { page = it }
-            Page.Model -> ModelScreen(app::call, back = toChat) { model ->
+            Page.Model -> ModelScreen(app::call, whoAnswers(app.pickedModel(), app.accounts.list), back = toChat) { model ->
                 app.useModel(model)
                 page = Page.Chat
             }
@@ -214,11 +217,7 @@ class MainActivity : DeviceActivity() {
                 back = toChat,
                 peerActions = { peer -> PeerActions(peer.name, ::call) },
                 pairings = { Pairings(::call) },
-            ) {
-                ShareSwitch(::capture)
-                if (Presser.current == null) TurnOnPresser()
-                Said()
-            }
+            ) { Said() }
             Page.Permissions -> PermissionsPage(allowances(app), toChat)
         }
     }
@@ -228,13 +227,34 @@ class MainActivity : DeviceActivity() {
     private fun Welcome(app: XenonApp) {
         var otherWays by rememberSaveable { mutableStateOf(false) }
         if (otherWays) {
-            ModelScreen(app::call, back = { otherWays = false }) { model ->
+            ModelScreen(app::call, saved = null, back = { otherWays = false }) { model ->
                 app.useModel(model)
                 otherWays = false
             }
         } else {
             FirstRun(app) { otherWays = true }
         }
+    }
+
+    // Re-read on resume, as the system's own screens change what's allowed.
+    @Composable
+    private fun drawerSettings(app: XenonApp): DrawerSettings {
+        val context = LocalContext.current
+        val allowances = allowances(app)
+        var looked by remember { mutableIntStateOf(0) }
+        LifecycleResumeEffect(Unit) {
+            looked++
+            onPauseOrDispose {}
+        }
+        val off = remember(looked) { allowances.count { !it.on(context) } }
+        val online = app.network.peers.count { it.online }
+        val version = remember { packageManager.getPackageInfo(packageName, 0).versionName.orEmpty() }
+        return DrawerSettings(
+            devices = pluralStringResource(R.plurals.devices_online_count, online, online),
+            model = whoAnswers(app.pickedModel(), app.accounts.list) ?: stringResource(R.string.model_choose_who),
+            permissions = if (off == 0) stringResource(R.string.permissions_all_allowed) else pluralStringResource(R.plurals.permissions_off_count, off, off),
+            version = stringResource(R.string.app_version, version),
+        )
     }
 
     @Composable

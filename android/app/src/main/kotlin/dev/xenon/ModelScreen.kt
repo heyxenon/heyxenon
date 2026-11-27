@@ -36,17 +36,30 @@ import org.json.JSONObject
 @Composable
 fun ModelScreen(
     call: (name: String, args: String) -> String,
+    saved: String?,
     back: (() -> Unit)?,
     onPicked: (Model) -> Unit,
 ) {
-    PageScaffold(stringResource(R.string.model_title), back) { padding ->
-        ModelForm(call, onPicked, Modifier.padding(padding))
+    PageScaffold(stringResource(R.string.model_label), back) { padding ->
+        ModelForm(call, saved, onPicked, Modifier.padding(padding))
+    }
+}
+
+// whoAnswers is the saved model for people, as "Anthropic · claude-opus-5-5" or "ChatGPT · person@example.com".
+@Composable
+fun whoAnswers(model: Model?, accounts: List<Account>): String? {
+    model ?: return null
+    val account = accounts.find { it.provider == model.provider && it.email.isNotEmpty() }
+    return if (account != null) {
+        stringResource(R.string.model_saved_account, account.name, account.email)
+    } else {
+        stringResource(R.string.model_saved, model.providerName, model.name)
     }
 }
 
 // The key stays out of saved state, so it's never written to disk.
 @Composable
-private fun ModelForm(call: (name: String, args: String) -> String, onPicked: (Model) -> Unit, modifier: Modifier) {
+private fun ModelForm(call: (name: String, args: String) -> String, saved: String?, onPicked: (Model) -> Unit, modifier: Modifier) {
     val providers = remember { JSONArray(call("models", "{}")).objects() }
     var providerId by rememberSaveable { mutableStateOf<String?>(null) }
     var modelId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -57,7 +70,7 @@ private fun ModelForm(call: (name: String, args: String) -> String, onPicked: (M
     // An account's provider, such as ChatGPT, signs in instead of taking a key.
     val needsKey = provider?.optString("api_key").orEmpty().isNotEmpty()
     val picked = if (provider != null && model != null && (key.text.isNotBlank() || !needsKey)) {
-        Model(provider.getString("id"), model.getString("id"), if (needsKey) key.text.toString() else "")
+        Model(provider.getString("id"), model.getString("id"), if (needsKey) key.text.toString() else "", provider.getString("name"))
     } else {
         null
     }
@@ -65,6 +78,12 @@ private fun ModelForm(call: (name: String, args: String) -> String, onPicked: (M
         modifier.imePadding().verticalScroll(rememberScrollState()).padding(horizontal = Space.l, vertical = Space.s),
         verticalArrangement = Arrangement.spacedBy(Space.l),
     ) {
+        if (saved != null) {
+            Column {
+                Text(stringResource(R.string.model_who_answers), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(saved, style = MaterialTheme.typography.titleMedium)
+            }
+        }
         Text(stringResource(R.string.model_about), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Choice(stringResource(R.string.model_provider), providers, provider) {
             providerId = it.getString("id")

@@ -53,7 +53,7 @@ fun ChatScreen(
     gate: Gate,
     focusInput: Boolean,
     onFocused: () -> Unit,
-    chooseAssistant: (() -> Unit)?,
+    settings: DrawerSettings,
     answers: Boolean,
     open: (Page) -> Unit,
 ) {
@@ -88,7 +88,7 @@ fun ChatScreen(
     }
     ModalNavigationDrawer(
         drawerState = drawer,
-        drawerContent = { ChatDrawer(chats, openChat, chooseAssistant, open, { renaming = it }, { deleting = it }) },
+        drawerContent = { ChatDrawer(chats, openChat, settings, open, { renaming = it }, { deleting = it }) },
     ) {
         Scaffold(
             topBar = {

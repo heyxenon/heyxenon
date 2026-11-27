@@ -200,6 +200,7 @@ class XenonApp : DeviceApp() {
         getSharedPreferences(PICKED, MODE_PRIVATE).edit()
             .putString("provider", model.provider)
             .putString("name", model.name)
+            .putString("provider_name", model.providerName)
             .putBoolean("keyless", model.key.isEmpty())
             .apply()
         rejoin()
@@ -212,7 +213,7 @@ class XenonApp : DeviceApp() {
         val provider = picked.getString("provider", null) ?: return null
         val name = picked.getString("name", null) ?: return null
         val key = if (picked.getBoolean("keyless", false)) "" else keys[provider] ?: return null
-        return Model(provider, name, key)
+        return Model(provider, name, key, picked.getString("provider_name", null) ?: provider)
     }
 
     /**

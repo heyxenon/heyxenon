@@ -1,6 +1,7 @@
 package dev.xenon.accessibility
 
-import androidx.compose.runtime.Composable
+import android.content.Context
+import dev.xenon.Allowance
 
 // Presser is never on in the Play build, as Play allows Accessibility mainly
 // for tools that help people with disabilities: this phone doesn't press on
@@ -15,6 +16,5 @@ class Presser private constructor() {
     }
 }
 
-/** TurnOnPresser has nothing to turn on in the Play build. */
-@Composable
-fun TurnOnPresser() = Unit
+// The Play build has no remote control to turn on.
+fun presserAllowance(context: Context): Allowance? = null

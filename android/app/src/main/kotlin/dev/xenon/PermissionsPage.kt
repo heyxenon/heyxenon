@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.xenon.access.Access
 import dev.xenon.access.Permission
+import dev.xenon.accessibility.presserAllowance
 import dev.xenon.design.Look.Space
 import dev.xenon.design.PageScaffold
 import dev.xenon.shared.R
@@ -51,6 +52,7 @@ private fun accesses(@StringRes title: Int, @StringRes about: Int, accesses: Lis
 fun allowances(context: Context, app: XenonApp, ask: (List<Access>) -> Unit, chooseAssistant: () -> Unit) = listOfNotNull(
     Allowance(R.string.permissions_assistant, R.string.permissions_assistant_about, ::isAssistant, chooseAssistant),
     accesses(R.string.permissions_accessibility, R.string.permissions_accessibility_phone, listOf(ScreenAccess), ask),
+    presserAllowance(context),
     Allowance(R.string.permissions_show_screen, R.string.permissions_show_screen_about, { app.showsScreen }, app::showScreen),
     accesses(R.string.permissions_notifications, R.string.permissions_notifications_about, notifyAccess(), ask),
     accesses(R.string.permissions_local_network, R.string.permissions_local_network_about, localNetworkAccess(), ask),
