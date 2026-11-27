@@ -39,7 +39,7 @@ sealed partial class AskPanel : Window
         this.openInChat = openInChat;
         this.chooseModel = chooseModel;
         node.Chatted += OnChatted;
-        node.Changed += () => chooseWhere.IsVisible = !node.HasModel;
+        node.Changed += () => chooseWhere.IsVisible = node.Status != null || !node.HasModel;
         // Tunnel, so Enter sends and Esc steps back before the box sees them.
         box.AddHandler(KeyDownEvent, OnKey, RoutingStrategies.Tunnel);
         clock.Tick += (_, _) => ShowMeta();
@@ -58,7 +58,7 @@ sealed partial class AskPanel : Window
     // box's usual placeholder this once.
     public void Open(string? hint = null)
     {
-        chooseWhere.IsVisible = !node.HasModel;
+        chooseWhere.IsVisible = node.Status != null || !node.HasModel;
         box.PlaceholderText = hint ?? Words.Chat.Ask;
         Appear();
         Activate();

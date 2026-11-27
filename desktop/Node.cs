@@ -31,6 +31,10 @@ sealed class Node
     public Bind? Xenon { get; private set; }
     // Model is the model Go started with.
     public ModelPicker.Choice? Model { get; private set; }
+
+    // Status is what Go says about who answers, such as "Nothing answers
+    // yet.", or null when all is well.
+    public string? Status { get; private set; }
     public bool HasModel => Model != null;
 
     static readonly string welcomedFile = Path.Combine(Home, "welcomed");
@@ -134,6 +138,9 @@ sealed class Node
                 break;
             case "peers":
                 Peers = json.Deserialize<Peer[]>(GoJson.Options) ?? [];
+                break;
+            case "status":
+                Status = json.RootElement.TryGetProperty("word", out _) ? GoJson.Say(json.RootElement) : null;
                 break;
             case "removed":
                 Restart(); // signs in again

@@ -367,9 +367,12 @@ sealed partial class ChatView : UserControl
     void ShowAnswers()
     {
         var answers = node.HasModel;
-        emptyText.Text = answers ? Words.Chat.Empty : Words.Model.NothingAnswers;
-        chooseModel.IsVisible = !answers;
+        var status = node.Status;
+        emptyText.Text = status ?? (answers ? Words.Chat.Empty : Words.Model.NothingAnswers);
+        chooseModel.IsVisible = status != null || !answers;
         input.PlaceholderText = answers ? Words.Chat.Ask : Words.Model.ChooseWho;
+        statusLine.Text = status;
+        statusLine.IsVisible = status != null && !empty.IsVisible;
     }
 
     void OnChooseModel(object? sender, RoutedEventArgs e) => ChooseModel?.Invoke();

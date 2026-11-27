@@ -159,17 +159,22 @@
               Content="{x:Static design:Words+Model.ChooseWho}" Click="OnChooseModel" />
     </StackPanel>
 
-    <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" MaxWidth="760" Margin="24,8,24,24">
-      <TextBox x:Name="input" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="160" Classes="chat"
-               PlaceholderText="{x:Static design:Words+Chat.Ask}" AutomationProperties.Name="{x:Static design:Words+Chat.AskLabel}" />
-      <Button x:Name="stop" Grid.Column="1" Classes="icon" ToolTip.Tip="{x:Static design:Words+Chat.StopShortcut}"
-              AutomationProperties.Name="{x:Static design:Words+Common.Stop}" Click="OnStop">
-        <PathIcon Data="{StaticResource IconStop}" />
-      </Button>
-      <Button x:Name="send" Grid.Column="2" Classes="icon accent" ToolTip.Tip="{x:Static design:Words+Chat.SendShortcut}"
-              AutomationProperties.Name="{x:Static design:Words+Chat.Send}" Click="OnSend">
-        <PathIcon Data="{StaticResource IconSend}" />
-      </Button>
-    </Grid>
+    <StackPanel Grid.Row="1">
+      <!-- What Go says about who answers, such as the device it thinks on being offline. -->
+      <TextBlock x:Name="statusLine" Classes="caption" TextWrapping="Wrap" MaxWidth="760" Margin="24,8,24,0"
+                 IsVisible="False" AutomationProperties.LiveSetting="Polite" />
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" MaxWidth="760" Margin="24,8,24,24">
+        <TextBox x:Name="input" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="160" Classes="chat"
+                 PlaceholderText="{x:Static design:Words+Chat.Ask}" AutomationProperties.Name="{x:Static design:Words+Chat.AskLabel}" />
+        <Button x:Name="stop" Grid.Column="1" Classes="icon" ToolTip.Tip="{x:Static design:Words+Chat.StopShortcut}"
+                AutomationProperties.Name="{x:Static design:Words+Common.Stop}" Click="OnStop">
+          <PathIcon Data="{StaticResource IconStop}" />
+        </Button>
+        <Button x:Name="send" Grid.Column="2" Classes="icon accent" ToolTip.Tip="{x:Static design:Words+Chat.SendShortcut}"
+                AutomationProperties.Name="{x:Static design:Words+Chat.Send}" Click="OnSend">
+          <PathIcon Data="{StaticResource IconSend}" />
+        </Button>
+      </Grid>
+    </StackPanel>
   </Grid>
 </UserControl>
