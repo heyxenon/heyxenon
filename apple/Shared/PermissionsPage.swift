@@ -11,9 +11,9 @@ struct PermissionsPage: View {
                 ForEach(Access.allCases, id: \.self) { access in
                     LabeledContent {
                         if granted.contains(access) {
-                            Text("On")
+                            Text(Words.Common.on)
                         } else {
-                            Button("Turn on") {
+                            Button(Words.Common.turnOn) {
                                 Task { await access.ask() }
                             }
                         }
@@ -23,11 +23,11 @@ struct PermissionsPage: View {
                     }
                 }
             } footer: {
-                Text("xenon also asks the first time a tool needs one.")
+                Text(Words.Permissions.also)
             }
         }
         .formStyle(.grouped)
-        .navigationTitle("Permissions")
+        .navigationTitle(Words.Permissions.title)
         .task {
             while !Task.isCancelled {
                 granted = Set(Access.allCases.filter(\.granted))

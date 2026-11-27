@@ -36,46 +36,46 @@ struct ModelPicker: View {
     var body: some View {
         Form {
             Section {
-                Picker("Provider", selection: $provider) {
-                    Text("Choose…").tag(String?.none)
+                Picker(Words.Model.provider, selection: $provider) {
+                    Text(Words.Common.choose).tag(String?.none)
                     ForEach(providers) { Text($0.name).tag(Optional($0.id)) }
                 }
                 .onChange(of: provider) { model = nil }
                 if let models = providers.first(where: { $0.id == provider })?.models {
-                    Picker("Model", selection: $model) {
-                        Text("Choose…").tag(String?.none)
+                    Picker(Words.Model.label, selection: $model) {
+                        Text(Words.Common.choose).tag(String?.none)
                         ForEach(models) { Text($0.name).tag(Optional($0.id)) }
                     }
                 }
             } footer: {
-                Text("A cloud service gets what you ask, and what xenon reads to answer.")
+                Text(Words.Model.cloudNote)
             }
             Section {
-                SecureField("API key", text: $key)
+                SecureField(Words.Model.key, text: $key)
             } footer: {
                 if provider != nil && provider == savedProvider {
-                    Text("Leave it empty to keep the saved key.")
+                    Text(Words.Model.keyEmptyKeeps)
                 } else {
-                    Text("xenon keeps it in this device's keychain.")
+                    Text(Words.Model.keyKeptKeychain)
                 }
             }
             if let failure {
                 Section {
                     Label {
-                        Text("Couldn't save the API key: \(failure)")
+                        Text(Words.Model.keySaveFailed(failure))
                     } icon: {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                            .foregroundStyle(Color.fail)
+                        Image("warning")
+                            .foregroundStyle(Look.fail)
                     }
                 }
             }
         }
         .formStyle(.grouped)
-        .navigationTitle("Model")
+        .navigationTitle(Words.Model.label)
         .task { providers = await models() }
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save", action: save)
+                Button(Words.Common.save, action: save)
                     .disabled(model == nil || (key.isEmpty && provider != savedProvider))
             }
         }

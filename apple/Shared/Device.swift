@@ -17,8 +17,8 @@ final class Device: NSObject, BindHostProtocol {
             state.label.isEmpty ? name : state.label
         }
 
-        var symbol: String {
-            deviceSymbol(os: os, kind: state.kind)
+        var icon: String {
+            deviceIcon(os: os, kind: state.kind)
         }
 
         enum CodingKeys: String, CodingKey {
@@ -197,7 +197,7 @@ final class Device: NSObject, BindHostProtocol {
             sharing = nil
             call("share", ["on": false])
         } else if !CGRequestScreenCaptureAccess() {
-            said = String(localized: "Allow xenon in System Settings › Privacy & Security › Screen & System Audio Recording.")
+            said = Words.Permissions.screenRecordingHow
             call("share", ["on": false]) // so a device waiting to watch hears no
         } else {
             Task { @MainActor [self] in
@@ -347,12 +347,12 @@ final class Device: NSObject, BindHostProtocol {
             case "released":
                 if controlled == (try? JSONDecoder().decode([String: String].self, from: body))?["target"] {
                     controlled = nil
-                    said = String(localized: "Control ended.")
+                    said = Words.Control.ended
                 }
             case "unwatched":
                 if let device = watched, device == (try? JSONDecoder().decode([String: String].self, from: body))?["device"] {
                     // A watch that failed has said why already.
-                    said = said ?? String(localized: "\(device) stopped sharing its screen.")
+                    said = said ?? Words.Control.watchEnded(device)
                     watched = nil
                 }
             #if os(macOS)
@@ -385,13 +385,11 @@ private let hostname = (Host.current().localizedName ?? "mac").lowercased().filt
 private let label = Host.current().localizedName ?? "Mac"
 private let kind = "laptop"
 private let platform = "macos"
-let deviceWord = "Mac" // what this device is in a sentence, as in "this Mac"
 #else
 private let hostname = "iphone"
 private let label = UIDevice.current.name
 private let kind = "phone"
 private let platform = "ios"
-let deviceWord = "iPhone" // what this device is in a sentence, as in "this iPhone"
 #endif
 
 // gomobile's error pointer doesn't import as throwing.

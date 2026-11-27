@@ -17,12 +17,13 @@ struct MainView: View {
             } else if device.name != nil {
                 Joined(device: device)
             } else {
-                ProgressView("Joining your network…")
+                ProgressView(Words.Join.joining)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Color.canvas)
+                    .background(Look.canvas)
             }
         }
-        .tint(.accent)
+        .tint(Look.strong)
+        .font(.look(.body))
         #if os(macOS)
         .onChange(of: device.remote) { if $1 != nil { openWindow(id: "remote") } }
         #else
@@ -41,39 +42,41 @@ private struct SignIn: View {
     @Environment(\.openURL) private var openURL
 
     var body: some View {
-        VStack(spacing: Space.l) {
+        VStack(spacing: Look.Space.l) {
             Mark(size: 72, draws: true)
-                .padding(.bottom, Space.s)
-            #if os(macOS)
-            Text("Ask for what you want done. xenon does it on your Mac, the way you would.")
-                .font(.title2)
-            #else
-            Text("Ask for what you want done. xenon does it on your iPhone, the way you would.")
-                .font(.title2)
-            #endif
-            Text("Sign in on each of your devices to join them together, and ask xenon from any of them.")
-                .foregroundStyle(.secondary)
-            Button("Sign in") {
+                .padding(.bottom, Look.Space.s)
+            Text(about)
+                .font(.look(.title2))
+            Text(Words.Join.how)
+                .foregroundStyle(Look.quiet)
+            Button(Words.Join.signIn) {
                 openURL(link)
                 opened = true
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .padding(.top, Space.s)
+            .buttonStyle(.primary)
+            .padding(.top, Look.Space.s)
             if opened {
-                HStack(spacing: Space.s) {
+                HStack(spacing: Look.Space.s) {
                     ProgressView()
                         .controlSize(.small)
-                    Text("Waiting for the browser…")
+                    Text(Words.Join.waiting)
                 }
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Look.quiet)
             }
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: 420)
-        .padding(Space.xl)
+        .padding(Look.Space.xl)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.canvas)
+        .background(Look.canvas)
+    }
+
+    private var about: String {
+        #if os(macOS)
+        return Words.Join.aboutMac
+        #else
+        return Words.Join.aboutIphone
+        #endif
     }
 }
 
@@ -83,14 +86,14 @@ private struct JoinFailed: View {
 
     var body: some View {
         ContentUnavailableView {
-            Label("Couldn't join your network", systemImage: "wifi.exclamationmark")
+            Label(Words.Join.couldnt, image: "offline")
         } description: {
             Text(error)
         } actions: {
-            Button("Try again", action: tryAgain)
-                .buttonStyle(.borderedProminent)
+            Button(Words.Common.tryAgain, action: tryAgain)
+                .buttonStyle(.primary)
         }
-        .background(Color.canvas)
+        .background(Look.canvas)
     }
 }
 
@@ -121,7 +124,9 @@ private struct Joined: View {
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
                         // The sidebar's New chat is a screen away on iPhone.
-                        Button("New chat", systemImage: "square.and.pencil", action: newChat)
+                        Button(action: newChat) {
+                            Label(Words.Chat.new, image: "add")
+                        }
                     }
                     #endif
             }
@@ -157,7 +162,7 @@ private struct Joined: View {
     private var chatTitle: Text {
         let open = device.chats.open
         let title = device.chats.list.first { $0.id == open.id }?.title ?? ""
-        return title.isEmpty ? Text("New chat") : Text(title)
+        return Text(title.isEmpty ? Words.Chat.new : title)
     }
 
     private func newChat() {

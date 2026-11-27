@@ -16,8 +16,8 @@ struct Mark: View {
         // mark.svg draws in a 240-point box with 18-point strokes.
         let stroke = StrokeStyle(lineWidth: 18 * size / 240, lineCap: .round)
         ZStack {
-            Wave(rising: true).trim(from: 0, to: drawn).stroke(Color.markBlue, style: stroke)
-            Wave(rising: false).trim(from: 1 - drawn, to: 1).stroke(Color.markInk, style: stroke)
+            Wave(rising: true).trim(from: 0, to: drawn).stroke(Look.markBlue, style: stroke)
+            Wave(rising: false).trim(from: 1 - drawn, to: 1).stroke(Look.markInk, style: stroke)
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
