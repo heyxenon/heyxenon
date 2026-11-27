@@ -24,6 +24,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -104,6 +105,7 @@ private fun LeaveNetwork(alone: Boolean, leave: suspend (anyway: Boolean) -> Uni
     var leaving by remember { mutableStateOf(false) }
     var refused by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     fun go(anyway: Boolean) {
         asking = false
         refused = null
@@ -114,7 +116,7 @@ private fun LeaveNetwork(alone: Boolean, leave: suspend (anyway: Boolean) -> Uni
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                refused = e.message.orEmpty().trimEnd('.')
+                refused = context.said(e.message.orEmpty())
             }
             leaving = false
         }

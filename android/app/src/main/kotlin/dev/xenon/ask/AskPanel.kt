@@ -48,6 +48,7 @@ import dev.xenon.chat.toolInUse
 import dev.xenon.design.Look
 import dev.xenon.design.Look.Space
 import dev.xenon.design.XenonTheme
+import dev.xenon.said
 import dev.xenon.shared.R
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -70,7 +71,7 @@ fun AskPanel(app: XenonApp, close: () -> Unit, openInChat: () -> Unit) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                failed = context.getString(words, e.message.orEmpty())
+                failed = context.getString(words, context.said(e.message.orEmpty()))
             }
         }
     }
@@ -100,7 +101,7 @@ fun AskPanel(app: XenonApp, close: () -> Unit, openInChat: () -> Unit) {
                         Box(Modifier.padding(horizontal = Space.l)) { Working(toolInUse(chats.history), chats.runningSince) }
                     }
                     failed?.let { Text(it, Modifier.padding(horizontal = Space.l), color = MaterialTheme.colorScheme.error) }
-                    ChatInput(chats, app.gate, app.hasModel, focusInput = true, tryTo = ::tryTo)
+                    ChatInput(chats, app.gate, app.answers, focusInput = true, tryTo = ::tryTo)
                 }
             }
         }

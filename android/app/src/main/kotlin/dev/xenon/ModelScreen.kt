@@ -22,14 +22,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import dev.xenon.design.Look.Space
 import dev.xenon.design.PageScaffold
 import dev.xenon.shared.R
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -38,28 +42,32 @@ fun ModelScreen(
     call: (name: String, args: String) -> String,
     saved: String?,
     back: (() -> Unit)?,
-    onPicked: (Model) -> Unit,
+    onPicked: suspend (Model) -> Unit,
 ) {
     PageScaffold(stringResource(R.string.model_label), back) { padding ->
         ModelForm(call, saved, onPicked, Modifier.padding(padding))
     }
 }
 
-// whoAnswers is the saved model for people, as "Anthropic · claude-opus-5-5" or "ChatGPT · person@example.com".
+// whoAnswers says who answers for people: the device thought on, "ChatGPT ·
+// person@example.com", or "Anthropic · claude-opus-5-5".
 @Composable
-fun whoAnswers(model: Model?, accounts: List<Account>): String? {
-    model ?: return null
-    val account = accounts.find { it.provider == model.provider && it.email.isNotEmpty() }
-    return if (account != null) {
-        stringResource(R.string.model_saved_account, account.name, account.email)
-    } else {
-        stringResource(R.string.model_saved, model.providerName, model.name)
+fun whoAnswers(app: XenonApp): String? {
+    app.thinkingOn?.let { device ->
+        return stringResource(R.string.start_use_ai_on, app.network.peers.find { it.name == device }?.label ?: device)
     }
+    val model = app.model ?: return null
+    val account = app.accounts.list.find { it.provider == model.provider && it.email.isNotEmpty() }
+    if (account != null) return stringResource(R.string.model_saved_account, account.name, account.email)
+    return stringResource(R.string.model_saved, app.providerNames[model.provider] ?: model.providerName, model.name)
 }
 
 // The key stays out of saved state, so it's never written to disk.
 @Composable
-private fun ModelForm(call: (name: String, args: String) -> String, saved: String?, onPicked: (Model) -> Unit, modifier: Modifier) {
+private fun ModelForm(call: (name: String, args: String) -> String, saved: String?, onPicked: suspend (Model) -> Unit, modifier: Modifier) {
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    var failed by remember { mutableStateOf<String?>(null) }
     val providers = remember { JSONArray(call("models", "{}")).objects() }
     var providerId by rememberSaveable { mutableStateOf<String?>(null) }
     var modelId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -98,7 +106,25 @@ private fun ModelForm(call: (name: String, args: String) -> String, saved: Strin
                 supportingText = { Text(stringResource(R.string.model_key_kept_phone)) },
             )
         }
-        Button(onClick = { picked?.let(onPicked) }, Modifier.align(Alignment.End), enabled = picked != null) {
+        // Go refuses a model it can't use, such as one with a wrong key, and keeps the one before.
+        failed?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        Button(
+            onClick = {
+                val model = picked ?: return@Button
+                failed = null
+                scope.launch {
+                    try {
+                        onPicked(model)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        failed = context.said(e.message.orEmpty())
+                    }
+                }
+            },
+            Modifier.align(Alignment.End),
+            enabled = picked != null,
+        ) {
             Text(stringResource(R.string.common_save))
         }
     }

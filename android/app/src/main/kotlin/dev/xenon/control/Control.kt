@@ -52,6 +52,7 @@ import dev.xenon.XenonApp
 import dev.xenon.design.Look
 import dev.xenon.design.Look.Space
 import dev.xenon.design.XenonTheme
+import dev.xenon.design.said
 import dev.xenon.screen.Picture
 import dev.xenon.screen.touches
 import dev.xenon.shared.R
@@ -86,9 +87,9 @@ fun Pairings(call: Call) {
 
 @Composable
 fun Said(modifier: Modifier = Modifier) {
-    val said = XenonApp.said ?: return
+    val words = said(XenonApp.said ?: return)
     Text(
-        said,
+        words,
         modifier.padding(horizontal = Space.l, vertical = Space.s).semantics { liveRegion = LiveRegionMode.Polite },
         color = MaterialTheme.colorScheme.error,
     )

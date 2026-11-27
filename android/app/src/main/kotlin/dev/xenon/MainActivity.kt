@@ -180,16 +180,19 @@ class MainActivity : DeviceActivity() {
     @Composable
     private fun Joined(app: XenonApp) {
         var page by rememberSaveable { mutableStateOf(Page.Chat) }
-        LaunchedEffect(Unit) { runCatching { app.accounts.load() } }
+        LaunchedEffect(Unit) {
+            runCatching { app.accounts.load() }
+            runCatching { app.loadProviderNames() }
+        }
         val toChat = { page = Page.Chat }
         when (page) {
             Page.Chat -> ChatScreen(
                 app.chats,
                 app.gate,
                 settings = drawerSettings(app),
-                answers = app.hasModel,
+                answers = app.answers,
             ) { page = it }
-            Page.Model -> ModelScreen(app::call, whoAnswers(app.pickedModel(), app.accounts.list), back = toChat) { model ->
+            Page.Model -> ModelScreen(app::call, whoAnswers(app), back = toChat) { model ->
                 app.useModel(model)
                 page = Page.Chat
             }
@@ -233,7 +236,7 @@ class MainActivity : DeviceActivity() {
         val version = remember { packageManager.getPackageInfo(packageName, 0).versionName.orEmpty() }
         return DrawerSettings(
             devices = pluralStringResource(R.plurals.devices_online_count, online, online),
-            model = whoAnswers(app.pickedModel(), app.accounts.list) ?: stringResource(R.string.model_choose_who),
+            model = whoAnswers(app) ?: stringResource(R.string.model_choose_who),
             permissions = if (off == 0) stringResource(R.string.permissions_all_allowed) else pluralStringResource(R.plurals.permissions_off_count, off, off),
             version = stringResource(R.string.app_version, version),
         )
