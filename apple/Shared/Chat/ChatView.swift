@@ -1,7 +1,4 @@
 import SwiftUI
-#if os(macOS)
-import KeyboardShortcuts
-#endif
 
 // The chat on screen, or why it's empty, above the message box.
 struct ChatView: View {
@@ -27,7 +24,7 @@ struct ChatView: View {
                             .foregroundStyle(Look.fail)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    Composer(chat: chat) {
+                    Composer(chat: chat, needsModel: needsModel) {
                         Task { await chats.sendDraft() }
                     }
                 }
@@ -79,14 +76,15 @@ private struct EmptyChat: View {
 
     var body: some View {
         VStack(spacing: Look.Space.l) {
-            Mark(size: 72)
-            Text(Words.Chat.empty)
-                .font(.look(.title2))
+            Mark(size: 72, draws: true)
             if needsModel {
-                Text(Words.Model.chooseFirst)
-                    .foregroundStyle(Look.quiet)
-                Button(Words.Model.title, action: chooseModel)
+                Text(Words.Model.nothingAnswers)
+                    .font(.look(.title2))
+                Button(Words.Model.chooseWho, action: chooseModel)
                     .buttonStyle(.primary)
+            } else {
+                Text(Words.Chat.empty)
+                    .font(.look(.title2))
             }
         }
         .multilineTextAlignment(.center)
@@ -124,20 +122,23 @@ private struct ContinueCard: View {
 // The message box, with Stop beside Send while a turn runs.
 private struct Composer: View {
     @Bindable var chat: OpenChat
+    let needsModel: Bool // nothing answers, so nothing can be sent
     let send: () -> Void
     @FocusState private var focused: Bool
 
     var body: some View {
         HStack(alignment: .bottom, spacing: Look.Space.s) {
-            TextField(Words.Chat.askLabel, text: $chat.draft, prompt: Text(Words.Chat.ask), axis: .vertical)
+            TextField(Words.Chat.askLabel, text: $chat.draft, prompt: Text(needsModel ? Words.Model.chooseWho : Words.Chat.ask), axis: .vertical)
                 .textFieldStyle(.plain)
                 .lineLimit(1...6)
                 .focused($focused)
-                .onSubmit(send)
+                .onSubmit {
+                    if !needsModel {
+                        send()
+                    }
+                }
                 #if os(macOS)
-                // ⌥⇧Space focuses the box, and a window it opens starts
-                // focused.
-                .onGlobalKeyboardShortcut(.xenon, type: .keyUp) { focused = true }
+                // A window opened from the panel's Open in chat starts in the box.
                 .defaultFocus($focused, true)
                 #endif
                 .padding(.vertical, Look.Space.xs)
@@ -159,7 +160,7 @@ private struct Composer: View {
                     Label(Words.Chat.send, image: "send")
                 }
                 .buttonStyle(.round)
-                .disabled(blank)
+                .disabled(blank || needsModel)
             }
         }
         .padding(.leading, Look.Space.l)

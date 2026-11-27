@@ -18,17 +18,27 @@ enum Access: CaseIterable {
 
     var title: String {
         switch self {
-        case .accessibility: Words.Permissions.accessibility
-        case .screenRecording: Words.Permissions.screenRecording
+        case .accessibility: Words.Permissions.readAndUse
+        case .screenRecording: Words.Permissions.showScreen
         }
     }
 
     var lets: String {
         switch self {
         case .accessibility: Words.Permissions.accessibilityMac
-        case .screenRecording: Words.Permissions.screenRecordingAbout
+        case .screenRecording: Words.Permissions.showScreenAbout
         }
     }
+
+    var icon: String {
+        switch self {
+        case .accessibility: "control"
+        case .screenRecording: "screen"
+        }
+    }
+
+    // macOS applies Screen Recording only once xenon starts again.
+    var needsRelaunch: Bool { self == .screenRecording }
 
     var granted: Bool {
         switch self {
@@ -100,6 +110,10 @@ enum Access: CaseIterable {
         case .location: Words.Permissions.locationAbout
         }
     }
+
+    var icon: String { "permissions" }
+
+    var needsRelaunch: Bool { false }
 
     var granted: Bool {
         switch self {

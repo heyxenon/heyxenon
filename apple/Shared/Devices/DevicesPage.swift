@@ -1,7 +1,4 @@
 import SwiftUI
-#if os(macOS)
-import ServiceManagement
-#endif
 
 // This device, the others to control and watch, the Bluetooth pairings, and
 // leaving the network.
@@ -26,10 +23,6 @@ struct DevicesPage: View {
             } footer: {
                 Text(Words.Devices.thisAbout)
             }
-            #if os(macOS)
-            ThisMac(device: device)
-            OpenAtLogin()
-            #endif
             Section {
                 ForEach(peers) { peer in
                     PeerRow(device: device, peer: peer)
@@ -78,6 +71,12 @@ private struct PeerRow: View {
                 }
             }
             .accessibilityElement(children: .combine)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                if device.canSee(peer) && device.remote == nil {
+                    device.watch(peer.name)
+                }
+            }
             Spacer(minLength: Look.Space.s)
             Actions(device: device, peer: peer)
         }
@@ -184,64 +183,6 @@ func deviceIcon(os: String, kind: String) -> String {
 
 #if os(macOS)
 private let thisDeviceIcon = "laptop"
-
-// Pressing on this Mac needs Accessibility, and watching it needs it to share
-// its screen.
-private struct ThisMac: View {
-    let device: Device
-
-    var body: some View {
-        Section {
-            if !device.state.presses {
-                LabeledContent(Words.Presser.macTurnOnLine) {
-                    Button(Words.Common.turnOn) {
-                        AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary)
-                    }
-                }
-            }
-            Toggle(Words.Share.screen, isOn: Binding(get: { device.state.sharing }, set: device.share))
-        } footer: {
-            Text(Words.Presser.macAbout)
-        }
-    }
-}
-
-// Opening at login keeps this Mac reachable from the other devices.
-private struct OpenAtLogin: View {
-    @State private var status = SMAppService.mainApp.status
-    @State private var failure: String?
-
-    var body: some View {
-        Section {
-            Toggle(Words.Devices.openAtLogin, isOn: Binding(get: { status == .enabled }, set: turn))
-            if status == .requiresApproval {
-                Button(Words.Devices.allowLoginItems) {
-                    SMAppService.openSystemSettingsLoginItems()
-                }
-            }
-            if let failure {
-                Text(failure)
-                    .foregroundStyle(Look.fail)
-            }
-        } footer: {
-            Text(Words.Devices.openAtLoginMac)
-        }
-    }
-
-    private func turn(_ on: Bool) {
-        do {
-            if on {
-                try SMAppService.mainApp.register()
-            } else {
-                try SMAppService.mainApp.unregister()
-            }
-            failure = nil
-        } catch {
-            failure = error.localizedDescription
-        }
-        status = SMAppService.mainApp.status
-    }
-}
 #else
 private let thisDeviceIcon = "phone"
 #endif
