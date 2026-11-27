@@ -38,6 +38,18 @@
       <Setter Property="MinHeight" Value="0" />
       <Setter Property="HorizontalAlignment" Value="Left" />
     </Style>
+    <Style Selector="Button.icon">
+      <Setter Property="Width" Value="40" />
+      <Setter Property="Height" Value="40" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="VerticalAlignment" Value="Bottom" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.icon PathIcon">
+      <Setter Property="Width" Value="18" />
+      <Setter Property="Height" Value="18" />
+    </Style>
     <Style Selector="Button.small">
       <Setter Property="Padding" Value="8,2" />
       <Setter Property="FontSize" Value="12" />
@@ -139,16 +151,22 @@
       </StackPanel>
     </ScrollViewer>
 
-    <TextBlock x:Name="empty" Grid.Row="0" Classes="display" Text="{x:Static local:Words.Empty}"
-               HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="24" />
+    <StackPanel x:Name="empty" Grid.Row="0" Spacing="16" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24">
+      <local:Mark Width="64" Height="64" />
+      <TextBlock Classes="display" Text="{x:Static local:Words.Empty}" TextAlignment="Center" TextWrapping="Wrap" />
+    </StackPanel>
 
     <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" MaxWidth="760" Margin="24,8,24,24">
       <TextBox x:Name="input" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="160" Classes="chat"
                PlaceholderText="{x:Static local:Words.AskHint}" AutomationProperties.Name="{x:Static local:Words.Ask}" />
-      <Button x:Name="stop" Grid.Column="1" VerticalAlignment="Bottom" Content="{x:Static local:Words.Stop}"
-              ToolTip.Tip="{x:Static local:Words.StopTip}" Click="OnStop" />
-      <Button x:Name="send" Grid.Column="2" VerticalAlignment="Bottom" Classes="accent" Content="{x:Static local:Words.Send}"
-              ToolTip.Tip="{x:Static local:Words.SendTip}" Click="OnSend" />
+      <Button x:Name="stop" Grid.Column="1" Classes="icon" ToolTip.Tip="{x:Static local:Words.StopTip}"
+              AutomationProperties.Name="{x:Static local:Words.Stop}" Click="OnStop">
+        <PathIcon Data="{StaticResource IconStop}" />
+      </Button>
+      <Button x:Name="send" Grid.Column="2" Classes="icon accent" ToolTip.Tip="{x:Static local:Words.SendTip}"
+              AutomationProperties.Name="{x:Static local:Words.Send}" Click="OnSend">
+        <PathIcon Data="{StaticResource IconSend}" />
+      </Button>
     </Grid>
   </Grid>
 </UserControl>

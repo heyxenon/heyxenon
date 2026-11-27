@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 
 namespace Xenon;
 
@@ -69,12 +70,18 @@ sealed partial class MainWindow : Window
         PickOpenChat();
         if (node.HasModel)
         {
-            body.Content = chat;
+            ShowChat();
         }
         else
         {
             body.Content = new ModelPicker(xenon, node.Restart);
         }
+    }
+
+    void ShowChat()
+    {
+        body.Content = chat;
+        Dispatcher.UIThread.Post(() => chat?.FocusBox(), DispatcherPriority.Loaded);
     }
 
     async Task ListChats(Bind xenon)
@@ -141,15 +148,14 @@ sealed partial class MainWindow : Window
     {
         chatList.SelectedItem = null;
         chat?.Open(null);
-        body.Content = chat;
-        chat?.FocusBox();
+        ShowChat();
     }
 
     void OnChangeModel(object? sender, RoutedEventArgs e)
     {
         if (node.Xenon is { } xenon)
         {
-            body.Content = new ModelPicker(xenon, node.Restart, () => body.Content = chat);
+            body.Content = new ModelPicker(xenon, node.Restart, ShowChat);
         }
     }
 }
