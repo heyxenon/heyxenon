@@ -374,6 +374,9 @@ sealed partial class ChatView : UserControl
 
     void OnChooseModel(object? sender, RoutedEventArgs e) => ChooseModel?.Invoke();
 
+    // ShowModel brings the chat up to date after who answers changed.
+    public void ShowModel() => Show();
+
     void ShowButtons(bool running)
     {
         var focusWasOnButton = stop.IsFocused || send.IsFocused;

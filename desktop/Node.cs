@@ -90,7 +90,21 @@ sealed class Node
         Changed?.Invoke();
     }
 
-    // Restart restarts xenon so it picks up a new model.
+    // UseModel switches who answers without restarting xenon; a running turn
+    // finishes on the model it started with. Go's reason comes back as the
+    // exception's message when it refuses the model.
+    public async Task UseModel(ModelPicker.Choice? model)
+    {
+        if (Xenon is not { } xenon)
+        {
+            return;
+        }
+        await Task.Run(() => xenon.Call<JsonElement>("model", (object?)model ?? new { }));
+        Model = model;
+        Changed?.Invoke();
+    }
+
+    // Restart starts xenon again, to sign in again.
     public void Restart()
     {
         Name = null;

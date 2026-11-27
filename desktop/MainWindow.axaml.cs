@@ -61,6 +61,7 @@ sealed partial class MainWindow : Window
         }
         ShowIntro();
         ShowSummaries();
+        chat?.ShowModel();
         (body.Content as DevicesPage)?.Update();
     }
 
@@ -108,10 +109,7 @@ sealed partial class MainWindow : Window
         FirstRunFinished?.Invoke();
         intro.Content = null;
         ShowIntro();
-        if (ModelPicker.Saved() != node.Model)
-        {
-            node.Restart();
-        }
+        ShowSummaries();
     }
 
     protected override void OnClosing(WindowClosingEventArgs e)
@@ -406,11 +404,18 @@ sealed partial class MainWindow : Window
 
     void OnChangeModel(object? sender, RoutedEventArgs e) => ShowModelPicker();
 
+    // The foot's summary reads the saved choice, which is kept after Go takes it.
+    void OnModelSaved(string name)
+    {
+        ShowSummaries();
+        ShowChat();
+    }
+
     public void ShowModelPicker()
     {
-        if (node.Xenon is { } xenon)
+        if (node.Xenon != null)
         {
-            ShowPage(new ModelPicker(xenon, _ => node.Restart(), ShowChat));
+            ShowPage(new ModelPicker(node, OnModelSaved, ShowChat));
         }
     }
 }

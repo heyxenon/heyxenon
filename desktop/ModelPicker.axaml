@@ -47,6 +47,8 @@
         <Button x:Name="cancel" Content="{x:Static design:Words+Common.Cancel}" IsVisible="False" IsCancel="True" Click="OnCancel" />
         <Button x:Name="save" Classes="accent" Content="{x:Static design:Words+Common.Save}" IsEnabled="False" IsDefault="True" Click="OnSave" />
       </StackPanel>
+      <!-- Why Go refused the model; the one in use stays. -->
+      <TextBlock x:Name="refused" Classes="fail" TextWrapping="Wrap" IsVisible="False" />
     </StackPanel>
   </Border>
 </UserControl>

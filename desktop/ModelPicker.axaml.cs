@@ -23,6 +23,7 @@ sealed partial class ModelPicker : UserControl
 
     Provider[] providers = [];
     HashSet<string> accounts = []; // the providers of accounts, which need no key
+    readonly Node node;
     readonly Action<string> onSaved; // with the chosen model's name
     readonly Action? onCancel;
 
@@ -58,14 +59,18 @@ sealed partial class ModelPicker : UserControl
     }
 
     // onCancel is null when there is no model to keep.
-    public ModelPicker(Bind xenon, Action<string> onSaved, Action? onCancel = null)
+    public ModelPicker(Node node, Action<string> onSaved, Action? onCancel = null)
     {
         InitializeComponent();
         this.onSaved = onSaved;
         this.onCancel = onCancel;
         cancel.IsVisible = onCancel != null;
         current.Text = SavedName() ?? Words.Model.NothingAnswers;
-        _ = ListProviders(xenon);
+        this.node = node;
+        if (node.Xenon is { } xenon)
+        {
+            _ = ListProviders(xenon);
+        }
     }
 
     async Task ListProviders(Bind xenon)
@@ -127,12 +132,28 @@ sealed partial class ModelPicker : UserControl
 
     void OnCancel(object? sender, RoutedEventArgs e) => onCancel?.Invoke();
 
-    void OnSave(object? sender, RoutedEventArgs e)
+    // Kept only once Go takes the model, so a key it refuses isn't saved.
+    async void OnSave(object? sender, RoutedEventArgs e)
     {
         var provider = ChosenProvider!;
         var model = provider.Models[modelBox.SelectedIndex];
-        var key = keyBox.Text?.Trim();
-        Save(provider.Id, model.Id, model.Name, NeedsKey && !string.IsNullOrEmpty(key) ? key : null);
+        var typed = keyBox.Text?.Trim();
+        var key = !NeedsKey ? null : string.IsNullOrEmpty(typed) ? keys.Get(provider.Id, "key")?.Password : typed;
+        save.IsEnabled = false;
+        refused.IsVisible = false;
+        try
+        {
+            await node.UseModel(new Choice(provider.Id, model.Id, key));
+        }
+        catch (InvalidOperationException failure)
+        {
+            refused.Text = failure.Message;
+            refused.IsVisible = true;
+            save.IsEnabled = Ready();
+            return;
+        }
+        Save(provider.Id, model.Id, model.Name, key);
+        current.Text = model.Name;
         onSaved(model.Name);
     }
 }

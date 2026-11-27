@@ -136,7 +136,9 @@ sealed partial class Onboarding : UserControl
         {
             var signedIn = await Task.Run(() => xenon.Call<Account>("account.signIn", new { provider = account.Provider }));
             var plan = (await Task.Run(() => xenon.Call<ModelPicker.Provider[]>("models", new { }))).First(provider => provider.Id == account.Provider);
-            ModelPicker.Save(plan.Id, plan.Models[0].Id, plan.Models[0].Name, key: null);
+            var model = plan.Models[0];
+            await node.UseModel(new ModelPicker.Choice(plan.Id, model.Id, Key: null));
+            ModelPicker.Save(plan.Id, model.Id, model.Name, key: null);
             Decide(Words.Account.SignedIn(account.Name, signedIn.Email ?? ""));
         }
         catch (InvalidOperationException failure)
@@ -169,13 +171,11 @@ sealed partial class Onboarding : UserControl
         }
     }
 
-    // The model takes effect when onboarding ends, since applying it now
-    // would restart xenon and lose a sign-in under way.
     void OnOtherWays(object? sender, RoutedEventArgs e)
     {
-        if (node?.Xenon is { } xenon)
+        if (node is { Xenon: not null })
         {
-            picker.Content = new ModelPicker(xenon, Decide, () => ShowAnswer(choices));
+            picker.Content = new ModelPicker(node, Decide, () => ShowAnswer(choices));
             ShowAnswer(picker);
         }
     }
