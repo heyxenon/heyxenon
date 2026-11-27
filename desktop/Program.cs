@@ -24,7 +24,6 @@ static class Program
 sealed partial class App : Application
 {
     readonly Node node = new();
-    readonly NativeMenuItem status = new(); // what needs the person, at the top of the tray's menu
     MainWindow? window;
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
@@ -39,7 +38,8 @@ sealed partial class App : Application
             }
             node.Start();
             desktop.Exit += (_, _) => node.Stop();
-            ShowTray(desktop);
+            // The tray icon and the node's events keep the Tray alive.
+            new Tray(node, Open, NewChat, () => desktop.Shutdown());
             _ = Instance.Listen(Open);
             _ = StartGlobalShortcut();
             if (desktop.Args?.Contains(Startup.Background) != true)
@@ -78,43 +78,9 @@ sealed partial class App : Application
         window?.ShowShortcutProblem();
     }
 
-    void ShowTray(IClassicDesktopStyleApplicationLifetime desktop)
+    void NewChat()
     {
-        var open = new NativeMenuItem(Words.Open);
-        open.Click += (_, _) => Open();
-        var quit = new NativeMenuItem(Words.Quit);
-        quit.Click += (_, _) => desktop.Shutdown();
-        status.Click += (_, _) => Open();
-        var tray = new TrayIcon
-        {
-            Icon = new WindowIcon(typeof(App).Assembly.GetManifestResourceStream("tray-icon.png")!),
-            Menu = [status, open, new NativeMenuItemSeparator(), quit],
-        };
-        tray.Clicked += (_, _) => Open();
-        TrayIcon.SetIcons(this, [tray]);
-        node.Changed += () => ShowStatus(tray);
-        ShowStatus(tray);
-    }
-
-    // The tray shows only what needs the person, checked in the same order as
-    // the window so the two agree.
-    void ShowStatus(TrayIcon tray)
-    {
-        string? line = null;
-        if (node.Error != null)
-        {
-            line = Words.JoinFailed;
-        }
-        else if (node.Link != null)
-        {
-            line = Words.SignInToJoin;
-        }
-        else if (node.Name == null)
-        {
-            line = Words.JoiningNetwork;
-        }
-        status.Header = line;
-        status.IsVisible = line != null;
-        tray.ToolTipText = line ?? Words.AppName;
+        Open();
+        window!.NewChat();
     }
 }

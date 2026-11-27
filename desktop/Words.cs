@@ -111,6 +111,7 @@ static class Words
 
     // The tray.
     public const string SignInToJoin = "Sign in to join your network";
+    public static string StopChat(string title) => $"Stop “{title}”";
     public const string Open = "Open xenon";
     public const string Quit = "Quit xenon";
 

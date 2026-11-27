@@ -181,7 +181,9 @@ sealed partial class MainWindow : Window
 
     void OnPermissions(object? sender, RoutedEventArgs e) => ShowPage(new PermissionsPage());
 
-    void OnNewChat(object? sender, RoutedEventArgs e)
+    void OnNewChat(object? sender, RoutedEventArgs e) => NewChat();
+
+    public void NewChat()
     {
         chatList.SelectedItem = null;
         chat?.Open(null);
