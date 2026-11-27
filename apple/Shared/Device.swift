@@ -168,6 +168,15 @@ final class Device: NSObject, BindHostProtocol {
         return knownModels
     }
 
+    // The saved model's and its provider's names as the person knows them, or nil with none.
+    @MainActor
+    func savedModel() async -> (provider: String, model: String)? {
+        guard let provider, let model else { return nil }
+        let known = await models().first { $0.id == provider }
+        let modelName = known?.models.first { $0.id == model }?.name ?? model
+        return (known?.name ?? provider, modelName)
+    }
+
     // An empty key keeps the saved one, and the restart stops a running turn.
     func use(provider: String, model: String, key: String) throws {
         if !key.isEmpty {
@@ -202,6 +211,12 @@ final class Device: NSObject, BindHostProtocol {
         if let xenon, let read: [Account] = try? await xenon.callInBackground("accounts", [:]) {
             accounts = read
         }
+    }
+
+    // Signed out here even when the provider can't be reached, as the account event then says.
+    @MainActor
+    func signOut(of provider: String) async {
+        try? await xenon?.runInBackground("account.signOut", ["provider": provider])
     }
 
     // The sign-in under way fails, as when the person closes its page.

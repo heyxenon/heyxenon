@@ -23,9 +23,6 @@ struct DevicesPage: View {
             } footer: {
                 Text(Words.Devices.thisAbout)
             }
-            #if os(macOS)
-            ThisMac(device: device)
-            #endif
             Section {
                 ForEach(peers) { peer in
                     PeerRow(device: device, peer: peer)
@@ -74,6 +71,12 @@ private struct PeerRow: View {
                 }
             }
             .accessibilityElement(children: .combine)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                if device.canSee(peer) && device.remote == nil {
+                    device.watch(peer.name)
+                }
+            }
             Spacer(minLength: Look.Space.s)
             Actions(device: device, peer: peer)
         }
@@ -180,27 +183,6 @@ func deviceIcon(os: String, kind: String) -> String {
 
 #if os(macOS)
 private let thisDeviceIcon = "laptop"
-
-// Pressing on this Mac needs Accessibility, and watching it needs it to share
-// its screen.
-private struct ThisMac: View {
-    let device: Device
-
-    var body: some View {
-        Section {
-            if !device.state.presses {
-                LabeledContent(Words.Presser.macTurnOnLine) {
-                    Button(Words.Common.turnOn) {
-                        AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary)
-                    }
-                }
-            }
-            Toggle(Words.Share.screen, isOn: Binding(get: { device.state.sharing }, set: device.share))
-        } footer: {
-            Text(Words.Presser.macAbout)
-        }
-    }
-}
 #else
 private let thisDeviceIcon = "phone"
 #endif

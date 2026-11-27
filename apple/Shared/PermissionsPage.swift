@@ -95,7 +95,7 @@ private struct PermissionRow<Trailing: View>: View {
 }
 
 #if os(macOS)
-private let appBecameActive = NSApplication.didBecomeActiveNotification
+let appBecameActive = NSApplication.didBecomeActiveNotification
 
 // Screen Recording only takes effect once xenon starts again.
 private func reopen() {
@@ -138,7 +138,7 @@ private struct OpenAtLoginRow: View {
     }
 }
 #else
-private let appBecameActive = UIApplication.didBecomeActiveNotification
+let appBecameActive = UIApplication.didBecomeActiveNotification
 
 // No iPhone permission needs xenon to start again.
 private func reopen() {}

@@ -118,13 +118,13 @@ private struct Joined: View {
 
     var body: some View {
         NavigationSplitView(preferredCompactColumn: $column) {
-            Sidebar(chats: device.chats, page: $page, newChat: newChat)
+            Sidebar(device: device, page: $page, newChat: newChat, open: open)
         } detail: {
             switch page {
             case .devices:
                 DevicesPage(device: device)
             case .model:
-                ModelPicker(models: device.models, provider: device.provider, model: device.model, keySaved: !device.needsModel, onPicked: device.use)
+                ModelPage(device: device)
             case .permissions:
                 PermissionsPage()
             case .chat, nil:
@@ -143,7 +143,10 @@ private struct Joined: View {
                     #endif
             }
         }
-        .task { await device.chats.loadList() }
+        .task {
+            await device.chats.loadList()
+            await device.loadAccounts()
+        }
         .focusedSceneValue(\.newChat, newChat)
         .onChange(of: page, initial: true) {
             // No page keeps the chat on screen, since going back on iPhone
@@ -170,6 +173,12 @@ private struct Joined: View {
         let open = device.chats.open
         let title = device.chats.list.first { $0.id == open.id }?.title ?? ""
         return Text(title.isEmpty ? Words.Chat.new : title)
+    }
+
+    // The foot's pages aren't rows of the list, so opening one also shows it on iPhone.
+    private func open(_ shown: Page) {
+        page = shown
+        column = .detail
     }
 
     private func newChat() {
