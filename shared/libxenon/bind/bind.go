@@ -59,12 +59,12 @@ type Xenon struct {
 	tools    *mcp.Server
 	thinking thinking.Config // xenon.json's, which every model's agent starts from
 	zone     string          // the device's time zone, e.g. "Asia/Kolkata"
+
+	mu       sync.Mutex
 	agent    *thinking.Agent // nil if no model is set or it failed to load
 	agentErr error
-
-	mu    sync.Mutex
-	net   *network.Node // nil until Start joins
-	buddy *control.Buddy
+	net      *network.Node // nil until Start joins
+	buddy    *control.Buddy
 
 	controller *control.Controller
 	screen     *screen.Screen
@@ -289,6 +289,8 @@ func (x *Xenon) Call(name, args string) (string, error) {
 	case "models":
 		body, err := json.Marshal(thinking.Models())
 		return string(body), err
+	case "model":
+		return x.useModel(args)
 	case "chats":
 		return reply(x.chats.List(x.ctx))
 	case "history":
