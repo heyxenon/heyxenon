@@ -1,8 +1,9 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:Xenon"
+        xmlns:design="clr-namespace:Xenon.Design"
         x:Class="Xenon.MainWindow"
-        Title="{x:Static local:Words.AppName}"
+        Title="{x:Static design:Words+App.Name}"
         Width="960" Height="680" MinWidth="720" MinHeight="480">
   <Window.Styles>
     <!-- Bold too, so the open chat isn't marked by colour alone. -->
@@ -24,59 +25,59 @@
   <Panel>
     <local:WelcomeView x:Name="welcome" />
     <Grid x:Name="joined" ColumnDefinitions="280,*">
-      <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
+      <Border BorderBrush="{DynamicResource Rule}" BorderThickness="0,0,1,0">
         <DockPanel Margin="16">
           <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,16">
             <local:Mark Width="28" Height="28" VerticalAlignment="Center" />
-            <TextBlock Classes="title" Text="{x:Static local:Words.AppName}" VerticalAlignment="Center" />
+            <TextBlock Classes="title" Text="{x:Static design:Words+App.Name}" VerticalAlignment="Center" />
           </StackPanel>
 
           <Button DockPanel.Dock="Top" Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                  Margin="0,0,0,16" ToolTip.Tip="{x:Static local:Words.NewChatTip}" AutomationProperties.Name="{x:Static local:Words.NewChat}"
+                  Margin="0,0,0,16" ToolTip.Tip="{x:Static design:Words+Chat.NewShortcut}" AutomationProperties.Name="{x:Static design:Words+Chat.New}"
                   HotKey="Ctrl+N" Click="OnNewChat">
             <StackPanel Orientation="Horizontal" Spacing="8">
               <PathIcon Data="{StaticResource IconAdd}" Width="16" Height="16" />
-              <TextBlock Text="{x:Static local:Words.NewChat}" VerticalAlignment="Center" />
+              <TextBlock Text="{x:Static design:Words+Chat.New}" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
-          <TextBlock DockPanel.Dock="Top" Classes="caption" FontWeight="SemiBold" Margin="4,0,0,4" Text="{x:Static local:Words.Chats}" />
+          <TextBlock DockPanel.Dock="Top" Classes="caption" FontWeight="SemiBold" Margin="4,0,0,4" Text="{x:Static design:Words+Chat.List}" />
 
           <StackPanel DockPanel.Dock="Bottom" Spacing="2" Margin="0,12,0,0">
-            <Button Classes="page" Click="OnDevices" AutomationProperties.Name="{x:Static local:Words.Devices}">
+            <Button Classes="page" Click="OnDevices" AutomationProperties.Name="{x:Static design:Words+Devices.Title}">
               <StackPanel Orientation="Horizontal" Spacing="10">
                 <PathIcon Data="{StaticResource IconDevices}" />
-                <TextBlock Text="{x:Static local:Words.Devices}" VerticalAlignment="Center" />
+                <TextBlock Text="{x:Static design:Words+Devices.Title}" VerticalAlignment="Center" />
               </StackPanel>
             </Button>
-            <Button Classes="page" Click="OnPermissions" AutomationProperties.Name="{x:Static local:Words.Permissions}">
+            <Button Classes="page" Click="OnPermissions" AutomationProperties.Name="{x:Static design:Words+Permissions.Title}">
             <StackPanel Orientation="Horizontal" Spacing="10">
               <PathIcon Data="{StaticResource IconPermissions}" />
-              <TextBlock Text="{x:Static local:Words.Permissions}" VerticalAlignment="Center" />
+              <TextBlock Text="{x:Static design:Words+Permissions.Title}" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
-          <Button Classes="page" Click="OnChangeModel" AutomationProperties.Name="{x:Static local:Words.ChangeModel}">
+          <Button Classes="page" Click="OnChangeModel" AutomationProperties.Name="{x:Static design:Words+Model.Change}">
               <StackPanel Orientation="Horizontal" Spacing="10">
                 <PathIcon Data="{StaticResource IconModel}" />
-                <TextBlock Text="{x:Static local:Words.ChangeModel}" VerticalAlignment="Center" />
+                <TextBlock Text="{x:Static design:Words+Model.Change}" VerticalAlignment="Center" />
               </StackPanel>
             </Button>
           </StackPanel>
           <TextBlock x:Name="shortcutProblem" DockPanel.Dock="Bottom" Classes="caption" TextWrapping="Wrap" Margin="4,12,0,0" IsVisible="False" />
 
           <Panel>
-            <ListBox x:Name="chatList" Background="Transparent" AutomationProperties.Name="{x:Static local:Words.Chats}"
+            <ListBox x:Name="chatList" Background="Transparent" AutomationProperties.Name="{x:Static design:Words+Chat.List}"
                      SelectionChanged="OnPicked" KeyDown="OnChatListKey">
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="local:ChatRow">
                   <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Background="Transparent">
                     <Grid.ContextMenu>
                       <ContextMenu>
-                        <MenuItem Header="{x:Static local:Words.Rename}" InputGesture="F2" Click="OnRenameChat">
+                        <MenuItem Header="{x:Static design:Words+Chat.Rename}" InputGesture="F2" Click="OnRenameChat">
                           <MenuItem.Icon>
                             <PathIcon Data="{StaticResource IconRename}" Width="16" Height="16" />
                           </MenuItem.Icon>
                         </MenuItem>
-                        <MenuItem Header="{x:Static local:Words.Delete}" InputGesture="Delete" Click="OnDeleteChat">
+                        <MenuItem Header="{x:Static design:Words+Common.Delete}" InputGesture="Delete" Click="OnDeleteChat">
                           <MenuItem.Icon>
                             <PathIcon Data="{StaticResource IconDelete}" Width="16" Height="16" />
                           </MenuItem.Icon>
@@ -85,14 +86,14 @@
                     </Grid.ContextMenu>
                     <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" IsVisible="{Binding !Renaming}" />
                     <TextBox Text="{Binding Name, Mode=OneWay}" IsVisible="{Binding Renaming}" MinHeight="0" Padding="6,2" Margin="-6,-2"
-                             AutomationProperties.Name="{x:Static local:Words.ChatName}" KeyDown="OnRenameKey" LostFocus="OnRenameLostFocus" />
+                             AutomationProperties.Name="{x:Static design:Words+Chat.RenameField}" KeyDown="OnRenameKey" LostFocus="OnRenameLostFocus" />
                     <Ellipse Grid.Column="1" Width="8" Height="8" Fill="{DynamicResource Focus}" VerticalAlignment="Center"
-                             IsVisible="{Binding Answering}" AutomationProperties.Name="{x:Static local:Words.Answering}" />
+                             IsVisible="{Binding Answering}" AutomationProperties.Name="{x:Static design:Words+Chat.Answering}" />
                   </Grid>
                 </DataTemplate>
               </ListBox.ItemTemplate>
             </ListBox>
-            <TextBlock x:Name="noChats" Classes="quiet" Margin="4" Text="{x:Static local:Words.NoChats}" />
+            <TextBlock x:Name="noChats" Classes="quiet" Margin="4" Text="{x:Static design:Words+Chat.None}" />
           </Panel>
         </DockPanel>
       </Border>

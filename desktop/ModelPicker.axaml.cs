@@ -59,7 +59,7 @@ sealed partial class ModelPicker : UserControl
         }
         catch (InvalidOperationException e)
         {
-            failed.Text = Words.CouldntListModels(e.Message);
+            failed.Text = Words.Model.ListFailed(e.Message);
             failed.IsVisible = true;
             return;
         }

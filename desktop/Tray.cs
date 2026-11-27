@@ -16,11 +16,11 @@ sealed class Tray
     public Tray(Node node, Action open, Action newChat, Action quit)
     {
         this.node = node;
-        var openItem = new NativeMenuItem(Words.Open);
+        var openItem = new NativeMenuItem(Words.App.Open);
         openItem.Click += (_, _) => open();
-        var newChatItem = new NativeMenuItem(Words.NewChat);
+        var newChatItem = new NativeMenuItem(Words.Chat.New);
         newChatItem.Click += (_, _) => newChat();
-        var quitItem = new NativeMenuItem(Words.Quit);
+        var quitItem = new NativeMenuItem(Words.App.Quit);
         quitItem.Click += (_, _) => quit();
         status.Click += (_, _) => open();
         stop.Click += (_, _) => Stop();
@@ -43,19 +43,19 @@ sealed class Tray
         string? line = null;
         if (node.Error != null)
         {
-            line = Words.JoinFailed;
+            line = Words.Join.Couldnt;
         }
         else if (node.Link != null)
         {
-            line = Words.SignInToJoin;
+            line = Words.Join.SignInToJoin;
         }
         else if (node.Name == null)
         {
-            line = Words.JoiningNetwork;
+            line = Words.Join.Joining;
         }
         status.Header = line;
         status.IsVisible = line != null;
-        icon.ToolTipText = line ?? Words.AppName;
+        icon.ToolTipText = line ?? Words.App.Name;
     }
 
     void OnChatted(string topic, JsonElement body)
@@ -85,7 +85,7 @@ sealed class Tray
     void ShowStop()
     {
         stop.IsVisible = answering != null;
-        stop.Header = Words.StopChat(answering != null && titles.TryGetValue(answering, out var title) ? title : Words.NewChat);
+        stop.Header = Words.Chat.StopTitle(answering != null && titles.TryGetValue(answering, out var title) ? title : Words.Chat.New);
     }
 
     // A failed stop needs no message: the chat shows how the turn went on.

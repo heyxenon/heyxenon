@@ -98,7 +98,7 @@ sealed class MarkdownView : ContentControl
         BorderThickness = new Thickness(3, 0, 0, 0),
         Padding = new Thickness(12, 0, 0, 0),
         Child = Blocks(quote),
-    }, Border.BorderBrushProperty, "Line");
+    }, Border.BorderBrushProperty, "Rule");
 
     static Border Code(CodeBlock code) => Themed(new Border
     {
@@ -111,7 +111,7 @@ sealed class MarkdownView : ContentControl
             FontSize = 14,
             TextWrapping = TextWrapping.Wrap,
         },
-    }, Border.BackgroundProperty, "Fill");
+    }, Border.BackgroundProperty, "Raised");
 
     static SelectableTextBlock Plain(LeafBlock leaf) =>
         new() { Text = leaf.Lines.ToString(), TextWrapping = TextWrapping.Wrap, Classes = { "chat" } };

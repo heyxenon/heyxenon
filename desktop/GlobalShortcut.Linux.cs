@@ -24,11 +24,11 @@ static partial class GlobalShortcut
         catch (Exception e) when (e is UnauthorizedAccessException or TimeoutException)
         {
             // The person said no in the desktop's dialog, or never answered it.
-            return Words.ShortcutNotAllowed;
+            return Words.Shortcut.NotAllowed;
         }
         if (Portal.OnWayland)
         {
-            return Words.ShortcutUnsupported;
+            return Words.Shortcut.Unsupported;
         }
         return GrabFromX11(pressed);
     }
@@ -68,7 +68,7 @@ static partial class GlobalShortcut
     static async Task BindShortcut(DBusConnection bus, Action pressed)
     {
         var portal = new DBus.GlobalShortcuts(bus, Portal.Name, Portal.Path);
-        var created = await Portal.Request(bus, Words.ShortcutNotAllowed, token => portal.CreateSessionAsync(new()
+        var created = await Portal.Request(bus, Words.Shortcut.NotAllowed, token => portal.CreateSessionAsync(new()
         {
             ["handle_token"] = token,
             ["session_handle_token"] = token,
@@ -86,11 +86,11 @@ static partial class GlobalShortcut
 
         var shortcut = (id, new Dictionary<string, VariantValue>
         {
-            ["description"] = Words.Open,
+            ["description"] = Words.App.Open,
             // Written as the XDG shortcuts specification writes keys.
             ["preferred_trigger"] = "ALT+SHIFT+space",
         });
-        await Portal.Request(bus, Words.ShortcutNotAllowed, token => portal.BindShortcutsAsync(session, [shortcut], "", new()
+        await Portal.Request(bus, Words.Shortcut.NotAllowed, token => portal.BindShortcutsAsync(session, [shortcut], "", new()
         {
             ["handle_token"] = token,
         }));
@@ -102,12 +102,12 @@ static partial class GlobalShortcut
     {
         try
         {
-            return X11.GrabShortcut(pressed) ? null : Words.ShortcutTaken;
+            return X11.GrabShortcut(pressed) ? null : Words.Shortcut.Taken;
         }
         catch (InvalidOperationException)
         {
             // There is no X server either.
-            return Words.ShortcutUnsupported;
+            return Words.Shortcut.Unsupported;
         }
     }
 }

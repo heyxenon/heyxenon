@@ -14,12 +14,12 @@ namespace Xenon;
 sealed record Access(Func<Task<bool>> Granted, string Missing, string? Settings = null)
 {
     // Apps show their elements to the screen tools only while the desktop's accessibility is on.
-    public static readonly Access Accessibility = new(Desktop.Readable, Words.AccessibilityOff);
+    public static readonly Access Accessibility = new(Desktop.Readable, Words.Access.AccessibilityOff);
 
     // On Wayland, the person allows xenon to drive the mouse and keyboard and
     // to see the screen, both in one dialog of the desktop's own; elsewhere
     // this is always granted.
-    public static readonly Access RemoteDesktop = new(Input.Allowed, Words.AllowScreenAndInput);
+    public static readonly Access RemoteDesktop = new(Input.Allowed, Words.Access.AllowScreenAndInput);
 
     // Ask opens the settings that grant it when xenon is in front, or posts a
     // notification when it isn't, and returns what to tell the person.
@@ -68,7 +68,7 @@ sealed record Access(Func<Task<bool>> Granted, string Missing, string? Settings 
         try
         {
             // A new notification (0), no icon, no actions or hints, and the server's usual timeout (-1).
-            await notifications.NotifyAsync(Words.AppName, 0, "", Words.NeedsAccess, text, [], [], -1);
+            await notifications.NotifyAsync(Words.App.Name, 0, "", Words.Access.Needs, text, [], [], -1);
         }
         catch (DBusExceptionBase)
         {

@@ -7,13 +7,13 @@ abstract record Line;
 
 record Said(string Text) : Line
 {
-    public string Spoken => Words.YouSaid(Text);
+    public string Spoken => Words.Chat.You(Text);
 }
 
 // Stopped marks a reply cut short by Stop.
 record Wrote(string Text, bool Stopped = false) : Line
 {
-    public string Spoken => Stopped ? Words.XenonStopped(MarkdownView.Plain(Text)) : Words.XenonSaid(MarkdownView.Plain(Text));
+    public string Spoken => Stopped ? Words.Chat.XenonStopped(MarkdownView.Plain(Text)) : Words.Chat.XenonSaid(MarkdownView.Plain(Text));
 }
 
 record Thought(string Text) : Line;
@@ -21,20 +21,20 @@ record Thought(string Text) : Line;
 record Ran(string Tool, string Details) : Line
 {
     public string Name => Lines.ToolName(Tool);
-    public string Spoken => Words.XenonUsed(Name, Details);
+    public string Spoken => Details.Length > 0 ? Words.Chat.XenonUsedDetails(Name, Details) : Words.Chat.XenonUsed(Name);
 }
 
 // Folds the thinking and tool calls between two replies into one line.
 record Work(Line[] Steps) : Line
 {
-    public string Summary => Steps.OfType<Ran>().Count() is var tools and > 0 ? Words.UsedTools(tools) : Words.Thought;
+    public string Summary => Steps.OfType<Ran>().Count() is var tools and > 0 ? Words.Chat.Tools(tools) : Words.Chat.Thought;
 }
 
 // A queued message, or one still being sent, which can't be taken back yet.
 record Waiting(string Id, string Text, string Caption, bool CanTakeBack)
 {
     // Names the "Don't send" button after its message, for screen readers.
-    public string TakeBackName => Words.DontSendThis(Text);
+    public string TakeBackName => Words.Chat.Unqueue(Text);
 }
 
 static class Lines

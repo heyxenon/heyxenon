@@ -12,13 +12,13 @@ static class Confirm
     {
         var dialog = new Window
         {
-            Title = Words.AppName,
+            Title = Words.App.Name,
             SizeToContent = SizeToContent.WidthAndHeight,
             CanResize = false,
             ShowInTaskbar = false,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
         };
-        var cancel = new Button { Content = Words.Cancel, IsCancel = true };
+        var cancel = new Button { Content = Words.Common.Cancel, IsCancel = true };
         var go = new Button { Content = yes, Classes = { "danger" } };
         cancel.Click += (_, _) => dialog.Close(false);
         go.Click += (_, _) => dialog.Close(true);

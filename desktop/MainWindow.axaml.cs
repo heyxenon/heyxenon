@@ -119,7 +119,7 @@ sealed partial class MainWindow : Window
         }
         catch (InvalidOperationException)
         {
-            noChats.Text = Words.CouldntListChats;
+            noChats.Text = Words.Chat.CouldntList;
             noChats.IsVisible = true;
         }
     }
@@ -142,7 +142,7 @@ sealed partial class MainWindow : Window
     {
         chats = listed;
         chat?.KeepTurns(chats);
-        noChats.Text = Words.NoChats;
+        noChats.Text = Words.Chat.None;
         noChats.IsVisible = chats.Length == 0;
         ShowChats();
     }
@@ -292,13 +292,13 @@ sealed partial class MainWindow : Window
         }
         catch (InvalidOperationException failure)
         {
-            chat?.Tell(Words.CouldntRename(failure.Message));
+            chat?.Tell(Words.Chat.RenameFailed(failure.Message));
         }
     }
 
     async void Delete(Chat deleted)
     {
-        if (node.Xenon is not { } xenon || !await Confirm.Ask(this, Words.DeleteChatAsk, Words.DeleteChatEverywhere, Words.Delete))
+        if (node.Xenon is not { } xenon || !await Confirm.Ask(this, Words.Chat.DeleteAsk, Words.Chat.DeleteEverywhere, Words.Common.Delete))
         {
             return;
         }
@@ -312,7 +312,7 @@ sealed partial class MainWindow : Window
         }
         catch (InvalidOperationException failure)
         {
-            chat?.Tell(Words.CouldntDelete(failure.Message));
+            chat?.Tell(Words.Chat.DeleteFailed(failure.Message));
         }
     }
 

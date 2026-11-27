@@ -8,7 +8,7 @@ namespace Xenon;
 
 record DeviceRow(string Name, bool Online, Geometry? Icon)
 {
-    public string Status => Online ? Words.Online : Words.Offline;
+    public string Status => Online ? Words.Devices.StatusOnline : Words.Devices.StatusOffline;
     public string Spoken => $"{Name}, {Status}";
 }
 
@@ -26,7 +26,7 @@ sealed partial class DevicesPage : UserControl
 
     public void Update()
     {
-        thisDevice.Text = Words.ThisIs(node.Name ?? "");
+        thisDevice.Text = Words.Devices.This(node.Name ?? "");
         thisIcon.Data = Icon(Node.Kind, "");
         peers.ItemsSource = node.Peers.Select(peer => new DeviceRow(peer.Shown, peer.Online, Icon(peer.State?.Kind ?? "", peer.OS))).ToArray();
         noPeers.IsVisible = alone.IsVisible = node.Peers.Length == 0;
@@ -72,7 +72,7 @@ sealed partial class DevicesPage : UserControl
     {
         var alone = node.Peers.Length == 0;
         var owner = (Window)TopLevel.GetTopLevel(this)!;
-        if (await Confirm.Ask(owner, Words.LeaveNetworkAsk, alone ? Words.LeaveAlone : Words.LeaveOthersKeep, Words.Leave))
+        if (await Confirm.Ask(owner, Words.Leave.Ask, alone ? Words.Leave.Alone : Words.Leave.Kept, Words.Common.Leave))
         {
             await Leave(owner, anyway: alone);
         }
@@ -86,7 +86,7 @@ sealed partial class DevicesPage : UserControl
             return;
         }
         leave.IsEnabled = false;
-        leaveText.Text = Words.Leaving;
+        leaveText.Text = Words.Leave.Leaving;
         try
         {
             await Task.Run(() => xenon.Call<JsonElement>("leave", new { anyway }));
@@ -96,8 +96,8 @@ sealed partial class DevicesPage : UserControl
         catch (InvalidOperationException failure)
         {
             leave.IsEnabled = true;
-            leaveText.Text = Words.LeaveNetwork;
-            if (await Confirm.Ask(owner, Words.CouldntLeave, Words.LeaveAnywayWhy(failure.Message), Words.LeaveAnyway))
+            leaveText.Text = Words.Leave.Network;
+            if (await Confirm.Ask(owner, Words.Leave.Couldnt, Words.Leave.CouldntWhy(failure.Message), Words.Leave.Anyway))
             {
                 await Leave(owner, anyway: true);
             }

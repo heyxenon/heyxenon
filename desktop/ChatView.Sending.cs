@@ -45,7 +45,7 @@ sealed partial class ChatView
         var why = await Send(text);
         if (why != null && at == opened)
         {
-            trouble = (Words.CouldntSend, why);
+            trouble = (Words.Chat.SendFailedKept, why);
             if (string.IsNullOrEmpty(input.Text))
             {
                 input.Text = text;
@@ -60,11 +60,11 @@ sealed partial class ChatView
         var chat = continueIn;
         continueIn = null;
         Show();
-        var why = await Send(Words.ContinueMessage);
+        var why = await Send(Words.Chat.ContinueMessage);
         if (why != null && at == opened)
         {
             continueIn = chat;
-            trouble = (Words.CouldntContinue, why);
+            trouble = (Words.Chat.ContinueFailed, why);
             Show();
         }
     }
@@ -76,7 +76,7 @@ sealed partial class ChatView
         var to = Id;
         var at = opened;
         var message = MessageId(to, text);
-        var pending = new Waiting(message, text, Words.Sending, CanTakeBack: false);
+        var pending = new Waiting(message, text, Words.Chat.Sending, CanTakeBack: false);
         sending.Add(pending);
         startingChat = to == null;
         trouble = null;
@@ -127,7 +127,7 @@ sealed partial class ChatView
     {
         if (Id is { } chat)
         {
-            await CallInBackground(() => xenon.Call<JsonElement>("stop", new { chat }), Words.CouldntStop);
+            await CallInBackground(() => xenon.Call<JsonElement>("stop", new { chat }), Words.Chat.CouldntStop);
         }
     }
 
@@ -135,7 +135,7 @@ sealed partial class ChatView
     {
         if ((sender as Control)?.DataContext is Waiting message && Id is { } chat)
         {
-            await CallInBackground(() => xenon.Call<JsonElement>("unqueue", new { chat, message = message.Id }), Words.CouldntUnqueue);
+            await CallInBackground(() => xenon.Call<JsonElement>("unqueue", new { chat, message = message.Id }), Words.Chat.CouldntUnqueue);
         }
     }
 

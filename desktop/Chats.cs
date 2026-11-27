@@ -8,7 +8,7 @@ namespace Xenon;
 record Chat(string Id, string Title, DateTimeOffset Updated, Turn? Turn)
 {
     // A chat that just started has no title yet.
-    public string Name => Title.Length > 0 ? Title : Words.NewChat;
+    public string Name => Title.Length > 0 ? Title : Words.Chat.New;
 }
 
 record ChatRow(Chat Chat, bool Answering, bool Renaming = false)

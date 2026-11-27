@@ -142,7 +142,7 @@ sealed partial class ChatView : UserControl
         {
             if (at == opened)
             {
-                trouble = (Words.CouldntOpen, e.Message);
+                trouble = (Words.Chat.OpenFailed, e.Message);
             }
         }
         if (at == opened)
@@ -276,7 +276,10 @@ sealed partial class ChatView : UserControl
             .ToArray();
     }
 
-    string Caption(Queued message) => Here(message.From) ? Words.Waiting : Words.WaitingFrom(message.From);
+    string Caption(Queued message) => Here(message.From) ? Words.Chat.Waiting : Words.Chat.WaitingFrom(message.From);
+
+    // Minutes and seconds, as a clock shows them.
+    static string Clock(TimeSpan time) => $"{(int)time.TotalMinutes}:{time.Seconds:00}";
 
     // A device that hasn't joined yet has the name "".
     bool Here(string device) => device == "" || device == node.Name;
@@ -293,12 +296,12 @@ sealed partial class ChatView : UserControl
         {
             // A reply stopped part way already says so under its text.
             "stopped" when entries.LastOrDefault()?.Stopped == true => null,
-            "stopped" => Words.Stopped,
-            "away" => Words.Away(turn.Device),
+            "stopped" => Words.Chat.Stopped,
+            "away" => Words.Chat.Away(turn.Device),
             _ => null,
         };
         note.IsVisible = note.Text != null;
-        var shownTrouble = trouble ?? (turn?.State == "failed" ? (Words.Failed, turn.Error ?? "") : null);
+        var shownTrouble = trouble ?? (turn?.State == "failed" ? (Words.Chat.CouldntFinish, turn.Error ?? "") : null);
         ShowTrouble(shownTrouble);
         continueButton.IsVisible = Id != null && Id == continueIn && !running;
         empty.IsVisible = lines.Count == 0 && queued.Length + sending.Count == 0 && !running && !loading && shownTrouble == null;
@@ -328,8 +331,8 @@ sealed partial class ChatView : UserControl
     void ShowWorking()
     {
         var turn = Id == null ? null : turns.GetValueOrDefault(Id);
-        var doing = turn == null || Here(turn.Device) ? CurrentTool() ?? Words.Working : Words.WorkingOn(turn.Device);
-        workingText.Text = runningSince is { } since ? Words.WorkingFor(doing, DateTime.Now - since) : doing;
+        var doing = turn == null || Here(turn.Device) ? CurrentTool() ?? Words.Chat.Working : Words.Chat.WorkingOn(turn.Device);
+        workingText.Text = runningSince is { } since ? Words.Chat.WorkingFor(doing, Clock(DateTime.Now - since)) : doing;
     }
 
     string? CurrentTool()
