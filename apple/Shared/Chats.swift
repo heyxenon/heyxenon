@@ -142,6 +142,17 @@ final class Chats {
         }
     }
 
+    // The new title reaches the list with the next chats event.
+    @MainActor
+    func rename(_ id: String, to title: String) async {
+        failure = nil
+        do {
+            try await xenon?.runInBackground("rename", ["chat": id, "title": title])
+        } catch {
+            failure = String(localized: "Couldn't rename the chat: \(error.localizedDescription)")
+        }
+    }
+
     // Deletes it on every device.
     @MainActor
     func delete(_ id: String) async {

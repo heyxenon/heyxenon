@@ -423,6 +423,16 @@
         }
       }
     },
+    "Couldn't rename the chat: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't rename the chat: %@"
+          }
+        }
+      }
+    },
     "Couldn't save the API key: %@" : {
       "localizations" : {
         "en" : {
@@ -1013,6 +1023,26 @@
         }
       }
     },
+    "Rename" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename"
+          }
+        }
+      }
+    },
+    "Rename chat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename chat"
+          }
+        }
+      }
+    },
     "Run the shortcut “%@”?" : {
       "localizations" : {
         "en" : {
@@ -1249,6 +1279,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Thought it through"
+          }
+        }
+      }
+    },
+    "Title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Title"
           }
         }
       }
