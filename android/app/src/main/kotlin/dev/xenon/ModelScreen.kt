@@ -27,8 +27,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import dev.xenon.design.Look.Space
 import dev.xenon.design.PageScaffold
-import dev.xenon.design.Space
 import dev.xenon.shared.R
 import org.json.JSONArray
 import org.json.JSONObject
@@ -68,15 +68,15 @@ private fun ModelForm(call: (name: String, args: String) -> String, onPicked: (M
             providerId = it.getString("id")
             modelId = null
         }
-        Choice(stringResource(R.string.model_model), models, model) { modelId = it.getString("id") }
+        Choice(stringResource(R.string.model_label), models, model) { modelId = it.getString("id") }
         OutlinedSecureTextField(
             key,
             Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.model_key)) },
-            supportingText = { Text(stringResource(R.string.model_key_kept)) },
+            supportingText = { Text(stringResource(R.string.model_key_kept_phone)) },
         )
         Button(onClick = { picked?.let(onPicked) }, Modifier.align(Alignment.End), enabled = picked != null) {
-            Text(stringResource(R.string.model_save))
+            Text(stringResource(R.string.common_save))
         }
     }
 }

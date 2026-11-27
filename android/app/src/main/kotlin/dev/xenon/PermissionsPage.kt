@@ -19,8 +19,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.xenon.access.Access
+import dev.xenon.design.Look.Space
 import dev.xenon.design.PageScaffold
-import dev.xenon.design.Space
 import dev.xenon.shared.R
 import dev.xenon.tools.calendar.CalendarAccess
 import dev.xenon.tools.files.filesAccess
@@ -32,11 +32,11 @@ import dev.xenon.tools.screen.ScreenAccess
 class Allowance(@StringRes val title: Int, @StringRes val about: Int, val accesses: List<Access>)
 
 fun allowances(context: Context) = listOf(
-    Allowance(R.string.permission_screen, R.string.permission_screen_about, listOf(ScreenAccess)),
-    Allowance(R.string.permission_calendar, R.string.permission_calendar_about, CalendarAccess),
-    Allowance(R.string.permission_files, R.string.permission_files_about, listOf(filesAccess(context))),
-    Allowance(R.string.permission_notices, R.string.permission_notices_about, listOf(NoticeListener.access(context))),
-    Allowance(R.string.permission_ring, R.string.permission_ring_about, ringNeeds(context)),
+    Allowance(R.string.permissions_accessibility, R.string.permissions_accessibility_phone, listOf(ScreenAccess)),
+    Allowance(R.string.permissions_calendar, R.string.permissions_calendar_about, CalendarAccess),
+    Allowance(R.string.permissions_files, R.string.permissions_files_about, listOf(filesAccess(context))),
+    Allowance(R.string.permissions_notices, R.string.permissions_notices_about, listOf(NoticeListener.access(context))),
+    Allowance(R.string.permissions_ring, R.string.permissions_ring_about, ringNeeds(context)),
 ).filter { it.accesses.isNotEmpty() }
 
 // The system's own screens grant these, so the page checks again each time it comes back into view.
@@ -58,9 +58,9 @@ fun PermissionsPage(ask: (List<Access>) -> Unit, back: () -> Unit) {
                     supportingContent = { Text(stringResource(allowance.about)) },
                     trailingContent = {
                         if (on) {
-                            Text(stringResource(R.string.permission_on))
+                            Text(stringResource(R.string.common_on))
                         } else {
-                            TextButton(onClick = { ask(allowance.accesses) }) { Text(stringResource(R.string.permission_turn_on)) }
+                            TextButton(onClick = { ask(allowance.accesses) }) { Text(stringResource(R.string.common_turn_on)) }
                         }
                     },
                 )

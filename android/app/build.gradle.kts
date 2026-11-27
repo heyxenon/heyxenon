@@ -30,8 +30,6 @@ dependencies {
     implementation(project(":shared"))
     implementation(platform("androidx.compose:compose-bom:2026.09.00"))
     implementation("androidx.compose.material3:material3")
-    implementation("androidx.compose.material:material-icons-core")
-    implementation("androidx.compose.material:material-icons-extended")
     implementation("com.mikepenz:multiplatform-markdown-renderer-m3:0.45.0")
     implementation("org.jetbrains:markdown:0.7.9")
     implementation("androidx.activity:activity-compose:1.13.0")

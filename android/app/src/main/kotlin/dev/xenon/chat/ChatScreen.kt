@@ -8,10 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.DrawerValue
@@ -38,12 +34,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import dev.xenon.Page
 import dev.xenon.access.Gate
-import dev.xenon.access.what
-import dev.xenon.design.Space
+import dev.xenon.access.needs
+import dev.xenon.design.Look.Space
 import dev.xenon.shared.R
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
@@ -98,13 +95,13 @@ fun ChatScreen(
                     title = { Text(title(chats), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     navigationIcon = {
                         IconButton(onClick = { scope.launch { drawer.open() } }) {
-                            Icon(Icons.Filled.Menu, stringResource(R.string.chat_list))
+                            Icon(painterResource(R.drawable.icon_menu), stringResource(R.string.chat_list))
                         }
                     },
                     actions = {
                         if (chats.open != null) {
                             IconButton(onClick = { openChat(null) }) {
-                                Icon(Icons.Filled.Add, stringResource(R.string.chat_new))
+                                Icon(painterResource(R.drawable.icon_add), stringResource(R.string.chat_new))
                             }
                         }
                         // A chat just started has nothing to rename until it's listed.
@@ -112,7 +109,7 @@ fun ChatScreen(
                             var menu by remember { mutableStateOf(false) }
                             Box {
                                 IconButton(onClick = { menu = true }) {
-                                    Icon(Icons.Filled.MoreVert, stringResource(R.string.chat_actions))
+                                    Icon(painterResource(R.drawable.icon_more), stringResource(R.string.chat_actions))
                                 }
                                 ChatMenu(menu, { menu = false }, { renaming = chat }, { deleting = chat })
                             }
@@ -207,10 +204,10 @@ private fun newMessageId() = UUID.randomUUID().toString()
 private fun ContinueCard(gate: Gate, enabled: Boolean, onContinue: () -> Unit) {
     Card(Modifier.fillMaxWidth().padding(horizontal = Space.m)) {
         Column(Modifier.fillMaxWidth().padding(Space.l), verticalArrangement = Arrangement.spacedBy(Space.s)) {
-            Text(stringResource(R.string.access_needed, gate.missing.what), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(gate.missing.needs), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.chat_continue_text), color = MaterialTheme.colorScheme.onSurfaceVariant)
             Button(onClick = onContinue, Modifier.align(Alignment.End), enabled = enabled) {
-                Text(stringResource(R.string.chat_continue))
+                Text(stringResource(R.string.common_continue))
             }
         }
     }
