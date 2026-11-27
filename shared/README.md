@@ -1,12 +1,12 @@
 # shared
 
-What every xenon app shares: the Go library in `libxenon`, and xenon's look and icons. The look and icons have one source each, here, and `libxenon/cmd/design` writes them into each app's own files, so Android, Wear OS, iPhone, Mac, Linux and Windows look the same.
+What every xenon app shares: the Go library in `libxenon`, and xenon's look, icons and words. Each has one source here, and `libxenon/cmd/design` writes it into each app's own files, so Android, Wear OS, iPhone, Mac, Linux and Windows look and read the same.
 
 The generated files are checked in. Each says at its top that it's generated; don't edit one by hand, because the next run overwrites it.
 
 ## Regenerate
 
-After changing anything in `look` or `icons`, run from `shared/libxenon`:
+After changing anything in `look`, `icons` or `words`, run from `shared/libxenon`:
 
 ```sh
 go run ./cmd/design
@@ -26,6 +26,7 @@ It fails and names the files when one is out of date, so CI can run it.
 |---|---|---|---|
 | `look/tokens.json` | `kotlin/dev/xenon/design/Look.kt`, `res/values/colors.xml`, `res/values-night/colors.xml` | `Design/Look.swift` | `Design/Look.axaml` |
 | `icons/<name>.svg` | `res/drawable/icon_<name>.xml` | `Assets.xcassets/Icons/<name>.imageset` | `Design/Icons.axaml` |
+| `words/<language>.json` | `res/values*/words.xml`, `res/xml/locales_config.xml`, and the pseudo-language in `android/shared/src/debug` | `Words.xcstrings`, `Design/Words.swift` | `Design/Words.g.cs` |
 
 ## Change a colour
 
@@ -69,3 +70,66 @@ The apps draw an icon by its name, in the colour around it:
 | Android | `Icon(painterResource(dev.xenon.shared.R.drawable.icon_chevron_right), contentDescription)` |
 | Apple | `Image("chevron-right")` |
 | desktop | `<PathIcon Data="{StaticResource IconChevronRight}" />` |
+
+## Add or change a word
+
+Every word an app shows is in `words/en.json`, in groups:
+
+```json
+"chat": {
+  "send": "Send",
+  "failed": "xenon couldn't finish that: {why}",
+  "tools": "{count, plural, one {Used # tool} other {Used # tools}}"
+}
+```
+
+- Write "xenon" in lower case, even at the start of a sentence.
+- Write whole sentences. Never build one in code from smaller words, because other languages order words differently. A sentence with something in it, such as a device's name, has a hole for it: `{device}`.
+- A word with a number is a plural, in [ICU MessageFormat](https://unicode-org.github.io/icu/userguide/format_parse/messages/): the plural covers the whole text, `#` is the number, and `other` is required. Other languages add the forms they need, such as Polish's `few` and `many`.
+- Don't put any other braces in a word.
+
+Regenerate, then use the word by its group and key:
+
+| App | Example |
+|---|---|
+| Android | `stringResource(R.string.chat_failed, why)`, `pluralStringResource(R.plurals.chat_tools, count, count)`, with `R` from `dev.xenon.shared` |
+| Apple | `Words.Chat.failed(why)`, `Words.Chat.tools(count)` |
+| desktop | `Words.Chat.Failed(why)`, `Words.Chat.Tools(count)` |
+
+Each app passes a word's holes in the order English first uses them, with a plural's number first.
+
+## Translations
+
+A developer writes only English: the words a feature shows go into `words/en.json` with that feature. Nobody writes a translation by hand. [i18nexus](https://i18nexus.com) machine-translates every new word into every language when it's pushed, people correct its translations there only when they want to, and pulling brings them back as `words/<language>.json`.
+
+The i18nexus project is made with the next-intl library, so its words are ICU MessageFormat in one JSON file per language.
+
+1. To add a language, add it to the project in i18nexus.
+2. Pull the translations, which writes `words/<language>.json`, such as `de.json` or `pt-BR.json`, then regenerate:
+
+   ```sh
+   go run ./cmd/design i18n pull
+   go run ./cmd/design
+   ```
+
+After adding or changing English words, push them so i18nexus translates them too:
+
+```sh
+go run ./cmd/design i18n push
+```
+
+Push adds and updates words but doesn't delete them; delete a word removed from `en.json` in i18nexus too.
+
+Both commands read the project's API key from `I18NEXUS_API_KEY`, and push also needs a personal access token with the "import strings" permission in `I18NEXUS_PERSONAL_ACCESS_TOKEN`. Set them in your shell only; never write either into a file in the repo.
+
+A language that lacks a word shows it in English. The generator refuses a translation that isn't a word in `en.json`, or that fills in different holes.
+
+## Find text that isn't translated
+
+Debug builds have a pseudo-language: English with every letter accented, about 40 % longer, and in brackets, such as `[Šéñð ~~]`. Any plain English on screen in it doesn't come from the word list, and any text cut off before its `]` doesn't fit.
+
+| App | How to switch to it |
+|---|---|
+| Android | With Developer options on, choose English (XA) in the system's languages. |
+| Apple | Xcode's own: Edit Scheme, Run, Options, App Language, Accented Pseudolanguage or Double-Length Pseudolanguage. |
+| desktop | Run it with `XENON_LANGUAGE=en-XA`. |
