@@ -1,7 +1,4 @@
 import SwiftUI
-#if os(macOS)
-import ServiceManagement
-#endif
 
 // This device, the others to control and watch, the Bluetooth pairings, and
 // leaving the network.
@@ -28,7 +25,6 @@ struct DevicesPage: View {
             }
             #if os(macOS)
             ThisMac(device: device)
-            OpenAtLogin()
             #endif
             Section {
                 ForEach(peers) { peer in
@@ -203,43 +199,6 @@ private struct ThisMac: View {
         } footer: {
             Text(Words.Presser.macAbout)
         }
-    }
-}
-
-// Opening at login keeps this Mac reachable from the other devices.
-private struct OpenAtLogin: View {
-    @State private var status = SMAppService.mainApp.status
-    @State private var failure: String?
-
-    var body: some View {
-        Section {
-            Toggle(Words.Devices.openAtLogin, isOn: Binding(get: { status == .enabled }, set: turn))
-            if status == .requiresApproval {
-                Button(Words.Devices.allowLoginItems) {
-                    SMAppService.openSystemSettingsLoginItems()
-                }
-            }
-            if let failure {
-                Text(failure)
-                    .foregroundStyle(Look.fail)
-            }
-        } footer: {
-            Text(Words.Devices.openAtLoginMac)
-        }
-    }
-
-    private func turn(_ on: Bool) {
-        do {
-            if on {
-                try SMAppService.mainApp.register()
-            } else {
-                try SMAppService.mainApp.unregister()
-            }
-            failure = nil
-        } catch {
-            failure = error.localizedDescription
-        }
-        status = SMAppService.mainApp.status
     }
 }
 #else

@@ -10,6 +10,14 @@ struct Provider: Decodable, Identifiable {
     let id: String
     let name: String
     let models: [Model]
+    let apiKey: String? // the key's environment name; an account's provider has none
+
+    var needsKey: Bool { !(apiKey ?? "").isEmpty }
+
+    enum CodingKeys: String, CodingKey {
+        case id, name, models
+        case apiKey = "api_key"
+    }
 }
 
 // Picks the cloud model xenon thinks with, and takes its provider's API key.
@@ -50,13 +58,15 @@ struct ModelPicker: View {
             } footer: {
                 Text(Words.Model.cloudNote)
             }
-            Section {
-                SecureField(Words.Model.key, text: $key)
-            } footer: {
-                if provider != nil && provider == savedProvider {
-                    Text(Words.Model.keyEmptyKeeps)
-                } else {
-                    Text(Words.Model.keyKeptKeychain)
+            if picked?.needsKey == true {
+                Section {
+                    SecureField(Words.Model.key, text: $key)
+                } footer: {
+                    if provider == savedProvider {
+                        Text(Words.Model.keyEmptyKeeps)
+                    } else {
+                        Text(Words.Model.keyKeptKeychain)
+                    }
                 }
             }
             if let failure {
@@ -76,9 +86,17 @@ struct ModelPicker: View {
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button(Words.Common.save, action: save)
-                    .disabled(model == nil || (key.isEmpty && provider != savedProvider))
+                    .disabled(model == nil || keyMissing)
             }
         }
+    }
+
+    private var picked: Provider? {
+        providers.first { $0.id == provider }
+    }
+
+    private var keyMissing: Bool {
+        picked?.needsKey == true && key.isEmpty && provider != savedProvider
     }
 
     private func save() {

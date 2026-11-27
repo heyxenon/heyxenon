@@ -6,12 +6,16 @@ struct MainView: View {
     let device: Device
     #if os(macOS)
     @Environment(\.openWindow) private var openWindow
+    #else
+    @State private var splashing = true // only at launch, since the view lives as long as the app
     #endif
 
     var body: some View {
         Group {
             if let error = device.error {
                 JoinFailed(error: error, tryAgain: device.restart)
+            } else if !device.welcomed {
+                Onboarding(device: device)
             } else if let link = device.link {
                 SignIn(link: link)
             } else if device.name != nil {
@@ -27,6 +31,14 @@ struct MainView: View {
         #if os(macOS)
         .onChange(of: device.remote) { if $1 != nil { openWindow(id: "remote") } }
         #else
+        .environment(\.splashing, splashing)
+        .overlayPreferenceValue(MarkSpot.self) { spot in
+            if splashing {
+                GeometryReader { proxy in
+                    Splash(target: spot.map { proxy[$0] }) { splashing = false }
+                }
+            }
+        }
         .sheet(isPresented: Binding(get: { device.remote != nil }, set: { _ in device.close() })) {
             Remote(device: device)
         }
@@ -129,11 +141,6 @@ private struct Joined: View {
                         }
                     }
                     #endif
-            }
-        }
-        .onAppear {
-            if device.needsModel {
-                page = .model
             }
         }
         .task { await device.chats.loadList() }

@@ -1,7 +1,6 @@
 import SwiftUI
 #if os(macOS)
 import AppKit
-import ServiceManagement
 #endif
 
 @main
@@ -17,7 +16,6 @@ struct XenonApp: App {
         // A Window, not a WindowGroup, so Open brings back the one window.
         Window(Words.App.name, id: "xenon") {
             MainView(device: device)
-                .task { askToOpenAtLogin() }
         }
         .defaultSize(width: 900, height: 640)
         .commands {
@@ -52,6 +50,8 @@ struct XenonApp: App {
 // The other devices reach this Mac only while xenon runs, so it outlives its
 // window, starts hidden at login and asks before quitting.
 final class Delegate: NSObject, NSApplicationDelegate {
+    static var reopening = false // set when xenon quits to start again
+
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         false
     }
@@ -65,7 +65,7 @@ final class Delegate: NSObject, NSApplicationDelegate {
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         // Logging out or shutting down quits without asking.
-        if NSAppleEventManager.shared().currentAppleEvent?.attributeDescriptor(forKeyword: kAEQuitReason) != nil {
+        if Delegate.reopening || NSAppleEventManager.shared().currentAppleEvent?.attributeDescriptor(forKeyword: kAEQuitReason) != nil {
             return .terminateNow
         }
         NSApp.activate()
@@ -75,25 +75,6 @@ final class Delegate: NSObject, NSApplicationDelegate {
         alert.addButton(withTitle: Words.Common.quit)
         alert.addButton(withTitle: Words.Common.cancel)
         return alert.runModal() == .alertFirstButtonReturn ? .terminateNow : .terminateCancel
-    }
-}
-
-// Asks once, so this Mac stays reachable once it restarts.
-@MainActor
-private func askToOpenAtLogin() {
-    guard !UserDefaults.standard.bool(forKey: "askedToOpenAtLogin") else { return }
-    UserDefaults.standard.set(true, forKey: "askedToOpenAtLogin")
-    NSApp.activate()
-    let alert = NSAlert()
-    alert.messageText = Words.Devices.openAtLoginAsk
-    alert.informativeText = Words.Devices.openAtLoginMac
-    alert.addButton(withTitle: Words.Devices.openAtLogin)
-    alert.addButton(withTitle: Words.Common.notNow)
-    guard alert.runModal() == .alertFirstButtonReturn else { return }
-    do {
-        try SMAppService.mainApp.register()
-    } catch {
-        NSAlert(error: error).runModal()
     }
 }
 
