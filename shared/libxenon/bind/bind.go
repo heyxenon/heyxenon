@@ -63,6 +63,7 @@ type Xenon struct {
 	mu       sync.Mutex
 	agent    *thinking.Agent // nil if no model is set or it failed to load
 	agentErr error
+	thinkOn  string        // the device that answers the chats this one would, or ""
 	net      *network.Node // nil until Start joins
 	buddy    *control.Buddy
 
@@ -76,14 +77,15 @@ type device struct {
 	Dir      string `json:"dir"`
 	Hostname string `json:"hostname"`
 	network.State
-	Zone  string         `json:"zone"`
-	Model thinking.Model `json:"model"`
-	Tools []string       `json:"tools"` // what this app runs, from the tools folder
+	Zone  string     `json:"zone"`
+	Model whoAnswers `json:"model"`
+	Tools []string   `json:"tools"` // what this app runs, from the tools folder
 }
 
 // New reads the app's settings, e.g.
 // {"dir":"…","hostname":"mac","label":"My Mac","kind":"laptop","platform":"macos",
-// "zone":"Asia/Kolkata","model":{"provider":"anthropic","name":"claude-opus-5-5","key":"…"}}.
+// "zone":"Asia/Kolkata","model":{"provider":"anthropic","name":"claude-opus-5-5","key":"…"}};
+// "model" is what the call "model" takes.
 func New(settings string, host Host) (*Xenon, error) {
 	var d device
 	if err := json.Unmarshal([]byte(settings), &d); err != nil {
@@ -100,8 +102,8 @@ func New(settings string, host Host) (*Xenon, error) {
 	c.Network.Hostname = d.Hostname
 	c.Network.State = d.State
 	ctx, cancel := context.WithCancel(context.Background())
-	x := &Xenon{host: host, config: c.Network, thinking: c.Thinking, zone: d.Zone, files: filepath.Join(d.Dir, "xenon"), ctx: ctx, cancel: cancel, toolCalls: map[string]chan toolResult{}}
-	x.chats, err = chats.Open(chats.Config{Dir: d.Dir, Device: x.deviceName, Agent: x.thinker, Tell: x.send})
+	x := &Xenon{host: host, config: c.Network, thinking: c.Thinking, zone: d.Zone, thinkOn: d.Model.ThinkOn, files: filepath.Join(d.Dir, "xenon"), ctx: ctx, cancel: cancel, toolCalls: map[string]chan toolResult{}}
+	x.chats, err = chats.Open(chats.Config{Dir: d.Dir, Device: x.deviceName, Agent: x.thinker, ThinkOn: x.thinksOn, Tell: x.send})
 	if err != nil {
 		cancel()
 		return nil, err
@@ -125,7 +127,7 @@ func New(settings string, host Host) (*Xenon, error) {
 	}
 	if d.Model.Name != "" {
 		// A bad model setting shouldn't block the network; report it on the first send.
-		x.agent, x.agentErr = x.newAgent(d.Model)
+		x.agent, x.agentErr = x.newAgent(d.Model.Model)
 	}
 	if x.agent != nil {
 		x.config.State.Model = d.Model.Name
