@@ -20,6 +20,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/heyxenon/xenon/libxenon"
+	"github.com/heyxenon/xenon/libxenon/accounts"
 	"github.com/heyxenon/xenon/libxenon/chats"
 	"github.com/heyxenon/xenon/libxenon/control"
 	"github.com/heyxenon/xenon/libxenon/network"
@@ -44,6 +45,15 @@ type Host interface {
 	// watches: H.264 in Annex B for the app to decode. It is called from one
 	// goroutine per watched device.
 	Frame(device string, frame []byte)
+	// OpenURL shows a sign-in page in a browser, which the app may close on
+	// the event "account".
+	OpenURL(url string) error
+	// Secret returns what SetSecret kept under name, or "" if nothing is.
+	Secret(name string) (string, error)
+	// SetSecret keeps secret under name where only this app on this device
+	// can read it: the Android Keystore, the keychain, or the system's
+	// credential store.
+	SetSecret(name, secret string) error
 }
 
 // Xenon is the Go side of the app.
@@ -56,6 +66,7 @@ type Xenon struct {
 
 	chats    *chats.Chats
 	answered chan struct{} // closed when chats.Run returns
+	accounts []*accounts.Account
 	tools    *mcp.Server
 	agent    *thinking.Agent // nil if no model is set or it failed to load
 	agentErr error
@@ -81,7 +92,8 @@ type device struct {
 
 // New reads the app's settings, e.g.
 // {"dir":"…","hostname":"mac","label":"My Mac","kind":"laptop","platform":"macos",
-// "zone":"Asia/Kolkata","model":{"provider":"anthropic","name":"claude-opus-5-5","key":"…"}}.
+// "zone":"Asia/Kolkata","model":{"provider":"anthropic","name":"claude-opus-5-5","key":"…"}},
+// with no key for an account's provider, such as chatgpt.
 func New(settings string, host Host) (*Xenon, error) {
 	var d device
 	if err := json.Unmarshal([]byte(settings), &d); err != nil {
@@ -99,6 +111,7 @@ func New(settings string, host Host) (*Xenon, error) {
 	c.Network.State = d.State
 	ctx, cancel := context.WithCancel(context.Background())
 	x := &Xenon{host: host, config: c.Network, files: filepath.Join(d.Dir, "xenon"), ctx: ctx, cancel: cancel, toolCalls: map[string]chan toolResult{}}
+	x.accounts = accounts.Open(c.Accounts, host, func(s accounts.Status) { x.send("account", s) })
 	x.chats, err = chats.Open(chats.Config{Dir: d.Dir, Device: x.deviceName, Agent: x.thinker, Tell: x.send})
 	if err != nil {
 		cancel()
@@ -138,7 +151,7 @@ func (x *Xenon) newAgent(c thinking.Config, d device) (*thinking.Agent, error) {
 	if err != nil {
 		return nil, err
 	}
-	c.Chats, c.Zone, c.Model = x.chats.Service(), zone, d.Model
+	c.Chats, c.Zone, c.Model, c.Accounts = x.chats.Service(), zone, d.Model, x.thinkingAccounts()
 	c.Tools = ownTools{x}
 	c.EssentialTools = tools.Names(tools.Essential)
 	c.StandardTools = tools.Names(tools.Essential, tools.Standard)
@@ -285,8 +298,11 @@ func (x *Xenon) Call(name, args string) (string, error) {
 	case "result":
 		return x.result(args)
 	case "models":
-		body, err := json.Marshal(thinking.Models())
-		return string(body), err
+		return x.models()
+	case "accounts":
+		return x.accountList()
+	case "account.signIn", "account.cancel", "account.signOut":
+		return x.accountCall(name, args)
 	case "chats":
 		return reply(x.chats.List(x.ctx))
 	case "history":
