@@ -16,10 +16,7 @@ struct Onboarding: View {
             FirstRun(device: device, otherWays: { step = .otherWays }, answered: { step = .permissions })
         case .otherWays:
             NavigationStack {
-                ModelPicker(models: device.models, provider: device.provider, model: device.model, keySaved: !device.needsModel) { provider, model, key in
-                    try device.use(provider: provider, model: model, key: key)
-                    step = .permissions
-                }
+                ModelPage(device: device) { step = .permissions }
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button(Words.Common.back) { step = .start }
@@ -28,9 +25,19 @@ struct Onboarding: View {
             }
         case .permissions:
             NavigationStack {
-                PermissionsPage(onboarding: device.welcome)
+                PermissionsPage(onboarding: finish)
             }
         }
+    }
+}
+
+extension Onboarding {
+    // The panel opens once with how to call it from any app.
+    private func finish() {
+        device.welcome()
+        #if os(macOS)
+        AskPanel.show(hint: Words.Start.shortcutHint(GlobalShortcut.shown))
+        #endif
     }
 }
 

@@ -1,12 +1,10 @@
 import SwiftUI
 
-// xenon's window: signing in, then the chats and devices; the remote opens in
-// its own window on the Mac and as a sheet on iPhone.
+// xenon's window: signing in, then the chats and devices; another device's
+// screen opens in a floating panel on the Mac and full screen on iPhone.
 struct MainView: View {
     let device: Device
-    #if os(macOS)
-    @Environment(\.openWindow) private var openWindow
-    #else
+    #if os(iOS)
     @State private var splashing = true // only at launch, since the view lives as long as the app
     #endif
 
@@ -28,9 +26,7 @@ struct MainView: View {
         }
         .tint(Look.strong)
         .font(.look(.body))
-        #if os(macOS)
-        .onChange(of: device.remote) { if $1 != nil { openWindow(id: "remote") } }
-        #else
+        #if os(iOS)
         .environment(\.splashing, splashing)
         .overlayPreferenceValue(MarkSpot.self) { spot in
             if splashing {
@@ -39,8 +35,8 @@ struct MainView: View {
                 }
             }
         }
-        .sheet(isPresented: Binding(get: { device.remote != nil }, set: { _ in device.close() })) {
-            Remote(device: device)
+        .fullScreenCover(isPresented: Binding(get: { device.remote != nil || device.watchEnded != nil }, set: { _ in device.close() })) {
+            WatchView(device: device)
         }
         #endif
     }
@@ -118,13 +114,13 @@ private struct Joined: View {
 
     var body: some View {
         NavigationSplitView(preferredCompactColumn: $column) {
-            Sidebar(chats: device.chats, page: $page, newChat: newChat)
+            Sidebar(device: device, page: $page, newChat: newChat, open: open)
         } detail: {
             switch page {
             case .devices:
                 DevicesPage(device: device)
             case .model:
-                ModelPicker(models: device.models, provider: device.provider, model: device.model, keySaved: !device.needsModel, onPicked: device.use)
+                ModelPage(device: device)
             case .permissions:
                 PermissionsPage()
             case .chat, nil:
@@ -143,8 +139,16 @@ private struct Joined: View {
                     #endif
             }
         }
-        .task { await device.chats.loadList() }
+        .task {
+            await device.chats.loadList()
+            await device.loadAccounts()
+        }
         .focusedSceneValue(\.newChat, newChat)
+        .onChange(of: device.requestedPage) { _, wanted in
+            guard let wanted else { return }
+            open(wanted)
+            device.requestedPage = nil
+        }
         .onChange(of: page, initial: true) {
             // No page keeps the chat on screen, since going back on iPhone
             // picks none; New chat clears it.
@@ -170,6 +174,12 @@ private struct Joined: View {
         let open = device.chats.open
         let title = device.chats.list.first { $0.id == open.id }?.title ?? ""
         return Text(title.isEmpty ? Words.Chat.new : title)
+    }
+
+    // The foot's pages aren't rows of the list, so opening one also shows it on iPhone.
+    private func open(_ shown: Page) {
+        page = shown
+        column = .detail
     }
 
     private func newChat() {
