@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -54,6 +55,7 @@ import com.mikepenz.markdown.model.rememberMarkdownState
 import dev.xenon.design.Look
 import dev.xenon.design.Look.Space
 import dev.xenon.design.Mark
+import dev.xenon.design.landsTheSplash
 import dev.xenon.shared.R
 import kotlinx.coroutines.delay
 import org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor
@@ -86,20 +88,24 @@ fun Feed(chats: Chats, unqueue: (Queued) -> Unit, modifier: Modifier) {
     }
 }
 
+// With nothing to answer, it says so and offers the model page.
 @Composable
-fun EmptyChat(modifier: Modifier) {
+fun EmptyChat(modifier: Modifier, chooseModel: (() -> Unit)?) {
     Column(
         modifier.padding(Space.xl),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Mark(64.dp)
+        Mark(64.dp, Modifier.landsTheSplash())
         Text(
-            stringResource(R.string.chat_empty),
+            stringResource(if (chooseModel == null) R.string.chat_empty else R.string.model_nothing_answers),
             Modifier.padding(top = Space.l),
             style = MaterialTheme.typography.headlineSmall,
             textAlign = TextAlign.Center,
         )
+        if (chooseModel != null) {
+            Button(onClick = chooseModel, Modifier.padding(top = Space.l)) { Text(stringResource(R.string.model_choose_who)) }
+        }
     }
 }
 

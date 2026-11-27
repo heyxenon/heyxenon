@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.xenon.design.Look.Space
 import dev.xenon.design.Mark
+import dev.xenon.design.landsTheSplash
 import dev.xenon.shared.R
 
 // Signing in happens in the browser, so once it opens the screen says it waits for it.
@@ -67,7 +68,7 @@ fun JoinFailed(error: String, tryAgain: () -> Unit) {
 }
 
 @Composable
-private fun Opening(content: @Composable ColumnScope.() -> Unit) {
+fun Opening(content: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(Space.xl),
         verticalArrangement = Arrangement.Center,
@@ -78,14 +79,14 @@ private fun Opening(content: @Composable ColumnScope.() -> Unit) {
             verticalArrangement = Arrangement.spacedBy(Space.l),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Mark(72.dp, Modifier.padding(bottom = Space.s))
+            Mark(72.dp, Modifier.padding(bottom = Space.s).landsTheSplash())
             content()
         }
     }
 }
 
 @Composable
-private fun Busy(words: String) {
+fun Busy(words: String) {
     Row(
         Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
         verticalAlignment = Alignment.CenterVertically,

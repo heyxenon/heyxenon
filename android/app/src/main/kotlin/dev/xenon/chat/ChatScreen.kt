@@ -54,6 +54,7 @@ fun ChatScreen(
     focusInput: Boolean,
     onFocused: () -> Unit,
     chooseAssistant: (() -> Unit)?,
+    answers: Boolean,
     open: (Page) -> Unit,
 ) {
     val drawer = rememberDrawerState(DrawerValue.Closed)
@@ -117,14 +118,14 @@ fun ChatScreen(
                     },
                 )
             },
-            bottomBar = { Bottom(chats, gate, focusInput, onFocused, ::tryTo) },
+            bottomBar = { Bottom(chats, gate, focusInput, onFocused, answers, ::tryTo) },
             snackbarHost = { SnackbarHost(snackbar) },
         ) { padding ->
             Column(Modifier.fillMaxSize().padding(padding)) {
                 if (chats.opening) LinearProgressIndicator(Modifier.fillMaxWidth())
                 val content = Modifier.fillMaxWidth().weight(1f)
                 when {
-                    chats.open == null -> EmptyChat(content)
+                    chats.open == null -> EmptyChat(content, chooseModel = { open(Page.Model) }.takeUnless { answers })
                     chats.failed != null -> OpenFailed(chats.failed.orEmpty(), { scope.launch { chats.reload() } }, content)
                     holdsNothing(chats) -> NothingYet(content)
                     else -> Feed(chats, { tryTo(R.string.chat_unqueue_failed) { chats.unqueue(it) } }, content)
@@ -146,7 +147,7 @@ private fun holdsNothing(chats: Chats) =
     !chats.opening && chats.history.isEmpty() && chats.queue.isEmpty() && chats.steps.isEmpty() && chats.turn == null
 
 @Composable
-private fun Bottom(chats: Chats, gate: Gate, focusInput: Boolean, onFocused: () -> Unit, tryTo: (Int, suspend () -> Unit) -> Unit) {
+private fun Bottom(chats: Chats, gate: Gate, focusInput: Boolean, onFocused: () -> Unit, answers: Boolean, tryTo: (Int, suspend () -> Unit) -> Unit) {
     var text by rememberSaveable { mutableStateOf("") }
     // A failed send keeps the message's ID, so sending again doesn't get it answered twice.
     var message by rememberSaveable(chats.open) { mutableStateOf(newMessageId()) }
@@ -194,6 +195,7 @@ private fun Bottom(chats: Chats, gate: Gate, focusInput: Boolean, onFocused: () 
             stop = { tryTo(R.string.chat_stop_failed) { chats.stop() } },
             focusInput = focusInput,
             onFocused = onFocused,
+            answers = answers,
         )
     }
 }

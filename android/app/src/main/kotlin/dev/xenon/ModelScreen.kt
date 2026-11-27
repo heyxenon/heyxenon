@@ -54,8 +54,10 @@ private fun ModelForm(call: (name: String, args: String) -> String, onPicked: (M
     val provider = providers.find { it.getString("id") == providerId }
     val models = provider?.getJSONArray("models")?.objects().orEmpty()
     val model = models.find { it.getString("id") == modelId }
-    val picked = if (provider != null && model != null && key.text.isNotBlank()) {
-        Model(provider.getString("id"), model.getString("id"), key.text.toString())
+    // An account's provider, such as ChatGPT, signs in instead of taking a key.
+    val needsKey = provider?.optString("api_key").orEmpty().isNotEmpty()
+    val picked = if (provider != null && model != null && (key.text.isNotBlank() || !needsKey)) {
+        Model(provider.getString("id"), model.getString("id"), if (needsKey) key.text.toString() else "")
     } else {
         null
     }
@@ -69,12 +71,14 @@ private fun ModelForm(call: (name: String, args: String) -> String, onPicked: (M
             modelId = null
         }
         Choice(stringResource(R.string.model_label), models, model) { modelId = it.getString("id") }
-        OutlinedSecureTextField(
-            key,
-            Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.model_key)) },
-            supportingText = { Text(stringResource(R.string.model_key_kept_phone)) },
-        )
+        if (needsKey) {
+            OutlinedSecureTextField(
+                key,
+                Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.model_key)) },
+                supportingText = { Text(stringResource(R.string.model_key_kept_phone)) },
+            )
+        }
         Button(onClick = { picked?.let(onPicked) }, Modifier.align(Alignment.End), enabled = picked != null) {
             Text(stringResource(R.string.common_save))
         }

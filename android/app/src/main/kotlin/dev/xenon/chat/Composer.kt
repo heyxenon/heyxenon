@@ -45,8 +45,9 @@ fun Composer(
     stop: () -> Unit,
     focusInput: Boolean,
     onFocused: () -> Unit,
+    answers: Boolean,
 ) {
-    val sendable = text.isNotBlank() && !sending
+    val sendable = text.isNotBlank() && !sending && answers
     val box = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     LaunchedEffect(focusInput) {
@@ -61,7 +62,7 @@ fun Composer(
         text,
         onText,
         Modifier.fillMaxWidth().padding(horizontal = Space.m, vertical = Space.s).focusRequester(box),
-        placeholder = { Text(stringResource(R.string.chat_ask)) },
+        placeholder = { Text(stringResource(if (answers) R.string.chat_ask else R.string.model_choose_who)) },
         trailingIcon = {
             Row {
                 if (running) StopButton(stop)

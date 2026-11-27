@@ -15,7 +15,7 @@ import dev.xenon.shared.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PageScaffold(title: String, back: (() -> Unit)?, content: @Composable (PaddingValues) -> Unit) {
+fun PageScaffold(title: String, back: (() -> Unit)?, bottomBar: @Composable () -> Unit = {}, content: @Composable (PaddingValues) -> Unit) {
     if (back != null) BackHandler(onBack = back)
     Scaffold(
         topBar = {
@@ -30,6 +30,7 @@ fun PageScaffold(title: String, back: (() -> Unit)?, content: @Composable (Paddi
                 },
             )
         },
+        bottomBar = bottomBar,
         content = content,
     )
 }

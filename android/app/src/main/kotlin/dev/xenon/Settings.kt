@@ -12,7 +12,10 @@ data class Model(val provider: String, val name: String, val key: String)
 fun settings(context: Context, tools: Tools, model: Model?): JSONObject {
     val settings = context.joinSettings("phone", "android").put("tools", JSONArray(tools.names))
     if (model != null) {
-        settings.put("model", JSONObject().put("provider", model.provider).put("name", model.name).put("key", model.key))
+        val picked = JSONObject().put("provider", model.provider).put("name", model.name)
+        // An account's model, such as ChatGPT's, signs in instead of a key.
+        if (model.key.isNotEmpty()) picked.put("key", model.key)
+        settings.put("model", picked)
     }
     return settings
 }
