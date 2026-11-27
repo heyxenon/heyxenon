@@ -1,6 +1,7 @@
 package dev.xenon.chat
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.DrawerValue
@@ -78,9 +80,17 @@ fun ChatScreen(
         scope.launch { drawer.close() }
         scope.launch { chats.show(chat) }
     }
+    var renaming by remember { mutableStateOf<Chat?>(null) }
+    var deleting by remember { mutableStateOf<Chat?>(null) }
+    renaming?.let { chat ->
+        RenameDialog(chat.title, { renaming = null }) { title -> tryTo(R.string.chat_rename_failed) { chats.rename(chat.id, title) } }
+    }
+    deleting?.let { chat ->
+        DeleteDialog({ deleting = null }) { tryTo(R.string.chat_delete_failed) { chats.delete(chat.id) } }
+    }
     ModalNavigationDrawer(
         drawerState = drawer,
-        drawerContent = { ChatDrawer(chats, openChat, chooseAssistant, open) },
+        drawerContent = { ChatDrawer(chats, openChat, chooseAssistant, open, { renaming = it }, { deleting = it }) },
     ) {
         Scaffold(
             topBar = {
@@ -95,6 +105,16 @@ fun ChatScreen(
                         if (chats.open != null) {
                             IconButton(onClick = { openChat(null) }) {
                                 Icon(Icons.Filled.Add, stringResource(R.string.chat_new))
+                            }
+                        }
+                        // A chat just started has nothing to rename until it's listed.
+                        chats.list.find { it.id == chats.open }?.let { chat ->
+                            var menu by remember { mutableStateOf(false) }
+                            Box {
+                                IconButton(onClick = { menu = true }) {
+                                    Icon(Icons.Filled.MoreVert, stringResource(R.string.chat_actions))
+                                }
+                                ChatMenu(menu, { menu = false }, { renaming = chat }, { deleting = chat })
                             }
                         }
                     },

@@ -98,6 +98,16 @@ class Chats(
         continueIn = null
     }
 
+    suspend fun rename(chat: String, title: String) {
+        xenon("rename", JSONObject().put("chat", chat).put("title", title))
+    }
+
+    // The chats event removes it from the list; the open one closes at once.
+    suspend fun delete(chat: String) {
+        xenon("delete", JSONObject().put("chat", chat))
+        if (open == chat) clear(null)
+    }
+
     suspend fun stop() {
         val chat = open ?: return
         xenon("stop", JSONObject().put("chat", chat))
