@@ -148,8 +148,8 @@ sealed partial class Onboarding : UserControl
             var model = plan.Models[0];
             var choice = new ModelPicker.Choice(plan.Id, model.Id, Key: null);
             await node.UseModel(choice);
-            ModelPicker.Save(choice, model.Name);
-            Decide(Words.Account.SignedIn(account.Name, signedIn.Email ?? ""));
+            ModelPicker.Save(choice, model.Name, account.Name, signedIn.Email);
+            Decide(ModelPicker.SavedName()!);
         }
         catch (InvalidOperationException failure)
         {
