@@ -17,6 +17,7 @@ cd android && ./gradlew assembleDebug
 
 ```sh
 shared/libxenon/build.sh apple
+apple/stage-llama.sh # llama.cpp and libffi, for the iPhone's local models
 (cd common/generate && go run .)
 cd apple && xcodegen
 ```
