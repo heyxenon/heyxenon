@@ -103,6 +103,11 @@ final class Device: NSObject, BindHostProtocol {
     @ObservationIgnored var encoding = false // while Go asks for frames
     #endif
 
+    // What people call device, as its row shows it: its label, else its name.
+    func shownName(of device: String) -> String {
+        peers.first { $0.name == device }?.shownName ?? device
+    }
+
     // Go's folder, named after the app, so a test build keeps its own network
     // and chats apart from the real one's on the same Mac.
     static let folder = URL.applicationSupportDirectory.appending(path: Bundle.main.object(forInfoDictionaryKey: "CFBundleExecutable") as! String)
@@ -367,7 +372,7 @@ final class Device: NSObject, BindHostProtocol {
                     // A watch that ends before its first frame failed, and said why;
                     // a later note, such as about control, isn't why it ended.
                     let failed = picturing ? nil : said
-                    watchEnded = failed ?? ended?["error"].map(Word.say) ?? Words.Watching.ended(device)
+                    watchEnded = failed ?? ended?["error"].map(Word.say) ?? Words.Watching.ended(shownName(of: device))
                     watched = nil
                 }
             #if os(macOS)
