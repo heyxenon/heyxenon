@@ -1,4 +1,5 @@
 import SwiftUI
+import Valet
 import Xenon
 #if os(macOS)
 import ServiceManagement
@@ -124,7 +125,7 @@ struct MainView: View {
                         }
                     }
                 }
-                Toggle("Share this screen", isOn: Binding(get: { device.state.sharing }, set: device.share))
+                Toggle("Share this screen", isOn: Binding(get: { device.sharing != nil }, set: device.share))
                 #endif
                 if let said = device.said {
                     Text(said)
@@ -173,7 +174,6 @@ final class Device: NSObject, BindHostProtocol {
         var presses = false
         var buddy = false
         var buddyFor: [String]? // null while it is no one's keyboard
-        var sharing = false
     }
 
     // ControlView is who controls this device and what it controls, each
@@ -207,10 +207,11 @@ final class Device: NSObject, BindHostProtocol {
     @ObservationIgnored weak var player: Player? // the remote's, for frame to feed
     @ObservationIgnored private var xenon: BindXenon?
     private let pressing = DispatchQueue(label: "xenon-press")
+    @ObservationIgnored @MainActor private lazy var signInPage = SignInPage()
     #if os(macOS)
     @ObservationIgnored @MainActor private lazy var bluetooth = Radio()
     private let presser = Presser()
-    @ObservationIgnored private var sharing: Sharing?
+    private(set) var sharing: Sharing?
     #endif
 
     override init() {
@@ -303,26 +304,22 @@ final class Device: NSObject, BindHostProtocol {
         xenon?.setPresses(AXIsProcessTrusted())
     }
 
-    // share starts or stops sharing this Mac's screen. Capture starts before
-    // Go lets anyone watch, and the share ends when the capture does.
+    // share starts or stops sharing this Mac's screen; the share ends when
+    // the capture does.
     func share(_ on: Bool) {
         if !on {
             sharing?.stop()
             sharing = nil
-            call("share", ["on": false])
         } else if !CGRequestScreenCaptureAccess() {
             said = "Allow xenon in System Settings › Privacy & Security › Screen & System Audio Recording."
-            call("share", ["on": false]) // so a device waiting to watch hears no
         } else {
             Task { @MainActor [self] in
                 do {
                     let started = try await Sharing(sent: { [xenon] in xenon?.shareFrame($0, micros: $1) }, stopped: { self.share(false) })
                     sharing?.stop()
                     sharing = started
-                    call("share", ["on": true])
                 } catch {
                     said = error.localizedDescription
-                    call("share", ["on": false])
                 }
             }
         }
@@ -352,6 +349,30 @@ final class Device: NSObject, BindHostProtocol {
         #else
         throw NSError(domain: "xenon", code: 1, userInfo: [NSLocalizedDescriptionKey: "An iPhone can't press on itself."])
         #endif
+    }
+
+    // openURL is Go's Host.OpenURL: closing the sheet early cancels the sign-in, and the
+    // "account" event closes it.
+    func openURL(_ url: String?) throws {
+        guard let url = url.flatMap(URL.init(string:)) else {
+            throw NSError(domain: "xenon", code: 1, userInfo: [NSLocalizedDescriptionKey: Words.Account.notWebAddress])
+        }
+        Task { @MainActor in
+            signInPage.open(url) { self.call("account.cancel", [String: String]()) }
+        }
+    }
+
+    // secret and setSecret are Go's Host.Secret and Host.SetSecret, kept in the keychain.
+    func secret(_ name: String?) throws -> String {
+        do {
+            return try keys.string(forKey: name ?? "")
+        } catch KeychainError.itemNotFound {
+            return ""
+        }
+    }
+
+    func setSecret(_ name: String?, secret: String?) throws {
+        try keys.setString(secret ?? "", forKey: name ?? "")
     }
 
     // call runs the Go call name off the main thread, as radio needs, then
@@ -444,10 +465,6 @@ final class Device: NSObject, BindHostProtocol {
                     watched = nil
                 }
             #if os(macOS)
-            case "asked": // a device wants to watch: shares once Screen Recording is allowed, else asks for it
-                share(true)
-            case "unshare":
-                share(false)
             case "encode":
                 sharing?.encode((try? JSONDecoder().decode([String: Bool].self, from: body))?["on"] == true)
             case "keyframe":
@@ -455,6 +472,8 @@ final class Device: NSObject, BindHostProtocol {
             #endif
             case "removed":
                 restart() // signs in again
+            case "account":
+                Task { @MainActor in signInPage.close() }
             case "step", "done":
                 chat.onEvent(topic ?? "", body)
             case "tool":
