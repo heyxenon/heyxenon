@@ -1,7 +1,7 @@
 import UserNotifications
 
 // A notice Go posts, with its buttons and reply box; the person's answer goes
-// back to Go, for the plugin that posted it or the reply it drafted.
+// back to the plugin that posted it, if any.
 struct Notice: Decodable {
     let id: String
     let plugin: String?
@@ -11,8 +11,7 @@ struct Notice: Decodable {
     let reply: String? // the reply box's hint; no box without one
 }
 
-private let replyAction = "reply"
-private let buttonAction = "button:" // and the button's label
+private let replyAction = "reply" // a button's action is its index
 
 // A plugin's notice goes back to Go; the others are the gate's.
 extension Device: UNUserNotificationCenterDelegate {
@@ -36,47 +35,47 @@ private func isNotice(_ notification: UNNotification) -> Bool {
 }
 
 extension Device {
+    @MainActor
     func show(_ notice: Notice) async {
         let content = UNMutableNotificationContent()
-        content.title = Word.say(notice.title)
-        content.body = Word.say(notice.text)
-        content.userInfo = ["plugin": notice.plugin ?? "", "notice": notice.id]
-        content.categoryIdentifier = await category(notice)
+        content.title = notice.title
+        content.body = notice.text
+        content.userInfo = ["plugin": notice.plugin ?? "", "notice": notice.id, "buttons": notice.buttons ?? []]
+        content.categoryIdentifier = notice.id
+        setCategory(UNNotificationCategory(identifier: notice.id, actions: actions(notice), intentIdentifiers: [], options: .customDismissAction))
         await showNotification(content, as: notice.id)
     }
 
-    // Tapping the notice itself only opens xenon. A drafted reply's notice
-    // has no plugin, yet Go sends the reply on its Send.
+    // Tapping the notice itself only opens xenon; any answer, or closing it,
+    // ends its category.
+    @MainActor
     func answered(_ response: UNNotificationResponse) {
         let info = response.notification.request.content.userInfo
-        guard let plugin = info["plugin"] as? String, let notice = info["notice"] as? String else { return }
-        var answer = ["plugin": plugin, "notice": notice]
+        noticeCategories = noticeCategories.filter { $0.identifier != response.notification.request.identifier }
+        UNUserNotificationCenter.current().setNotificationCategories(noticeCategories)
+        guard let plugin = info["plugin"] as? String, !plugin.isEmpty else { return }
+        var answer = ["plugin": plugin]
+        let buttons = info["buttons"] as? [String] ?? []
         if let typed = response as? UNTextInputNotificationResponse {
             answer["text"] = typed.userText
-        } else if response.actionIdentifier.hasPrefix(buttonAction) {
-            answer["button"] = String(response.actionIdentifier.dropFirst(buttonAction.count))
+        } else if let index = Int(response.actionIdentifier), buttons.indices.contains(index) {
+            answer["button"] = buttons[index]
         } else {
             return
         }
         Task { try? await xenon?.runInBackground("plugin.answer", answer) }
     }
 
-    // Notices with the same buttons and reply hint share a category, which
-    // joins the ones registered already.
-    private func category(_ notice: Notice) async -> String {
-        let id = ((notice.buttons ?? []) + [notice.reply ?? ""]).joined(separator: "\n")
-        let center = UNUserNotificationCenter.current()
-        var known = await center.notificationCategories()
-        if !known.contains(where: { $0.identifier == id }) {
-            known.insert(UNNotificationCategory(identifier: id, actions: actions(notice), intentIdentifiers: []))
-            center.setNotificationCategories(known)
-        }
-        return id
+    // Categories are set only here, on the main actor, so two notices can't
+    // race to register theirs.
+    @MainActor
+    private func setCategory(_ category: UNNotificationCategory) {
+        noticeCategories.insert(category)
+        UNUserNotificationCenter.current().setNotificationCategories(noticeCategories)
     }
 
     private func actions(_ notice: Notice) -> [UNNotificationAction] {
-        // A button answers with its label as Go gave it, which may be a word.
-        var actions = (notice.buttons ?? []).map { UNNotificationAction(identifier: buttonAction + $0, title: Word.say($0)) }
+        var actions = (notice.buttons ?? []).enumerated().map { UNNotificationAction(identifier: String($0.offset), title: $0.element) }
         if let hint = notice.reply {
             actions.append(UNTextInputNotificationAction(identifier: replyAction, title: Words.Plugins.reply, textInputButtonTitle: Words.Plugins.reply, textInputPlaceholder: hint))
         }
