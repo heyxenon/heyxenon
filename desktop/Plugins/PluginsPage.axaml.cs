@@ -203,6 +203,7 @@ sealed partial class PluginsPage : UserControl
             "skipped" => Words.Plugins.RunSkipped(when),
             "failed" => Words.Plugins.RunFailed(when),
             "refused" => Words.Plugins.RunRefused(when),
+            "late" => Words.Plugins.RunLate(when),
             _ => Words.Plugins.RunRan(when),
         }];
         if (run.Why != null)
@@ -228,6 +229,8 @@ sealed partial class PluginsPage : UserControl
         "bluetooth" => Words.Plugins.OnBluetooth,
         "focus" => Words.Plugins.OnFocus,
         "signal" => Words.Plugins.OnSignal,
+        "presence" => Words.Plugins.OnPresence,
+        "motion" => Words.Plugins.OnMotion,
         _ => Words.Plugins.OnRun,
     };
 

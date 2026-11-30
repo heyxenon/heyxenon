@@ -187,6 +187,8 @@ private struct PluginRow: View {
         case "bluetooth": Words.Plugins.onBluetooth
         case "focus": Words.Plugins.onFocus
         case "signal": Words.Plugins.onSignal
+        case "presence": Words.Plugins.onPresence
+        case "motion": Words.Plugins.onMotion
         default: Words.Plugins.onTime
         }
     }
@@ -243,6 +245,7 @@ private struct Runs: View {
         case "skipped": return Words.Plugins.runSkipped(when)
         case "failed": return Words.Plugins.runFailed(when)
         case "refused": return Words.Plugins.runRefused(when)
+        case "late": return Words.Plugins.runLate(when)
         default: return Words.Plugins.runRan(when)
         }
     }
