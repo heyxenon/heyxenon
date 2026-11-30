@@ -22,16 +22,24 @@ android {
         create("side") { dimension = "store" }
         create("play") { dimension = "store" }
     }
+
+    // llama-server for local models runs from nativeLibraryDir, beside its libraries.
+    packaging { jniLibs { useLegacyPackaging = true } }
 }
 
 dependencies {
     // Built by shared/libxenon/build.sh android.
+    // llama-server for local models: ../stage-llama.sh
     implementation(files("libs/xenon.aar"))
     implementation(project(":shared"))
     implementation(platform("androidx.compose:compose-bom:2026.09.00"))
     implementation("androidx.compose.material3:material3")
+    implementation("com.mikepenz:multiplatform-markdown-renderer-m3:0.45.0")
+    implementation("org.jetbrains:markdown:0.7.9")
     implementation("androidx.activity:activity-compose:1.13.0")
+    implementation("androidx.browser:browser:1.8.0")
+    implementation("androidx.core:core-splashscreen:1.0.1")
     implementation("androidx.core:core:1.18.0")
     implementation("androidx.window:window:1.5.1")
-    implementation("com.google.crypto.tink:tink-android:1.24.0")
+    implementation("com.google.android.gms:play-services-auth-blockstore:16.4.0")
 }
