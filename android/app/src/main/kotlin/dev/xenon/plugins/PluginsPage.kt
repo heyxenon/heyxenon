@@ -181,6 +181,7 @@ private fun Runs(plugins: Plugins, at: DevicePlugins, plugin: Plugin, tryTo: (su
 
 @StringRes
 private fun outcomeWord(outcome: String) = when (outcome) {
+    "late" -> R.string.plugins_run_late
     "skipped" -> R.string.plugins_run_skipped
     "failed" -> R.string.plugins_run_failed
     "refused" -> R.string.plugins_run_refused
@@ -193,6 +194,8 @@ private fun triggerWord(trigger: When) = if (trigger.at.isNotEmpty()) R.string.p
     "notice_removed" -> R.string.plugins_on_notice_removed
     "reply" -> R.string.plugins_on_reply
     "signal" -> R.string.plugins_on_signal
+    "motion" -> R.string.plugins_on_motion
+    "presence" -> R.string.plugins_on_presence
     "power" -> R.string.plugins_on_power
     "screen" -> R.string.plugins_on_screen
     "place" -> R.string.plugins_on_place
