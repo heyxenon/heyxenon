@@ -1,19 +1,21 @@
 # xenon
 
-xenon does what you ask on your devices, the way you would, on Android and Wear OS, iPhone and Mac, Linux and Windows.
+xenon does what you ask on your devices, the way you would. It runs on Android and Wear OS, iPhone, Apple Watch and Mac, and Linux and Windows. Every device of one person joins one private network, and any of them can answer a chat or press on another.
+
+Each app is native and bundles the Go library in `shared/libxenon`, which holds the network, the chats, the tools and the model calls. The apps draw the screens and do what only the OS lets them do.
 
 ## Build
 
-Each app bundles the Go library in `shared/libxenon`. `shared/libxenon/build.sh` builds it, with Go, and gomobile for Android and Apple.
+`shared/libxenon/build.sh` builds the Go side for an app. It needs Go, and gomobile for Android and Apple.
 
-**Android and Wear OS.** Gradle generates the look, icons, words, logo and font on its own.
+Android and Wear OS:
 
 ```sh
 shared/libxenon/build.sh android
 cd android && ./gradlew assembleDebug
 ```
 
-**Mac and iPhone.** Generate once before `xcodegen`, so the project includes the files; Xcode regenerates on each build after that.
+Mac, iPhone and Apple Watch. The watch app also needs `apple/build-watch-core.sh`, which builds its Rust core:
 
 ```sh
 shared/libxenon/build.sh apple
@@ -23,13 +25,20 @@ cd apple && xcodegen
 
 Then build `apple/Xenon.xcodeproj` in Xcode.
 
-**Linux and Windows.** `dotnet build` generates the look, icons, words, logo and font on its own.
+Linux and Windows:
 
 ```sh
 shared/libxenon/build.sh desktop
 cd desktop && dotnet build
 ```
 
-The look, icons, words, logo and font are generated from `common/` during the build and are gitignored, so edit `common/`, not the generated files.
+The look, icons, words, logo and font come from `common/` and are generated during the build. They are gitignored, so edit `common/`, not the generated files.
 
-Translations come from Weblate into `common/words/<language>.json`; only `common/words/en.json` is edited by hand.
+## Folders
+
+- [`android/`](android/README.md): the Android phone and Wear OS apps.
+- [`apple/`](apple/README.md): the Mac, iPhone and Apple Watch apps.
+- [`desktop/`](desktop/README.md): the Linux and Windows app.
+- [`shared/libxenon/`](shared/libxenon/README.md): the Go library every app uses.
+- [`shared/llama/`](shared/llama/README.md): the `llama-server` build for local models.
+- [`common/`](common/README.md): what every app shares: words, icons, look, logo and font.
