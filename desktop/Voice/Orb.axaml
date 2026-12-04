@@ -10,6 +10,9 @@
     <Style Selector="Ellipse#glow.hearing">
       <Setter Property="Fill" Value="{DynamicResource Hear}" />
     </Style>
+    <Style Selector="Ellipse#glow.speaking">
+      <Setter Property="Fill" Value="{DynamicResource Speak}" />
+    </Style>
     <!-- It breathes while a turn runs. -->
     <Style Selector="Ellipse#glow.breathing">
       <Style.Animations>

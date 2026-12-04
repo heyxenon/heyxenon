@@ -11,7 +11,6 @@ import CoreAudio
 final class Sound: NSObject, @unchecked Sendable {
     var heard: (Data) -> Void = { _ in }
     var reopened: (_ cantHear: String?) -> Void = { _ in } // the mic opened again, after a call, a new mic or a switch
-    var speaking: (Bool) -> Void = { _ in } // xenon started speaking, or the person heard all it said
     var loudness: (Float) -> Void = { _ in } // the mic's level, 0 to 1, every levelSamples
     private(set) var cancelsEcho = false
 
@@ -37,7 +36,6 @@ final class Sound: NSObject, @unchecked Sendable {
     private var unsaid: [String] = [] // for the device voice, the first being made now
     private var converter: AVAudioConverter?
     private var deaf: String?
-    private var saying = false // xenon is speaking, until the person heard all of it
     private var squares: Float = 0, measured = 0 // the mic's level so far, on the feeding queue
 
     override init() {
@@ -68,7 +66,6 @@ final class Sound: NSObject, @unchecked Sendable {
         guard let buffer = AVAudioPCMBuffer(floats: pcm, format: Self.spoken) else { return }
         lock.withLock {
             made += Int64(buffer.frameLength)
-            spoke(true)
             schedule(buffer) { self.samples += Int64(buffer.frameLength) }
         }
     }
@@ -78,7 +75,6 @@ final class Sound: NSObject, @unchecked Sendable {
         let first = lock.withLock {
             given += Int64(text.unicodeScalars.count)
             unsaid.append(text)
-            spoke(true)
             return unsaid.count == 1
         }
         if first { render(text) }
@@ -125,7 +121,6 @@ final class Sound: NSObject, @unchecked Sendable {
             hushes += 1
             (made, samples, given, told, characters, unsaid) = (0, 0, 0, 0, 0, [])
             converter?.reset()
-            spoke(false)
             return self.player
         }
         synthesizer.stopSpeaking(at: .immediate)
@@ -142,32 +137,14 @@ final class Sound: NSObject, @unchecked Sendable {
     // With no speaker to play on, it counts as played at once, so talk
     // doesn't wait for it. The lock is held.
     private func schedule(_ buffer: AVAudioPCMBuffer, played: @escaping () -> Void) {
-        guard engine.isRunning || (try? engine.start()) != nil else {
-            played()
-            return heardAll()
-        }
+        guard engine.isRunning || (try? engine.start()) != nil else { return played() }
         let mine = hushes
         player.scheduleBuffer(buffer, completionCallbackType: .dataPlayedBack) { [self] _ in
             lock.withLock {
-                guard mine == hushes else { return }
-                played()
-                heardAll()
+                if mine == hushes { played() }
             }
         }
         if !player.isPlaying { player.play() }
-    }
-
-    // heardAll says xenon stopped speaking once the person heard all it
-    // said. The lock is held.
-    private func heardAll() {
-        if samples >= made && characters >= given { spoke(false) }
-    }
-
-    // spoke tells speaking when xenon starts or stops. The lock is held.
-    private func spoke(_ on: Bool) {
-        guard on != saying else { return }
-        saying = on
-        speaking(on)
     }
 
     private func convert(_ sound: AVAudioPCMBuffer) -> AVAudioPCMBuffer? {
@@ -193,7 +170,6 @@ final class Sound: NSObject, @unchecked Sendable {
             hushes += 1
             (samples, told, characters, unsaid) = (made, given, given, [])
             converter?.reset()
-            spoke(false)
             build()
             return (deaf, listening)
         }
