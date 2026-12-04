@@ -123,10 +123,12 @@ sealed class Voice(Action changed)
     // Talk turns talk on or off, in the chat on screen unless inChat says.
     public async void Talk(bool on, string? inChat = null)
     {
-        if (await Call("talk", new { chat = inChat ?? chat ?? "", on }) == null)
+        var why = await Call("talk", new { chat = inChat ?? chat ?? "", on }, quietly: true);
+        if (why == null)
         {
             Talked(on, on ? inChat ?? chat : null);
         }
+        TeachFirst(why);
     }
 
     // Teach starts teaching xenon the person's voice over, which forgets the
@@ -226,26 +228,31 @@ sealed class Voice(Action changed)
     // TellHearing tells Go whether the wake word is on, the chat it talks
     // in, whether anyone's voice is answered, and whether xenon speaks in
     // the natural voice; Go opens this computer's mic itself, so it knows
-    // the mic doesn't cancel echo. With only the person's voice answered, Go
-    // waits to wake until it knows their voice: the wake word goes off until
-    // teaching ends, and TeachAsked asks for it.
+    // the mic doesn't cancel echo.
     async void TellHearing()
     {
         if (xenon == null)
         {
             return; // Joined tells it
         }
-        var why = await Call("hearing", new { wake = Wake, chat = chat ?? "", anyone = !OnlyMine, natural = Natural }, quietly: true);
+        TeachFirst(await Call("hearing", new { wake = Wake, chat = chat ?? "", anyone = !OnlyMine, natural = Natural }, quietly: true));
+    }
+
+    // TeachFirst shows why Go refused, if it did; with only the person's
+    // voice answered, Go waits to wake or talk until it knows their voice:
+    // the wake word goes off until teaching ends, and TeachAsked asks for it.
+    void TeachFirst(string? why)
+    {
         if (why?.Contains("voice.teach_first") == true)
         {
+            wakeWhenTaught |= Wake;
             Wake = Known = false;
             Remember(wakeFile, false);
             Remember(knownFile, false);
-            wakeWhenTaught = true;
             changed();
             TeachAsked?.Invoke();
         }
-        else if (why != null)
+        else if (why is { Length: > 0 })
         {
             Line = GoJson.Say(why);
             changed();

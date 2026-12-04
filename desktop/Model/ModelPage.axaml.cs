@@ -25,12 +25,7 @@ sealed partial class ModelPage : UserControl
         ShowTab();
         Show();
         node.Changed += Show;
-        node.Voice.TeachAsked += Teach;
-        DetachedFromVisualTree += (_, _) =>
-        {
-            node.Changed -= Show;
-            node.Voice.TeachAsked -= Teach;
-        };
+        DetachedFromVisualTree += (_, _) => node.Changed -= Show;
         _ = node.ListProviders(); // for the models' names
         _ = node.ListSources();
     }
@@ -74,9 +69,7 @@ sealed partial class ModelPage : UserControl
 
     void OnOnlyMine(object? sender, RoutedEventArgs e) => node.Voice.SetOnlyMine(onlyMine.IsChecked == true);
 
-    void OnTeach(object? sender, RoutedEventArgs e) => Teach();
-
-    void Teach() => TeachWindow.Open(node, TopLevel.GetTopLevel(this) as Window);
+    void OnTeach(object? sender, RoutedEventArgs e) => TeachWindow.Open(node, TopLevel.GetTopLevel(this) as Window);
 
     void OnNatural(object? sender, RoutedEventArgs e) => node.Voice.SetNatural(natural.IsChecked == true);
 
