@@ -281,7 +281,7 @@ sealed partial class AskPanel : Window
         Glow();
     }
 
-    void Glow() => orb.Show(since != null ? Glowing.Working : node.Voice.Talking ? Glowing.Hearing : Glowing.Idle);
+    void Glow() => orb.Show(node.Voice.Speaking ? Glowing.Speaking : since != null ? Glowing.Working : node.Voice.Talking ? Glowing.Hearing : Glowing.Idle);
 
     void OnMic(object? sender, RoutedEventArgs e) => node.Voice.Talk(!node.Voice.Talking, currentChat() ?? following);
 

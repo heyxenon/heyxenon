@@ -82,7 +82,7 @@
                           AutomationProperties.Name="{x:Static design:Words+Voice.Natural}">
               <StackPanel Spacing="2">
                 <TextBlock Text="{x:Static design:Words+Voice.Natural}" />
-                <TextBlock Classes="caption" TextWrapping="Wrap" Text="{x:Static design:Words+Voice.NaturalAbout}" />
+                <TextBlock x:Name="naturalAbout" Classes="caption" TextWrapping="Wrap" />
               </StackPanel>
             </ToggleSwitch>
             <TextBlock x:Name="voiceLine" Classes="caption" TextWrapping="Wrap" IsVisible="False" AutomationProperties.LiveSetting="Polite" />
