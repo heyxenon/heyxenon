@@ -6,11 +6,13 @@ struct MicButton: View {
     let voice: Voice
 
     var body: some View {
+        let name = voice.talking ? Words.Voice.stopTalking : Words.Voice.talk
         Button {
             voice.talk(!voice.talking)
         } label: {
-            Label(voice.talking ? Words.Voice.stopTalking : Words.Voice.talk, image: "mic")
+            Label(name, image: "mic")
         }
+        .accessibilityLabel(name)
         .buttonStyle(.round(lit: voice.talking))
     }
 }
