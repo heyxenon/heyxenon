@@ -141,11 +141,13 @@ private struct PanelRow: View {
                     Label(Words.Chat.stopShortcut, image: "stop")
                 }
                 .buttonStyle(.round)
+                .accessibilityLabel(Words.Chat.stopShortcut)
             } else {
                 Button(action: AskPanel.close) {
                     Label(Words.Common.close, image: "close")
                 }
                 .buttonStyle(.round)
+                .accessibilityLabel(Words.Common.close)
             }
         }
     }
