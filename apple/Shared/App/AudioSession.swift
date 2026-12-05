@@ -1,7 +1,7 @@
-#if os(iOS)
+#if !os(macOS)
 import AVFoundation
 
-// AudioSession owns iOS's one audio session for all of xenon: the mic while
+// AudioSession owns the one audio session (iOS, watchOS) for all of xenon: the mic while
 // voice listens, and playing alongside other apps, which iOS needs to let a
 // screen broadcast or the picture in the corner go on behind them. It sets
 // the session for every need there is, and lets it go once none is left.
@@ -25,7 +25,11 @@ enum AudioSession {
             if needs.contains(.mic) {
                 // Playing too, for xenon's voice: out loud, not the earpiece, with other sound
                 // lowered but on; a voice chat, so the echo of xenon's voice is cancelled.
+                #if os(watchOS)
+                try? session.setCategory(.playAndRecord, mode: .voiceChat, options: .duckOthers) // the watch plays on its own speaker
+                #else
                 try? session.setCategory(.playAndRecord, mode: .voiceChat, options: [.defaultToSpeaker, .allowBluetoothHFP, .duckOthers])
+                #endif
             } else if needs.contains(.alongside) {
                 try? session.setCategory(.playback, options: .mixWithOthers) // the person's music plays on
             } else {
