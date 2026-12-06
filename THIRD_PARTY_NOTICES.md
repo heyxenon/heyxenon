@@ -226,6 +226,7 @@ The module `github.com/go4org/plan9netshell` ships no licence file; it is an ind
 | AndroidX (Compose, Activity, Core, Browser, Window, Wear Compose, Lifecycle, SplashScreen) | Apache-2.0 |
 | multiplatform-markdown-renderer-m3, JetBrains markdown | Apache-2.0 |
 | Tink for Android | Apache-2.0 |
+| AndroidX WorkManager (sideloaded build) | Apache-2.0 |
 | Google Play services (auth-blockstore, location) | Google's Play services terms, not open source |
 
 ## Apple (Swift packages)
@@ -235,6 +236,7 @@ The module `github.com/go4org/plan9netshell` ships no licence file; it is an ind
 | Valet | Apache-2.0 |
 | swift-subprocess | Apache-2.0 |
 | KeyboardShortcuts | MIT |
+| Sparkle (Mac) | MIT, with the licences of its bundled code in its repository |
 
 ## Desktop (NuGet)
 
@@ -243,6 +245,7 @@ The module `github.com/go4org/plan9netshell` ships no licence file; it is an ind
 | Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent | MIT |
 | Markdig | BSD-2-Clause |
 | SharpHook | MIT |
+| Velopack | MIT |
 | MessageFormat | MIT |
 | GirCore (Gio, Gst, GstApp) | MIT |
 | Tmds.DBus.Protocol, Tmds.DBus.Generator | MIT |
