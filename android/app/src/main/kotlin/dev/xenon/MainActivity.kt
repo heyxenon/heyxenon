@@ -242,7 +242,7 @@ class MainActivity : DeviceActivity() {
             Page.Model -> ModelPage(app, back = toChat)
             Page.Devices -> Devices(app, back = toChat)
             Page.Permissions -> PermissionsPage(allowances(app), toChat)
-            Page.Plugins -> PluginsPage(app.plugins, { app.network.labelOf(it) }, toChat, openPermissions = { open(Page.Permissions) })
+            Page.Plugins -> PluginsPage(app.plugins, app.chats, { app.network.labelOf(it) }, toChat, openPermissions = { open(Page.Permissions) })
             Page.General -> GeneralPage(toChat)
         }
     }
