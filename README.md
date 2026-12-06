@@ -23,3 +23,7 @@ The look, icons, words, logo and font come from `common/` and are generated duri
 
 - [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 - [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md): the software xenon uses and its licences.
+
+## Licence
+
+xenon is free software under the [GNU Affero General Public License v3.0](LICENSE).
