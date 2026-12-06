@@ -19,3 +19,7 @@ Build and test as in [docs/build.md](docs/build.md). The tests are Go's: `go tes
 - Prefer a maintained library to new code of your own.
 
 By contributing you agree to follow the [code of conduct](CODE_OF_CONDUCT.md).
+
+## Licence
+
+By sending a pull request you agree that your contribution is licensed under the [AGPL-3.0](LICENSE), and that the xenon maintainers may also license it under other terms.
