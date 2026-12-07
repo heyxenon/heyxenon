@@ -39,7 +39,7 @@ class ScreenService : AccessibilityService() {
     @Volatile var latest: ScreenContent? = null
         private set
 
-    // meant is the package of the latest screen's app: the app the tools act on.
+    // meant is the app the latest screen read, so tools act where the model looked.
     @Volatile private var meant: String? = null
 
     override fun onServiceConnected() {
@@ -80,11 +80,9 @@ class ScreenService : AccessibilityService() {
         return apps.firstOrNull { it.packageName?.toString() != packageName }
     }
 
-    // acting brings the latest screen's app to the front when another app is
-    // there, as xenon's own screen is while the person talks to it. When the
-    // app won't come, it fails, and nothing was done.
+    // acting fails before any input when the target can't come forward, so nothing lands elsewhere.
     fun acting() {
-        val target = meant ?: return
+        val target = meant ?: frontRoot()?.packageName?.toString() ?: throw failure("tools.no_window")
         val front = rootInActiveWindow?.packageName?.toString() ?: return
         if (front == target) return
         packageManager.getLaunchIntentForPackage(target)?.let { startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -137,9 +135,21 @@ class ScreenService : AccessibilityService() {
     fun look(result: JSONObject = JSONObject(), read: () -> ScreenContent = ::settled): JSONObject {
         val missing = mutableListOf<String>()
         noted(missing, "no elements") { read().json(result) }
-        noted(missing, "no picture") { picture()?.let { result.put("picture", it) } ?: missing.add("no picture: Android gave none") }
+        if (!stepping) noted(missing, "no picture") { picture { missing += it }?.let { result.put("picture", it) } ?: missing.add("no picture: Android gave none") }
         if (missing.isNotEmpty()) result.put("screen_error", missing.joinToString("; "))
         return result
+    }
+
+    // stepping is true while do takes its steps, which take no picture: do takes one at the end.
+    @Volatile private var stepping = false
+
+    fun <T> withoutPictures(step: () -> T): T {
+        stepping = true
+        try {
+            return step()
+        } finally {
+            stepping = false
+        }
     }
 
     // looked is an acting tool's result: what it did, what it checked, then

@@ -60,7 +60,7 @@ class Do(private val tools: Tools) : Tool {
             return
         }
         val argument = arguments[kind] ?: error("$kind is not a step on Android.")
-        tools.run(kind, JSONObject().put(argument, value))
+        screen.withoutPictures { tools.run(kind, JSONObject().put(argument, value)) }
     }
 
     private companion object {

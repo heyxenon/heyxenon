@@ -239,8 +239,13 @@ class Presser private constructor(private val service: AccessibilityService) {
     }
 
     // text types as the screen tools do, unchecked: each key of a remote keyboard comes alone.
+    // A field the node tree can't find, as a game's or a web view's, still has the keyboard's connection.
     private fun text(s: String) {
-        val field = focusedField() ?: return
+        val field = focusedField()
+        if (field == null) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) typing()?.commitText(s, 1, null)
+            return
+        }
         runCatching { service.typeInto(field, s, clear = false, check = false) }
     }
 

@@ -18,9 +18,9 @@ data class Typed(val how: String, val holds: String?)
 
 // typeInto puts text into a field at its cursor, or in place of all it holds
 // when clear, by the first way the field takes: the keyboard's own connection
-// (Android 13 on), setting its text, then pasting. With check, it reads the
-// field back after each way and tries the next only while nothing changed, so
-// the text never lands twice. It fails when no way worked.
+// (Android 13 on), setting its text, then pasting. With check, it tries the
+// next way only when the field stayed as it was, so the text never lands twice.
+// It fails when no way worked.
 fun AccessibilityService.typeInto(field: AccessibilityNodeInfo, text: String, clear: Boolean, check: Boolean = true): Typed {
     val before = field.held()
     val (start, end) = if (clear) 0 to before.length else field.selection(before)
@@ -28,31 +28,29 @@ fun AccessibilityService.typeInto(field: AccessibilityNodeInfo, text: String, cl
     val ways = listOf<Pair<String, () -> Boolean>>(
         "typed through the keyboard" to { keyboardTypes(text, clear, start, end) },
         "set the field's text" to { field.trySetText(whole, start + text.length) },
-        "pasted" to { pastes(field, text, start, end) },
+        "pasted" to { pastes(field, text, start, end, before) },
     )
     for ((how, way) in ways) {
         if (!way()) continue
         if (!check || field.isPassword) return Typed(how, null)
-        if (shows(field, text)) return Typed(how, field.held())
-        // A way that changed the field but not as asked, as a field that formats
-        // what it gets, is not tried again by another.
-        if (field.held() != before) return Typed(how, field.held())
+        if (changed(field, before)) return Typed(how, field.held())
     }
     throw failure("tools.field_refused_text")
 }
 
-// shows waits a moment for the field to hold text, as an app takes the keyboard's text a little later.
-private fun shows(field: AccessibilityNodeInfo, text: String): Boolean {
-    val until = SystemClock.uptimeMillis() + CHECK_MS
+// changed waits for the field to differ from before, for up to CHANGE_MS: a
+// slow app takes text late, and a way tried after it would type it twice.
+private fun changed(field: AccessibilityNodeInfo, before: String): Boolean {
+    val until = SystemClock.uptimeMillis() + CHANGE_MS
     while (true) {
         field.refresh()
-        if (field.held().contains(text)) return true
+        if (field.held() != before) return true
         if (SystemClock.uptimeMillis() >= until) return false
         Thread.sleep(CHECK_STEP_MS)
     }
 }
 
-private const val CHECK_MS = 600L
+private const val CHANGE_MS = 1500L
 private const val CHECK_STEP_MS = 60L
 
 // keyboardTypes types through the keyboard's own connection to the field,
@@ -66,15 +64,22 @@ private fun AccessibilityService.keyboardTypes(text: String, clear: Boolean, sta
     return true
 }
 
-// pastes pastes through the clipboard, then puts back what the clipboard held
-// when Android lets xenon read it.
-private fun AccessibilityService.pastes(field: AccessibilityNodeInfo, text: String, start: Int, end: Int): Boolean {
+// pastes pastes through the clipboard, never into a password field. The paste
+// lands later, so the clipboard is put back, or emptied when Android hides it
+// from xenon, only once the field changed.
+private fun AccessibilityService.pastes(field: AccessibilityNodeInfo, text: String, start: Int, end: Int, before: String): Boolean {
+    if (field.isPassword) return false
     val clipboard = getSystemService(ClipboardManager::class.java)
     val kept = clipboard.primaryClip
     field.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, selection(start, end))
     clipboard.setPrimaryClip(ClipData.newPlainText(text, text))
     val pasted = field.performAction(AccessibilityNodeInfo.ACTION_PASTE)
-    if (kept != null) clipboard.setPrimaryClip(kept)
+    if (pasted) changed(field, before)
+    when {
+        kept != null -> clipboard.setPrimaryClip(kept)
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.P -> clipboard.clearPrimaryClip()
+        else -> clipboard.setPrimaryClip(ClipData.newPlainText("", ""))
+    }
     return pasted
 }
 
