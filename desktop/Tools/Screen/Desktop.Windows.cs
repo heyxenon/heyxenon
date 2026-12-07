@@ -185,12 +185,9 @@ static class Desktop
         return Name(automation.FromHandle(handle));
     }
 
-    // Type types into the focused text field and returns what it holds after,
-    // or null when the field doesn't tell. It types keys first, which every
-    // app takes; when they didn't land and the field is as it was, it sets
-    // the field's value instead. clear empties a plain field by its value, or
-    // selects all first.
-    public static async Task<string?> Type(string text, bool clear)
+    // Type types keys, which every app takes, and sets the field's value only
+    // when the field stayed as it was, so the text never lands twice.
+    public static async Task<string?> Type(string text, bool clear, CancellationToken stop)
     {
         var field = await UiAutomation.Run(automation => automation.FocusedElement());
         if (!await UiAutomation.Run(_ => TakesText(field)))
@@ -202,29 +199,30 @@ static class Desktop
         {
             await Input.SelectAll();
         }
-        await TypeKeys(text);
-        var held = await Holding(field, text);
-        if (held != null && !held.Contains(text) && held == before && await UiAutomation.Run(_ => TrySetValue(field, before + text)))
+        await TypeKeys(text, stop);
+        var held = await Landed(field, before, text, stop);
+        if (held != null && held == before && await UiAutomation.Run(_ => TrySetValue(field, before + text)))
         {
-            held = await Holding(field, text);
+            held = await Landed(field, before, text, stop);
         }
         return held;
     }
 
-    // Holding reads what the field holds until it holds text, for a moment,
-    // as an app takes typed keys a little later.
-    static async Task<string?> Holding(AutomationElement field, string text)
+    // Landed reads the field until it holds the text or changes, for up to
+    // landWait: a slow app takes typed keys late.
+    static async Task<string?> Landed(AutomationElement field, string? before, string text, CancellationToken stop)
     {
+        var until = DateTime.UtcNow + landWait;
         var held = await UiAutomation.Run(_ => Held(field));
-        for (var i = 0; i < checkTries && held != null && !held.Contains(text); i++)
+        while (held != null && held == before && DateTime.UtcNow < until)
         {
-            await Task.Delay(checkStep);
+            await Task.Delay(checkStep, stop);
             held = await UiAutomation.Run(_ => Held(field));
         }
         return held;
     }
 
-    const int checkTries = 5;
+    static readonly TimeSpan landWait = TimeSpan.FromSeconds(1.5);
     static readonly TimeSpan checkStep = TimeSpan.FromMilliseconds(100);
 
     // Held is the text a field holds, by its value or its text, or null when it tells neither.
@@ -267,12 +265,13 @@ static class Desktop
 
     // TypeKeys types a few characters at a time and stops when another window
     // takes the front, so the rest never lands there.
-    static async Task TypeKeys(string text)
+    static async Task TypeKeys(string text, CancellationToken stop)
     {
         var target = PInvoke.GetForegroundWindow();
         var typed = 0;
         foreach (var chunk in text.Chunk(typingChunk))
         {
+            stop.ThrowIfCancellationRequested();
             var front = PInvoke.GetForegroundWindow();
             if (front != target)
             {
@@ -308,7 +307,7 @@ static class Desktop
         return Task.FromResult(new Box(box.left, box.top, box.right - box.left, box.bottom - box.top));
     }
 
-    // meant is the window the latest screen read: the window the tools act on.
+    // meant is the window the latest screen read, so tools act where the model looked.
     static HWND meant;
 
     // Target is the window the tools act on: the one the latest screen read,
@@ -350,9 +349,7 @@ static class Desktop
         return pid != Environment.ProcessId;
     }
 
-    // Acting brings the window the tools act on to the front when another is
-    // there, and returns where it is. When Windows won't bring it forward it
-    // fails, and nothing was done.
+    // Acting fails before any input when the target can't come forward, so nothing lands elsewhere.
     public static async Task<Box> Acting()
     {
         var target = Target();
@@ -360,16 +357,17 @@ static class Desktop
         {
             throw new InvalidOperationException(Words.Tools.NoWindow);
         }
-        var box = await Box();
         var front = PInvoke.GetForegroundWindow();
         if (front == target)
         {
-            return box;
+            return await Box();
         }
+        // A minimised window's box is off screen until it is restored.
         if (PInvoke.IsIconic(target))
         {
             PInvoke.ShowWindow(target, SHOW_WINDOW_CMD.SW_RESTORE);
         }
+        var box = await Box();
         // Windows lets the process that made the latest input take the front.
         await Input.PointTo(box.Centre);
         PInvoke.SetForegroundWindow(target);

@@ -279,10 +279,9 @@ static class Desktop
         return front?.InFront;
     }
 
-    // Type types into the focused text field and returns what it holds
-    // after. It inserts through the field itself, which works on Wayland too;
-    // when the field took nothing that way, it types keys instead.
-    public static async Task<string?> Type(string text, bool clear)
+    // Type inserts through the field itself, which works on Wayland too, and
+    // types keys only when the field stayed as it was, so the text never lands twice.
+    public static async Task<string?> Type(string text, bool clear, CancellationToken stop)
     {
         var field = await FocusedField();
         if (clear)
@@ -290,28 +289,53 @@ static class Desktop
             await field.EditableText.SetTextContentsAsync("");
         }
         var before = await Held(field);
+        var inserted = true;
         try
         {
             await Insert(field, text);
         }
         catch (DBusErrorReplyException)
         {
-            // The field refuses AT-SPI's edits; the keys below still reach it.
+            inserted = false;
         }
-        var held = await Held(field);
-        if (held == before && !held.Contains(text))
+        var held = await Landed(field, before, stop);
+        // An unreadable field can't show the insert failed, so only a refused insert falls back.
+        if (before == null ? !inserted : held == before)
         {
             await Input.Type(text);
-            await Task.Delay(keysLand);
+            held = await Landed(field, before, stop);
+        }
+        return held;
+    }
+
+    // Landed reads the field until it changes, for up to landWait: a slow app takes text late.
+    static async Task<string?> Landed(AccessibleObject field, string? before, CancellationToken stop)
+    {
+        var until = DateTime.UtcNow + landWait;
+        var held = await Held(field);
+        while (held != null && held == before && DateTime.UtcNow < until)
+        {
+            await Task.Delay(checkStep, stop);
             held = await Held(field);
         }
         return held;
     }
 
-    // keysLand is how long typed keys take to reach the field.
-    static readonly TimeSpan keysLand = TimeSpan.FromMilliseconds(300);
+    static readonly TimeSpan landWait = TimeSpan.FromSeconds(1.5);
+    static readonly TimeSpan checkStep = TimeSpan.FromMilliseconds(100);
 
-    static async Task<string> Held(AccessibleObject field) => await WithinCallLimit(field.Text.GetTextAsync(0, -1));
+    // Held is null when the field won't give its text, as some refuse AT-SPI's Text.
+    static async Task<string?> Held(AccessibleObject field)
+    {
+        try
+        {
+            return await WithinCallLimit(field.Text.GetTextAsync(0, -1));
+        }
+        catch (DBusErrorReplyException)
+        {
+            return null;
+        }
+    }
 
     static async Task<AccessibleObject> FocusedField()
     {
@@ -439,7 +463,7 @@ static class Desktop
         return front != null && front.Value.Window == window;
     }
 
-    // meant is the window the latest screen read: the window the tools act on.
+    // meant is the window the latest screen read, so tools act where the model looked.
     static (AccessibleObject Window, string InFront, string App)? meant;
 
     // Front is the active window, or the window the latest screen read while
@@ -469,9 +493,7 @@ static class Desktop
 
     static async Task<bool> IsOurs(AccessibleObject window) => await ProcessId(window.Service.Name) == Environment.ProcessId;
 
-    // Acting brings the window the tools act on to the front when another is
-    // active, and returns the area places are taken across. When the desktop
-    // won't bring it forward it fails, and nothing was done.
+    // Acting fails before any input when the target can't come forward, so nothing lands elsewhere.
     public static async Task<Box> Acting()
     {
         var target = meant ?? await Front() ?? throw new InvalidOperationException(Words.Tools.NoWindow);

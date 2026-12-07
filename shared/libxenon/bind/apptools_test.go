@@ -67,6 +67,7 @@ func (a *slowApp) Event(topic, body string) {
 // The wait for an app tool ends soon after its context does, even while the
 // app is still running the tool.
 func TestAppToolDeadline(t *testing.T) {
+	defer func(was time.Duration) { stopWait = was }(stopWait)
 	stopWait = 100 * time.Millisecond
 	a := &slowApp{}
 	x := &Xenon{host: a, toolCalls: map[string]chan toolResult{}}

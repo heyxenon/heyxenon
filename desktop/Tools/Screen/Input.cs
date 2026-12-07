@@ -170,8 +170,14 @@ static partial class Input
         };
         await Move(at);
         await Backend.Key(control, down: true);
-        await Backend.Wheel(notches, sideways: false);
-        await Backend.Key(control, down: false);
+        try
+        {
+            await Backend.Wheel(notches, sideways: false);
+        }
+        finally
+        {
+            await Backend.Key(control, down: false);
+        }
     }
 
     // PressKeys presses a key or a chord, such as enter, f5 or ctrl+s. The last

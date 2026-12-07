@@ -109,11 +109,7 @@ sealed class Elements
         return await Settled();
     }
 
-    // Look is the screen as every screen tool returns it: what the tool did
-    // and checked, the elements once they settle, then a picture. A part that
-    // can't be had is said in screen_error, so a look never fails a tool
-    // whose action is done.
-    // With before, the screen a tap acted on, checked says whether the tap changed it.
+    // Look notes what it can't get in screen_error, so a failed look never fails a done action.
     public async Task<Dictionary<string, object>> Look(string? did, string? check = null, Func<Task<View>>? read = null, View? before = null)
     {
         var result = new Dictionary<string, object>();

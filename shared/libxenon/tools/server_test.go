@@ -194,3 +194,13 @@ func TestOneActor(t *testing.T) {
 		t.Error("two acting tools ran at once")
 	}
 }
+
+// A Bluetooth tool waits only for others acting on its paired device.
+func TestScreenOf(t *testing.T) {
+	for name, want := range map[string]string{"tap_at": "", "bluetooth_tap": "bluetooth ipad"} {
+		call := &mcp.CallToolRequest{Params: &mcp.CallToolParamsRaw{Name: name, Arguments: json.RawMessage(`{"device":"ipad"}`)}}
+		if got := screenOf(call); got != want {
+			t.Errorf("screenOf(%s) = %q, want %q", name, got, want)
+		}
+	}
+}

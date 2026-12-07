@@ -5,7 +5,6 @@ import (
 	"crypto/rand"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"time"
 )
 
@@ -66,8 +65,9 @@ func (x *Xenon) result(args string) (string, error) {
 	x.mu.Lock()
 	done, ok := x.toolCalls[in.ID]
 	x.mu.Unlock()
+	// A stopped call's answer can come after its wait gave up.
 	if !ok {
-		return "", fmt.Errorf("no tool call %q is waiting", in.ID)
+		return "{}", nil
 	}
 	done <- in.toolResult
 	return "{}", nil

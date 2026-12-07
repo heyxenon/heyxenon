@@ -6,17 +6,17 @@ namespace Xenon;
 // where it has one, else clicks its centre.
 sealed class Tap(Elements elements)
 {
-    public async Task<object> Run(JsonElement args)
+    public async Task<object> Run(JsonElement args, CancellationToken stop)
     {
         var target = args.GetProperty("ref").GetString()!;
         var element = elements.Find(target);
         var before = elements.Shown;
-        await Press(element);
+        await Press(element, stop);
         return await elements.Look($"Tapped {element.Ref} “{element.Label}”", before: before);
     }
 
     // Press presses an element, picked by its ref or its label.
-    public static async Task Press(Elements.Element element)
+    public static async Task Press(Elements.Element element, CancellationToken stop)
     {
         // An element can go after the screen was read, and its window can leave
         // the front, as when a prompt comes up over it; pressing either would
@@ -29,6 +29,7 @@ sealed class Tap(Elements elements)
         {
             await Cursor.Tap(element.Centre.Value);
         }
+        stop.ThrowIfCancellationRequested();
         if (element.Action != null)
         {
             await element.Action();
