@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.xenon.Page
 import dev.xenon.access.Gate
 import dev.xenon.access.NeedCard
@@ -75,7 +76,10 @@ fun ChatScreen(
     val context = LocalContext.current
     fun tryTo(@StringRes failed: Int, call: suspend () -> Unit) =
         scope.tryTo(context, { snackbar.showSnackbar(context.getString(failed, it)) }, call)
-    LaunchedEffect(Unit) { tryTo(R.string.chat_list_failed) { chats.refresh() } }
+    LifecycleResumeEffect(Unit) {
+        tryTo(R.string.chat_list_failed) { chats.catchUp() }
+        onPauseOrDispose {}
+    }
     // Talking and a wake start in the chat on screen, and a chat Go opened talking in opens here.
     LaunchedEffect(chats.open) { voice?.inChat(chats.open) }
     LaunchedEffect(voice?.talkingIn) {
