@@ -2,11 +2,13 @@
 
 xenon does what you ask on your devices, the way you would. It runs on Android and Wear OS, iPhone, Apple Watch and Mac, and Linux and Windows. Every device of one person joins one private network, and any of them can answer a chat or press on another.
 
+Website and downloads: <https://heyxenon.com>
+
 Each app is native and bundles the Go library in `shared/libxenon`, which holds the network, the chats, the tools and the model calls. The apps draw the screens and do what only the OS lets them do.
 
 ## Install and build
 
-There is no store listing yet. [docs/install.md](docs/install.md) says how to install xenon on each platform and join a device to your network. [docs/build.md](docs/build.md) has the toolchains and commands to build it from source.
+There is no store listing yet. To try the beta, ask for an invite at <https://heyxenon.com/download/>: it has builds for Android, Mac, Linux and Windows, and iPhone on request. [docs/install.md](docs/install.md) says how to install xenon on each platform and join a device to your network. [docs/build.md](docs/build.md) has the toolchains and commands to build it from source.
 
 The look, icons, words, logo and font come from `common/` and are generated during the build. They are gitignored, so edit `common/`, not the generated files.
 
