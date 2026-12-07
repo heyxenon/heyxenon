@@ -63,6 +63,19 @@ xenon doesn't need an integration for every app. It looks at the screen, taps, t
   </tr>
 </table>
 
+On Windows, the same way (sped up):
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/media/windows-pancakes.gif" width="400" alt="xenon finds a pancake recipe and saves it in a new Notepad file on Windows"></td>
+    <td align="center" width="50%"><img src="docs/media/windows-notepad.gif" width="400" alt="xenon opens Notepad, writes a shopping list and saves it on Windows"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Does the whole job</b><br><sub>"Find a pancake recipe on the web, and write the ingredients and steps into a new Notepad file called pancakes"</sub></td>
+    <td align="center"><b>Opens, types, saves</b><br><sub>"Open Notepad, write a shopping list with milk, bread and eggs, and save it as shopping"</sub></td>
+  </tr>
+</table>
+
 ## What's inside
 
 | | |
