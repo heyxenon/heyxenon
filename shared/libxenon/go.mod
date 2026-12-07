@@ -6,6 +6,7 @@ require (
 	charm.land/catwalk/v3 v3.3.1
 	github.com/Eyevinn/hi264 v0.12.3
 	github.com/adhocore/gronx v1.20.12
+	github.com/anthropics/anthropic-sdk-go v1.84.0
 	github.com/coder/websocket v1.8.15
 	github.com/dop251/goja v0.0.0-20261105002551-2413f2132ac8
 	github.com/gen2brain/malgo v0.11.28
@@ -46,7 +47,6 @@ require (
 	github.com/akutz/memconn v0.1.0 // indirect
 	github.com/alexbrainman/sspi v0.0.0-20250919150558-7d374ff0d59e // indirect
 	github.com/anmitsu/go-shlex v0.0.0-20200514113438-38f4b401e2be // indirect
-	github.com/anthropics/anthropic-sdk-go v1.84.0 // indirect
 	github.com/aws/aws-sdk-go-v2 v1.48.0 // indirect
 	github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream v1.7.27 // indirect
 	github.com/aws/aws-sdk-go-v2/config v1.33.18 // indirect

@@ -9,6 +9,7 @@ import (
 
 	"charm.land/catwalk/v3/pkg/catwalk"
 	"charm.land/catwalk/v3/pkg/embedded"
+	"github.com/anthropics/anthropic-sdk-go/option"
 	"google.golang.org/adk/v2/model"
 	"google.golang.org/adk/v2/model/anthropicmodel"
 	"google.golang.org/adk/v2/model/openaimodel"
@@ -93,9 +94,16 @@ func modelFor(c Config, p catwalk.Provider, m catwalk.Model) (model.LLM, *genai.
 		if m.CanReason() {
 			// Adaptive thinking, with summaries returned.
 			gen = &genai.GenerateContentConfig{ThinkingConfig: &genai.ThinkingConfig{ThinkingBudget: genai.Ptr[int32](-1)}}
+			if p.ID == catwalk.InferenceProviderAnthropic {
+				cc.RequestOptions = keptThinking
+			}
 		}
 		llm, err := anthropicmodel.NewModel(context.Background(), m.ID, cc)
-		return llm, gen, err
+		if err != nil {
+			return nil, nil, err
+		}
+		// Compaction's summary asks for a whole reply, which the SDK refuses at a large max_tokens.
+		return alwaysStreamed{llm}, gen, nil
 	case catwalk.TypeResponses, catwalk.TypeCompletions:
 		oc := &openaimodel.ClientConfig{APIKey: key, BaseURL: url, HTTPClient: client, API: openaimodel.APIResponses}
 		if api == catwalk.TypeCompletions {
@@ -105,6 +113,17 @@ func modelFor(c Config, p catwalk.Provider, m catwalk.Model) (model.LLM, *genai.
 		return llm, openAIThinking(c, m), err
 	}
 	return nil, nil, fmt.Errorf("unsupported API type %q", p.Type)
+}
+
+// keptThinking has Claude drop thoughts that compaction, dropped tool calls or
+// pictures sent once left unmatched, instead of refusing the whole chat.
+var keptThinking = []option.RequestOption{
+	option.WithHeaderAdd("anthropic-beta", "thinking-binding-controls-2026-08-01"),
+	option.WithJSONSet("thinking", map[string]any{
+		"type":          "adaptive",
+		"display":       "summarized",
+		"block_binding": map[string]any{"prefix_mismatch_behavior": "drop_block"},
+	}),
 }
 
 // keyless stands in for the key of a server that wants none, as the clients refuse an empty one.
