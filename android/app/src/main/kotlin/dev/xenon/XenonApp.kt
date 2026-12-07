@@ -2,8 +2,6 @@ package dev.xenon
 
 import android.accessibilityservice.AccessibilityService
 import android.app.Activity
-import android.app.Notification
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -11,19 +9,23 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
-import android.icu.text.ListFormatter
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import dev.xenon.access.Gate
 import dev.xenon.accessibility.Presser
 import dev.xenon.chat.Chats
+import dev.xenon.chat.Turn
 import dev.xenon.devices.Radio
+import dev.xenon.devices.listed
 import dev.xenon.general.Update
 import dev.xenon.model.Accounts
 import dev.xenon.model.Endpoints
@@ -160,8 +162,23 @@ class XenonApp : DeviceApp() {
         when (topic) {
             "speak" -> voice.mouth.say(JSONObject(body).getString("text"))
             "hush" -> voice.mouth.hush()
+            "turn" -> {
+                keepAwake(JSONObject(body))
+                super.event(topic, body)
+            }
             else -> super.event(topic, body)
         }
+    }
+
+    // With the screen off Android suspends the CPU, which would hold up a turn this phone runs, often for another device, until someone wakes the phone.
+    private val answering by lazy {
+        getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "xenon:answering").apply { setReferenceCounted(false) }
+    }
+
+    // On Go's thread, so the phone stays awake from the turn's start.
+    private fun keepAwake(turn: JSONObject) {
+        if (!chats.isHere(turn.getString("device"))) return
+        if (turn.getString("state") == Turn.RUNNING) answering.acquire(TURN_LIMIT) else answering.release()
     }
 
     override fun speech(pcm: ByteArray) = voice.mouth.speech(pcm)
@@ -259,6 +276,7 @@ class XenonApp : DeviceApp() {
         getSystemService(NotificationManager::class.java).cancel(Notices.SHOWN)
         unshare()
         plugins.wentDown()
+        answering.release() // the previous Xenon's turn ends without telling
         super.rejoin()
     }
 
@@ -415,9 +433,8 @@ class XenonApp : DeviceApp() {
         val notices = getSystemService(NotificationManager::class.java)
         val by = own.controlledBy
         if (by.isEmpty() && watchers.isEmpty()) return notices.cancel(Notices.SHOWN)
-        notices.createNotificationChannel(NotificationChannel("asks", getString(R.string.asks_channel), NotificationManager.IMPORTANCE_HIGH))
-        val showing = getString(R.string.share_showing_phone, ListFormatter.getInstance().format(watchers))
-        val notice = Notification.Builder(this, "asks")
+        val showing = getString(R.string.share_showing_phone, watchers.listed())
+        val notice = noticeIn("asks", getString(R.string.asks_channel), NotificationManagerCompat.IMPORTANCE_HIGH)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(if (by.isNotEmpty()) getString(R.string.control_controlled_by, network.labelOf(by)) else showing)
             .setContentText(if (by.isNotEmpty() && watchers.isNotEmpty()) showing else null)
@@ -429,9 +446,9 @@ class XenonApp : DeviceApp() {
         notices.notify(Notices.SHOWN, notice.build())
     }
 
-    private fun stopAction(what: String, @StringRes label: Int): Notification.Action {
+    private fun stopAction(what: String, @StringRes label: Int): NotificationCompat.Action {
         val stop = PendingIntent.getBroadcast(this, what.hashCode(), Intent(this, Stop::class.java).setAction(what), PendingIntent.FLAG_IMMUTABLE)
-        return Notification.Action.Builder(null, getString(label), stop).build()
+        return NotificationCompat.Action.Builder(0, getString(label), stop).build()
     }
 
     // Stop ends control or showing from the notice.
@@ -469,8 +486,7 @@ class XenonApp : DeviceApp() {
     // ask leaves a notice that opens xenon, where the question waits.
     private fun ask(title: String, text: String?) {
         getSystemService(NotificationManager::class.java).apply {
-            createNotificationChannel(NotificationChannel("asks", getString(R.string.asks_channel), NotificationManager.IMPORTANCE_HIGH))
-            notify(Notices.ASKED, Notification.Builder(this@XenonApp, "asks")
+            notify(Notices.ASKED, noticeIn("asks", getString(R.string.asks_channel), NotificationManagerCompat.IMPORTANCE_HIGH)
                 .setContentTitle(title)
                 .setContentText(text)
                 .setSmallIcon(R.drawable.ic_notification)
@@ -499,6 +515,9 @@ class XenonApp : DeviceApp() {
         private const val NETWORK_STATE = "network.state"
         private const val STOP_CONTROL = "stop_control"
         private const val STOP_SHOWING = "stop_showing"
+
+        // Bounds the wake lock should a turn's end never be told.
+        private const val TURN_LIMIT = 30 * 60 * 1000L
 
         /** app is this app, for the screens and services that control and share through it. */
         lateinit var app: XenonApp

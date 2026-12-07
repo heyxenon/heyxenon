@@ -37,9 +37,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.xenon.Page
 import dev.xenon.access.Gate
 import dev.xenon.access.NeedCard
@@ -73,9 +75,13 @@ fun ChatScreen(
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
+    val resources = LocalResources.current
     fun tryTo(@StringRes failed: Int, call: suspend () -> Unit) =
-        scope.tryTo(context, { snackbar.showSnackbar(context.getString(failed, it)) }, call)
-    LaunchedEffect(Unit) { tryTo(R.string.chat_list_failed) { chats.refresh() } }
+        scope.tryTo(context, { snackbar.showSnackbar(resources.getString(failed, it)) }, call)
+    LifecycleResumeEffect(Unit) {
+        tryTo(R.string.chat_list_failed) { chats.catchUp() }
+        onPauseOrDispose {}
+    }
     // Talking and a wake start in the chat on screen, and a chat Go opened talking in opens here.
     LaunchedEffect(chats.open) { voice?.inChat(chats.open) }
     LaunchedEffect(voice?.talkingIn) {
@@ -178,7 +184,8 @@ fun ChatInput(
     LaunchedEffect(chats.draft) { chats.takeDraft().takeIf { it.isNotEmpty() }?.let { text = it } }
     // A failed send keeps the message's ID, so sending again doesn't get it answered twice.
     var message by rememberSaveable(chats.open) { mutableStateOf(newMessageId()) }
-    var sending by remember(chats.open) { mutableStateOf(false) }
+    // Not keyed to the open chat: a new chat's first send opens it, which would enable Send again mid-send.
+    var sending by remember { mutableStateOf(false) }
     // While talking, the talk bar shows instead of the composer, until a tap on it types.
     var typing by remember(voice?.talking) { mutableStateOf(false) }
     val running = chats.turn?.state == Turn.RUNNING
