@@ -39,8 +39,11 @@ final class Elements {
     // latest is the latest screen's elements, in ref order.
     private var latest: [Element] = []
 
-    // meant is the app of the latest screen: the app the tools act on.
+    // meant is the app the latest screen read, so tools act where the model looked.
     private var meant: pid_t?
+
+    // stepping is true while do takes its steps, which take no picture: do takes one at the end.
+    var stepping = false
 
     // shown is the latest screen, as the model saw it.
     private(set) var shown: Reading?
@@ -75,11 +78,7 @@ final class Elements {
         return screen
     }
 
-    // look is the screen as every screen tool returns it: what the tool did
-    // and checked, the elements once they settle, then a picture. A part that
-    // can't be had is said in screen_error, so a look never fails a tool
-    // whose action is done.
-    // With before, the screen a tap acted on, checked says whether the tap changed it.
+    // look notes what it can't get in screen_error, so a failed look never fails a done action.
     func look(did: String?, checked: String? = nil, read: (() async throws -> Reading)? = nil, before: Reading? = nil) async -> [String: Any] {
         var result: [String: Any] = [:]
         result["did"] = did
@@ -94,10 +93,12 @@ final class Elements {
         } catch {
             missing.append("no elements: \(error.localizedDescription)")
         }
-        do {
-            result["picture"] = try await target().picture()
-        } catch {
-            missing.append("no picture: \(error.localizedDescription)")
+        if !stepping {
+            do {
+                result["picture"] = try await target().picture()
+            } catch {
+                missing.append("no picture: \(error.localizedDescription)")
+            }
         }
         if !missing.isEmpty {
             result["screen_error"] = missing.joined(separator: "; ")

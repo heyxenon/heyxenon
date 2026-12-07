@@ -55,6 +55,8 @@ struct Do: Tool {
     // the one its label names on the screen the step before left.
     @MainActor
     private func take(_ kind: String, _ value: String, tapping element: Elements.Element?) async throws {
+        elements.stepping = true
+        defer { elements.stepping = false }
         switch kind {
         case "tap":
             let tap = Tap(elements: elements)

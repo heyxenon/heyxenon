@@ -1,9 +1,8 @@
 #if os(macOS)
 import AppKit
 
-// type types into the focused element of the app in front: as key presses,
-// which every app takes, or by setting the field's value when the keys left
-// it as it was.
+// type posts keys, which every app takes, and sets the field's value only when
+// the field stayed as it was, so the text never lands twice.
 struct TypeText: Tool {
     let name = "type"
     let needs = [Access.accessibility]
@@ -26,21 +25,20 @@ struct TypeText: Tool {
         }
         let before = field.string(kAXValueAttribute)
         Input.type(text, to: window.pid)
-        var held = try await holding(field, text)
-        if let now = held, now == before, !now.contains(text) {
+        var held = try await landed(field, before)
+        if let now = held, now == before {
             AXUIElementSetAttributeValue(field, kAXValueAttribute as CFString, (now + text) as CFString)
-            held = try await holding(field, text)
+            held = try await landed(field, before)
         }
         let checked = held.map { "the field holds “\(String($0.suffix(200)))”" }
         return await elements.look(did: "Typed “\(text)”", checked: checked)
     }
 
-    // holding reads the field's value until it holds text, for half a second,
-    // as an app takes posted keys a little later.
-    private func holding(_ field: AXUIElement, _ text: String) async throws -> String? {
-        for _ in 0..<5 {
+    // landed reads the field until it changes, for up to 1.5 s: a slow app takes posted keys late.
+    private func landed(_ field: AXUIElement, _ before: String?) async throws -> String? {
+        for _ in 0..<15 {
             let held = field.string(kAXValueAttribute)
-            if held?.contains(text) != false {
+            if held == nil || held != before {
                 return held
             }
             try await Task.sleep(for: .milliseconds(100))
