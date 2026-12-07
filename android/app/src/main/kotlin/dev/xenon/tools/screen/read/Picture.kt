@@ -28,6 +28,7 @@ fun ScreenService.picture(): JSONObject? {
     val shot = cursor.outOfSight { screenshot() } ?: return null
     val scale = minOf(1f, LONGEST_SIDE.toFloat() / maxOf(shot.width, shot.height))
     val small = Bitmap.createScaledBitmap(shot, (shot.width * scale).roundToInt(), (shot.height * scale).roundToInt(), true)
+    check(!small.blankInside()) { "the app in front is black in pictures, as an app that hides its screen is" }
     val jpeg = ByteArrayOutputStream()
     small.compress(Bitmap.CompressFormat.JPEG, QUALITY, jpeg)
     return JSONObject().put("type", "image/jpeg").put("data", Base64.encodeToString(jpeg.toByteArray(), Base64.NO_WRAP))
@@ -55,4 +56,14 @@ private fun ScreenService.screenshot(): Bitmap? {
     } catch (_: TimeoutException) {
         null
     }
+}
+
+// blankInside says whether nearly all between the status and navigation bars
+// is pure black, which is how Android shows a window that refuses pictures.
+// A tap's mark can still show on it.
+private fun Bitmap.blankInside(): Boolean {
+    val top = height / 10
+    val pixels = IntArray(width * (height - 2 * top))
+    getPixels(pixels, 0, width, 0, top, width, height - 2 * top)
+    return pixels.count { it and 0xFFFFFF != 0 } < pixels.size / 100
 }
