@@ -22,6 +22,7 @@ class Type : Tool {
 
     override fun run(args: JSONObject): JSONObject {
         val screen = ScreenService.ready()
+        screen.acting()
         val field = screen.focusedField()
         screen.cursor.type(field.centreNow())
         val typed = args.getString("text")

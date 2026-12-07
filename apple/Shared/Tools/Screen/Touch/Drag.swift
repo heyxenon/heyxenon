@@ -20,7 +20,7 @@ struct Drag: Tool {
         guard (0.05...5).contains(seconds) else {
             throw ToolError(word: "tools.seconds_drag")
         }
-        let window = try FrontWindow()
+        let window = try elements.target()
         let start = try window.point(x: fromX, y: fromY)
         let end = try window.point(x: toX, y: toY)
         try await Input.front(window.element)

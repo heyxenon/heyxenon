@@ -15,7 +15,7 @@ struct Zoom: Tool {
         guard direction == "in" || direction == "out" else {
             throw ToolError(word: "tools.direction_in_out")
         }
-        let window = try FrontWindow()
+        let window = try elements.target()
         let point = try window.point(x: x, y: y)
         try await Input.front(window.element)
         // Zooming in spreads the fingers, as a pinch out does.

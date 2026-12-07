@@ -25,7 +25,7 @@ struct PressKey: Tool {
             }
             flags.insert(flag)
         }
-        let window = try FrontWindow()
+        let window = try elements.target()
         try await Input.front(window.element)
         Cursor.key(given)
         Input.press(code, with: flags, to: window.pid)

@@ -10,6 +10,8 @@ using FlaUI.UIA3;
 using SkiaSharp;
 using Windows.Win32;
 using Windows.Win32.Foundation;
+using Windows.Win32.Graphics.Dwm;
+using Windows.Win32.UI.WindowsAndMessaging;
 
 namespace Xenon;
 
@@ -29,11 +31,12 @@ static class Desktop
 
     static (string Name, string WindowId, List<Elements.Element> Elements)? ReadFront(UIA3Automation automation)
     {
-        var handle = PInvoke.GetForegroundWindow();
+        var handle = Front();
         if (handle.IsNull)
         {
             return null;
         }
+        meant = handle;
         var window = automation.FromHandle(handle);
         var walker = automation.TreeWalkerFactory.GetControlViewWalker();
         var elements = new List<Elements.Element>();
@@ -115,7 +118,7 @@ static class Desktop
 
     static string? FrontAppName(UIA3Automation automation)
     {
-        var handle = PInvoke.GetForegroundWindow();
+        var handle = Front();
         if (handle.IsNull)
         {
             return null;
@@ -144,7 +147,7 @@ static class Desktop
     // with the same title, by its handle, or is null when no window is in front.
     public static Task<string?> FrontWindowId()
     {
-        var window = PInvoke.GetForegroundWindow();
+        var window = Front();
         if (window.IsNull)
         {
             return Task.FromResult<string?>(null);
@@ -159,7 +162,7 @@ static class Desktop
 
     static string? FrontName(UIA3Automation automation)
     {
-        var handle = PInvoke.GetForegroundWindow();
+        var handle = Front();
         if (handle.IsNull)
         {
             return null;
@@ -167,7 +170,9 @@ static class Desktop
         return Name(automation.FromHandle(handle));
     }
 
-    // Type types into the focused text field with key presses; clear selects all first.
+    // Type types into the focused text field with key presses; clear selects
+    // all first. It types a few characters at a time and stops when another
+    // window takes the front, so the rest never lands there.
     public static async Task Type(string text, bool clear)
     {
         var takesText = await UiAutomation.Run(automation => TakesText(automation.FocusedElement()));
@@ -175,12 +180,26 @@ static class Desktop
         {
             throw new InvalidOperationException(Words.Tools.NoTextField);
         }
+        var target = PInvoke.GetForegroundWindow();
         if (clear)
         {
             await Input.SelectAll();
         }
-        await Input.Type(text);
+        var typed = 0;
+        foreach (var chunk in text.Chunk(typingChunk))
+        {
+            var front = PInvoke.GetForegroundWindow();
+            if (front != target)
+            {
+                throw new InvalidOperationException(Words.Tools.FocusMoved(typed.ToString(), text.Length.ToString(), Title(front)));
+            }
+            await Input.Type(new string(chunk));
+            typed += chunk.Length;
+        }
     }
+
+    // typingChunk is how many characters go between two checks of the front window.
+    const int typingChunk = 16;
 
     static bool TakesText(AutomationElement element)
     {
@@ -191,15 +210,113 @@ static class Desktop
         return element.Patterns.Value.TryGetPattern(out var value) && !value.IsReadOnly.Value;
     }
 
-    // Box is where the foreground window is on screen.
+    // Box is where the window the tools act on is on screen.
     // From Win32, not UI Automation, so the picture still comes when an app's UI Automation fails.
     public static Task<Box> Box()
     {
-        PInvoke.GetWindowRect(PInvoke.GetForegroundWindow(), out var box);
+        var target = Target();
+        if (target.IsNull)
+        {
+            throw new InvalidOperationException(Words.Tools.NoWindow);
+        }
+        PInvoke.GetWindowRect(target, out var box);
         return Task.FromResult(new Box(box.left, box.top, box.right - box.left, box.bottom - box.top));
     }
 
-    // Capture takes a picture of the foreground window, where it is on screen.
+    // meant is the window the latest screen read: the window the tools act on.
+    static HWND meant;
+
+    // Target is the window the tools act on: the one the latest screen read,
+    // while it is open, else the one in front.
+    static HWND Target() => PInvoke.IsWindow(meant) && PInvoke.IsWindowVisible(meant) ? meant : Front();
+
+    // Front is the window in front, leaving out xenon's own, as the overlay or
+    // the quick-ask panel: the person asks from those about the window behind.
+    static HWND Front()
+    {
+        var window = PInvoke.GetForegroundWindow();
+        while (!window.IsNull && !IsAppWindow(window))
+        {
+            window = PInvoke.GetWindow(window, GET_WINDOW_CMD.GW_HWNDNEXT);
+        }
+        return window;
+    }
+
+    // IsAppWindow says whether a window is one a person works in: shown, not a
+    // tool window, not hidden by Windows (cloaked), and not xenon's own.
+    static unsafe bool IsAppWindow(HWND window)
+    {
+        if (!PInvoke.IsWindowVisible(window) || PInvoke.GetWindowTextLength(window) == 0)
+        {
+            return false;
+        }
+        var style = (WINDOW_EX_STYLE)PInvoke.GetWindowLong(window, WINDOW_LONG_PTR_INDEX.GWL_EXSTYLE);
+        if (style.HasFlag(WINDOW_EX_STYLE.WS_EX_TOOLWINDOW))
+        {
+            return false;
+        }
+        uint cloaked = 0;
+        PInvoke.DwmGetWindowAttribute(window, DWMWINDOWATTRIBUTE.DWMWA_CLOAKED, &cloaked, sizeof(uint));
+        if (cloaked != 0)
+        {
+            return false;
+        }
+        PInvoke.GetWindowThreadProcessId(window, out var pid);
+        return pid != Environment.ProcessId;
+    }
+
+    // Acting brings the window the tools act on to the front when another is
+    // there, and returns where it is. When Windows won't bring it forward it
+    // fails, and nothing was done.
+    public static async Task<Box> Acting()
+    {
+        var target = Target();
+        if (target.IsNull)
+        {
+            throw new InvalidOperationException(Words.Tools.NoWindow);
+        }
+        var box = await Box();
+        var front = PInvoke.GetForegroundWindow();
+        if (front == target)
+        {
+            return box;
+        }
+        if (PInvoke.IsIconic(target))
+        {
+            PInvoke.ShowWindow(target, SHOW_WINDOW_CMD.SW_RESTORE);
+        }
+        // Windows lets the process that made the latest input take the front.
+        await Input.PointTo(box.Centre);
+        PInvoke.SetForegroundWindow(target);
+        for (var i = 0; i < raiseTries && PInvoke.GetForegroundWindow() != target; i++)
+        {
+            await Task.Delay(raiseStep);
+        }
+        if (PInvoke.GetForegroundWindow() != target)
+        {
+            throw new InvalidOperationException(Words.Tools.NotTarget(Title(front), Title(target)));
+        }
+        return await Box();
+    }
+
+    // A window brought forward comes within raiseTries checks raiseStep apart.
+    const int raiseTries = 10;
+    static readonly TimeSpan raiseStep = TimeSpan.FromMilliseconds(100);
+
+    // Title is a window's title, or its app's name when it has none.
+    static string Title(HWND window)
+    {
+        var title = new char[PInvoke.GetWindowTextLength(window) + 1];
+        var length = PInvoke.GetWindowText(window, title);
+        if (length > 0)
+        {
+            return new string(title, 0, length);
+        }
+        PInvoke.GetWindowThreadProcessId(window, out var pid);
+        return ProcessName((int)pid);
+    }
+
+    // Capture takes a picture of the window the tools act on, where it is on screen.
     public static async Task<SKBitmap> Capture()
     {
         var box = await Box();

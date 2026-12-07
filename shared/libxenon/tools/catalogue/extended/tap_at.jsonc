@@ -14,5 +14,6 @@
     "required": ["x", "y"],
     "additionalProperties": false,
   },
+  "acts": true,
   "platforms": ["android", "macos", "windows", "linux"],
 }

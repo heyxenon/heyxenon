@@ -110,6 +110,7 @@ static class Desktop
             return null;
         }
         var (window, name, _) = front.Value;
+        meant = front;
         var scale = await Scale(window);
         var elements = new List<Elements.Element>();
         await foreach (var (node, seen) in Walk(window).Take(Elements.MostElements))
@@ -415,7 +416,23 @@ static class Desktop
         return front != null && front.Value.Window == window;
     }
 
+    // meant is the window the latest screen read: the window the tools act on.
+    static (AccessibleObject Window, string InFront, string App)? meant;
+
+    // Front is the active window, or the window the latest screen read while
+    // one of xenon's own is active: the person asks from those about the
+    // window behind.
     static async Task<(AccessibleObject Window, string InFront, string App)?> Front()
+    {
+        var active = await Active();
+        if (active != null && await IsOurs(active.Value.Window))
+        {
+            return meant;
+        }
+        return active;
+    }
+
+    static async Task<(AccessibleObject Window, string InFront, string App)?> Active()
     {
         await foreach (var (app, window, seen) in TopLevel())
         {
@@ -425,6 +442,23 @@ static class Desktop
             }
         }
         return null;
+    }
+
+    static async Task<bool> IsOurs(AccessibleObject window) => await ProcessId(window.Service.Name) == Environment.ProcessId;
+
+    // Acting brings the window the tools act on to the front when another is
+    // active, and returns the area places are taken across. When the desktop
+    // won't bring it forward it fails, and nothing was done.
+    public static async Task<Box> Acting()
+    {
+        var target = meant ?? await Front() ?? throw new InvalidOperationException(Words.Tools.NoWindow);
+        var active = await Active();
+        if (active?.Window != target.Window)
+        {
+            var title = (await Describe(target.Window)).Name;
+            await Raise(target.Window, title);
+        }
+        return await Box();
     }
 
     // TopLevel visits each app's windows, with the app's name.

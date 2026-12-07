@@ -34,6 +34,7 @@ sealed class Tap(Elements elements)
         }
         else if (element.Centre != null)
         {
+            await Desktop.Acting();
             await Input.Click(element.Centre.Value);
         }
         else

@@ -8,6 +8,7 @@ sealed class PressKey(Elements elements)
     public async Task<object> Run(JsonElement args)
     {
         var key = args.GetProperty("key").GetString()!;
+        await Desktop.Acting();
         await Cursor.Key(key);
         await Input.PressKeys(key);
         return await elements.Look($"Pressed {key}");

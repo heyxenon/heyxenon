@@ -12,6 +12,7 @@ class Pinch : Tool {
 
     override fun run(args: JSONObject): JSONObject {
         val screen = ScreenService.ready()
+        screen.acting()
         val at = screen.pixels(args.getInt("x"), args.getInt("y"))
         val out = args.getString("direction") == "out"
         // points are where the gesture touches: a swipe's ends, a pinch's centre.

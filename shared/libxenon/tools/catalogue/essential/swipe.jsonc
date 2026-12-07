@@ -12,5 +12,6 @@
     "required": ["direction"],
     "additionalProperties": false,
   },
+  "acts": true,
   "platforms": ["android"],
 }

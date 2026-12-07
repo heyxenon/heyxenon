@@ -50,6 +50,7 @@ type entry struct {
 	Descriptions map[network.Platform]string `json:"descriptions"` // where a platform's words differ
 	Platforms    []network.Platform          `json:"platforms"`
 	WaitSeconds  int                         `json:"waitSeconds"` // how long Go waits for the app's answer, if not a minute
+	Acts         bool                        `json:"acts"`        // it acts on a screen, so it runs alone on its device
 	Size         Size                        `json:"-"`
 }
 
@@ -120,7 +121,7 @@ func Server(d Device) (*Tools, error) {
 		}
 	}
 	s := mcp.NewServer(&mcp.Implementation{Name: "xenon"}, nil)
-	s.AddReceivingMiddleware(plainArguments, unlisted, logged)
+	s.AddReceivingMiddleware(plainArguments, unlisted, logged, oneActor())
 	folder := files.Folder{Dir: d.Files, Allow: d.allow, Open: d.open}
 	mcp.AddTool(s, files.ReceiveTool, folder.Receive)
 	goTools := d.goTools(folder)
@@ -271,6 +272,33 @@ func logged(next mcp.MethodHandler) mcp.MethodHandler {
 		}
 		return res, err
 	}
+}
+
+// oneActor runs one acting tool at a time on a device, whoever calls it: this
+// device's model, another device's, a plugin. Two hands on one screen undo
+// each other's work.
+func oneActor() mcp.Middleware {
+	acting := make(chan struct{}, 1)
+	return func(next mcp.MethodHandler) mcp.MethodHandler {
+		return func(ctx context.Context, method string, req mcp.Request) (mcp.Result, error) {
+			if call, ok := req.(*mcp.CallToolRequest); !ok || !acts(call.Params.Name) {
+				return next(ctx, method, req)
+			}
+			select {
+			case acting <- struct{}{}:
+			case <-ctx.Done():
+				return nil, ctx.Err()
+			}
+			defer func() { <-acting }()
+			return next(ctx, method, req)
+		}
+	}
+}
+
+// acts says whether the tool named acts on a screen.
+func acts(name string) bool {
+	e, ok := entryNamed(name)
+	return ok && e.Acts
 }
 
 // Names lists the tools of the given sizes.

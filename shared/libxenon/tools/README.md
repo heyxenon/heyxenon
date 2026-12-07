@@ -26,3 +26,5 @@ The tools that act on a screen (`tap`, `tap_at`, `drag`, `type`, `press_key`, `s
 ```
 
 A failure is one sentence: whether anything was done, what was tried, and what to try next.
+
+Their catalogue entries say `"acts": true`, and Go runs one of them at a time on a device, whoever calls: this device's model, another device's, a plugin (`oneActor` in `server.go`). A call that is stopped waits a moment for the app to stop and let go of held keys and buttons, so the next one doesn't act over it.

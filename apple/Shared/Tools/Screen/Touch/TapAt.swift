@@ -15,7 +15,7 @@ struct TapAt: Tool {
         guard (0...5).contains(seconds) else {
             throw ToolError(word: "tools.seconds_5")
         }
-        let window = try FrontWindow()
+        let window = try elements.target()
         let point = try window.point(x: x, y: y)
         try await Input.front(window.element)
         await Cursor.tap(at: point, holding: seconds)

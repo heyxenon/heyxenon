@@ -11,7 +11,7 @@ struct TypeText: Tool {
         guard let text = args["text"] as? String else {
             throw ToolError(word: "tools.missing", ["name": "text"])
         }
-        let window = try FrontWindow()
+        let window = try elements.target()
         let app = AXUIElementCreateApplication(window.pid)
         guard let field = app.element(kAXFocusedUIElementAttribute), takesText(field) else {
             throw ToolError(word: "tools.no_text_field")

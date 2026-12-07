@@ -11,6 +11,7 @@ class Drag : Tool {
 
     override fun run(args: JSONObject): JSONObject {
         val screen = ScreenService.ready()
+        screen.acting()
         val from = screen.pixels(args.getInt("from_x"), args.getInt("from_y"))
         val to = screen.pixels(args.getInt("to_x"), args.getInt("to_y"))
         // A drag that doesn't move is a tap.

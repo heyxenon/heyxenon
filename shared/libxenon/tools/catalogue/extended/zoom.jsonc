@@ -10,5 +10,6 @@
     "required": ["x", "y", "direction"],
     "additionalProperties": false,
   },
+  "acts": true,
   "platforms": ["macos", "windows", "linux"],
 }

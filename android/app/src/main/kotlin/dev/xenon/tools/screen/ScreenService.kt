@@ -13,6 +13,7 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
 import androidx.window.layout.WindowMetricsCalculator
 import dev.xenon.access.Setting
 import dev.xenon.accessibility.Presser
@@ -35,6 +36,9 @@ val ScreenAccess = Setting(
 // ScreenService serves the screen tools and remote control, so Accessibility settings list xenon once.
 class ScreenService : AccessibilityService() {
     @Volatile private var latest: ScreenContent? = null
+
+    // meant is the package of the latest screen's app: the app the tools act on.
+    @Volatile private var meant: String? = null
 
     override fun onServiceConnected() {
         service = this
@@ -60,12 +64,32 @@ class ScreenService : AccessibilityService() {
         val root = frontRoot() ?: return null
         val content = ScreenContent.read(root, inFront(root))
         latest = content
+        meant = root.packageName?.toString()
         return content
     }
 
-    // frontRoot falls back to the window list, as Android sometimes has no active window while windows change.
-    internal fun frontRoot(): AccessibilityNodeInfo? =
-        rootInActiveWindow ?: windows.firstOrNull { it.isActive || it.isFocused }?.root
+    // frontRoot is the app in front. It falls back to the window list, as
+    // Android sometimes has no active window while windows change, and leaves
+    // out xenon's own screen: the person asks from it about the app behind.
+    internal fun frontRoot(): AccessibilityNodeInfo? {
+        val active = rootInActiveWindow ?: windows.firstOrNull { it.isActive || it.isFocused }?.root
+        if (active == null || active.packageName?.toString() != packageName) return active
+        val apps = windows.filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }.mapNotNull { it.root }
+        return apps.firstOrNull { it.packageName?.toString() != packageName }
+    }
+
+    // acting brings the latest screen's app to the front when another app is
+    // there, as xenon's own screen is while the person talks to it. When the
+    // app won't come, it fails, and nothing was done.
+    fun acting() {
+        val target = meant ?: return
+        val front = rootInActiveWindow?.packageName?.toString() ?: return
+        if (front == target) return
+        packageManager.getLaunchIntentForPackage(target)?.let { startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        if (!until(APP_START_LIMIT_MS) { rootInActiveWindow?.packageName == target }) {
+            throw failure("tools.not_target", "front" to appName(front), "target" to appName(target))
+        }
+    }
 
     // inFront names the app in front as the other platforms do: “Window title”
     // — App, or only the app's name when its window has no title of its own.

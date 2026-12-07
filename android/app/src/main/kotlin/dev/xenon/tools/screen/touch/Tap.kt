@@ -27,6 +27,7 @@ class Tap : Tool {
         // fails rather than touching where it was.
         fun press(screen: ScreenService, element: ScreenContent.Element) {
             screen.failIfPermissionPrompt(element = element)
+            screen.acting()
             val node = element.node
             val inFrontWindow = node.windowId == screen.rootInActiveWindow?.windowId
             if (!inFrontWindow || !node.refresh() || !node.isVisibleToUser) error("${element.ref} is gone. Read the screen again.")

@@ -39,12 +39,16 @@ final class Elements {
     // latest is the latest screen's elements, in ref order.
     private var latest: [Element] = []
 
+    // meant is the app of the latest screen: the app the tools act on.
+    private var meant: pid_t?
+
     // Tools makes one at launch, before the main actor is involved.
     nonisolated init() {}
 
     // read reads the window in front and keeps its elements as the latest screen.
     func read() throws -> Reading {
         let window = try FrontWindow()
+        meant = window.pid
         var found: [Element] = []
         visit(window.element, depth: 0, within: window.frame, into: &found)
         latest = found
@@ -82,7 +86,7 @@ final class Elements {
             missing.append("no elements: \(error.localizedDescription)")
         }
         do {
-            result["picture"] = try await FrontWindow().picture()
+            result["picture"] = try await target().picture()
         } catch {
             missing.append("no picture: \(error.localizedDescription)")
         }
@@ -90,6 +94,15 @@ final class Elements {
             result["screen_error"] = missing.joined(separator: "; ")
         }
         return result
+    }
+
+    // target is the window the tools act on: the focused window of the app of
+    // the latest screen while it has one, else the window in front.
+    func target() throws -> FrontWindow {
+        if let meant, let window = try? FrontWindow(app: meant) {
+            return window
+        }
+        return try FrontWindow()
     }
 
     // waitFor reads the screen every half second until the text is on it, for
@@ -186,9 +199,10 @@ struct FrontWindow {
     let title: String
     let frame: CGRect
 
+    // init reads the focused window of app, or of the app in front.
     @MainActor
-    init() throws {
-        guard let pid = frontApp() else {
+    init(app: pid_t? = nil) throws {
+        guard let pid = app ?? frontApp() else {
             throw ToolError(word: "tools.no_window_to_read")
         }
         let app = AXUIElementCreateApplication(pid)
