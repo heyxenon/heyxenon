@@ -1,6 +1,6 @@
 # Install xenon
 
-xenon runs on Android and Wear OS, iPhone, Apple Watch, Mac, Linux and Windows. It has no store listing yet, so today you build it from source: see [build.md](build.md). Signed release downloads for Android, Linux, Mac and Windows arrive with self-update, which publishes them at <https://heyxenon.com/files/>. Nothing in this repository links a download before that.
+xenon runs on Android and Wear OS, iPhone, Apple Watch, Mac, Linux and Windows. It has no store listing yet. Signed builds for Android, Mac, Linux and Windows are in a private beta: ask for an invite at <https://heyxenon.com/download/>. iPhone is on request. Or build it from source: see [build.md](build.md).
 
 ## Per platform
 
