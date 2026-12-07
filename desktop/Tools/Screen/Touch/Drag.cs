@@ -26,6 +26,6 @@ sealed class Drag(Elements elements)
         }
         await Cursor.Drag(from, to, duration);
         await Input.Drag(from, to, duration);
-        return await elements.Settled();
+        return await elements.Look($"Dragged from {fromX}, {fromY} to {toX}, {toY}");
     }
 }

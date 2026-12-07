@@ -38,14 +38,15 @@ sealed class Do(Elements elements)
                 front = await Desktop.FrontApp();
             }
         }
-        return await elements.Settled();
+        return await elements.Look($"Took all {steps.Count} steps");
     }
 
     // Stopped returns the screen as it is now, with why the run stopped.
     async Task<object> Stopped(string failure)
     {
-        var screen = await elements.Settled();
-        return new { screen.InFront, screen.Elements, failure };
+        var screen = await elements.Look(did: null);
+        screen["failure"] = failure;
+        return screen;
     }
 
     // Steps reads the steps. Each is an object with one property: the step's

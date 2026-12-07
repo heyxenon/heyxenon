@@ -21,8 +21,10 @@ import dev.xenon.shared.R
 import dev.xenon.tools.screen.cursor.Cursor
 import dev.xenon.tools.screen.guard.failIfPermissionPrompt
 import dev.xenon.tools.screen.read.ScreenContent
+import dev.xenon.tools.screen.read.picture
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
+import org.json.JSONObject
 
 // ScreenAccess is what every screen tool needs: this service switched on.
 val ScreenAccess = Setting(
@@ -101,6 +103,34 @@ class ScreenService : AccessibilityService() {
             steady != null
         }
         return steady ?: shown ?: read()
+    }
+
+    // look is the screen as every screen tool returns it: the elements once
+    // they settle, then a picture. A part that can't be had is said in
+    // screen_error, so a look never fails the tool, whose action is done.
+    fun look(result: JSONObject = JSONObject(), read: () -> ScreenContent = ::settled): JSONObject {
+        val missing = mutableListOf<String>()
+        noted(missing, "no elements") { read().json(result) }
+        noted(missing, "no picture") { picture()?.let { result.put("picture", it) } ?: missing.add("no picture: Android gave none") }
+        if (missing.isNotEmpty()) result.put("screen_error", missing.joinToString("; "))
+        return result
+    }
+
+    // looked is an acting tool's result: what it did, what it checked, then
+    // the screen.
+    fun looked(did: String, checked: String? = null): JSONObject =
+        look(JSONObject().put("did", did).putOpt("checked", checked))
+
+    // noted runs part of a look, and notes why it failed instead of throwing.
+    // A stopped call still stops.
+    private fun noted(missing: MutableList<String>, what: String, part: () -> Unit) {
+        try {
+            part()
+        } catch (e: InterruptedException) {
+            throw e
+        } catch (e: Exception) {
+            missing += "$what: ${e.message}"
+        }
     }
 
     // until polls done for up to limitMs and says whether it came true.

@@ -25,6 +25,6 @@ class Swipe : Tool {
         if (direction == "left" || direction == "right") screen.failIfTapsRow("sideways swipe", listOf(from, to))
         screen.cursor.drag(from, to, ScreenService.SWIPE_MS)
         screen.swipe(from, to)
-        return screen.settled().json()
+        return screen.looked("Swiped $direction")
     }
 }

@@ -14,7 +14,7 @@ struct Scroll: Tool {
         try await Input.front(window.element)
         await Cursor.scroll(at: centre, direction: direction)
         try Input.scroll(direction, at: centre)
-        return try await elements.settled().json
+        return await elements.look(did: "Scrolled \(direction)")
     }
 }
 #endif

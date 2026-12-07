@@ -30,7 +30,7 @@ class Type : Tool {
         if (!field.trySetText(whole) && !screen.keyboardTypes(typed, clear, field.held().length) && !screen.pastes(field, typed, clear)) {
             throw failure("tools.field_refused_text")
         }
-        return screen.settled().json()
+        return screen.looked("Typed “$typed”")
     }
 }
 

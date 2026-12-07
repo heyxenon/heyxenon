@@ -15,8 +15,9 @@ class Tap : Tool {
 
     override fun run(args: JSONObject): JSONObject {
         val screen = ScreenService.ready()
-        press(screen, screen.element(args.getString("ref")))
-        return screen.settled().json()
+        val element = screen.element(args.getString("ref"))
+        press(screen, element)
+        return screen.looked("Tapped ${element.ref} “${element.label}”")
     }
 
     companion object {

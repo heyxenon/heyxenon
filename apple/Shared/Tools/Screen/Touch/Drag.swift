@@ -26,7 +26,7 @@ struct Drag: Tool {
         try await Input.front(window.element)
         await Cursor.drag(from: start, to: end, seconds: seconds)
         try await Input.drag(from: start, to: end, seconds: seconds)
-        return try await elements.settled().json
+        return await elements.look(did: "Dragged from \(fromX), \(fromY) to \(toX), \(toY)")
     }
 }
 #endif

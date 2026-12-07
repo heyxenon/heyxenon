@@ -14,7 +14,7 @@ sealed class FocusWindow(Elements elements)
             throw new InvalidOperationException(window.Inoperable);
         }
         await window.Raise();
-        return await elements.Read();
+        return await elements.Look($"Brought “{window.Title}” to the front", read: elements.Read);
     }
 
     // Find takes a window's whole title, part of one, or its app's name, in that order.

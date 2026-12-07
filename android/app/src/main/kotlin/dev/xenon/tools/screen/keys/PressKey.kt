@@ -20,7 +20,7 @@ class PressKey : Tool {
         val key = args.getString("key")
         screen.cursor.key(key)
         if (key == "enter") pressEnter(screen) else pressSystemKey(screen, key)
-        return screen.settled().json()
+        return screen.looked("Pressed $key")
     }
 
     private fun pressSystemKey(screen: ScreenService, key: String) {

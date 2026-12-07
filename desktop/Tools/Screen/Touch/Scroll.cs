@@ -11,6 +11,6 @@ sealed class Scroll(Elements elements)
         var window = await Desktop.Box();
         await Cursor.Scroll(window.Centre, direction);
         await Input.Scroll(window.Centre, direction);
-        return await elements.Settled();
+        return await elements.Look($"Scrolled {direction}");
     }
 }

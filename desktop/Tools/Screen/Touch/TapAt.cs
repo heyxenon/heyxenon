@@ -19,6 +19,8 @@ sealed class TapAt(Elements elements)
         var right = args.TryGetProperty("right", out var button) && button.GetBoolean();
         await Cursor.Tap(at, hold);
         await Input.Click(at, hold, right);
-        return await elements.Settled();
+        var holding = hold > TimeSpan.Zero ? $" for {hold.TotalSeconds} s" : "";
+        var clicked = right ? "Right-clicked" : "Clicked";
+        return await elements.Look($"{clicked} {x}, {y}{holding}");
     }
 }

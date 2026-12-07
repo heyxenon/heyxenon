@@ -10,6 +10,6 @@ sealed class PressKey(Elements elements)
         var key = args.GetProperty("key").GetString()!;
         await Cursor.Key(key);
         await Input.PressKeys(key);
-        return await elements.Settled();
+        return await elements.Look($"Pressed {key}");
     }
 }

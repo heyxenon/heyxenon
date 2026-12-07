@@ -12,7 +12,7 @@ sealed class OpenApp(Elements elements)
         var app = Find(name);
         var before = await Desktop.FrontWindowId();
         app.Start();
-        return await elements.Opened(before);
+        return await elements.Look($"Opened {app.Name}", read: () => elements.Opened(before));
     }
 
     // Find takes a package, or an app's name: a whole name first, then part of one.

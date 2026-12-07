@@ -66,6 +66,32 @@ final class Elements {
         return screen
     }
 
+    // look is the screen as every screen tool returns it: what the tool did
+    // and checked, the elements once they settle, then a picture. A part that
+    // can't be had is said in screen_error, so a look never fails a tool
+    // whose action is done.
+    func look(did: String?, checked: String? = nil, read: (() async throws -> Reading)? = nil) async -> [String: Any] {
+        var result: [String: Any] = [:]
+        result["did"] = did
+        result["checked"] = checked
+        var missing: [String] = []
+        do {
+            let screen = try await (read ?? { try await self.settled() })()
+            result.merge(screen.json) { $1 }
+        } catch {
+            missing.append("no elements: \(error.localizedDescription)")
+        }
+        do {
+            result["picture"] = try await FrontWindow().picture()
+        } catch {
+            missing.append("no picture: \(error.localizedDescription)")
+        }
+        if !missing.isEmpty {
+            result["screen_error"] = missing.joined(separator: "; ")
+        }
+        return result
+    }
+
     // waitFor reads the screen every half second until the text is on it, for
     // at most the 15 seconds that wait_for's description promises.
     func waitFor(_ text: String) async throws -> Reading {

@@ -11,6 +11,6 @@ sealed class TypeText(Elements elements)
         var clear = args.TryGetProperty("clear", out var replace) && replace.GetBoolean();
         await Cursor.Type();
         await Desktop.Type(text, clear);
-        return await elements.Settled();
+        return await elements.Look($"Typed “{text}”");
     }
 }

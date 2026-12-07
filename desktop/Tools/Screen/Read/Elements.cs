@@ -105,6 +105,48 @@ sealed class Elements
         return await Settled();
     }
 
+    // Look is the screen as every screen tool returns it: what the tool did
+    // and checked, the elements once they settle, then a picture. A part that
+    // can't be had is said in screen_error, so a look never fails a tool
+    // whose action is done.
+    public async Task<Dictionary<string, object>> Look(string? did, string? check = null, Func<Task<View>>? read = null)
+    {
+        var result = new Dictionary<string, object>();
+        if (did != null)
+        {
+            result["did"] = did;
+        }
+        if (check != null)
+        {
+            result["checked"] = check;
+        }
+        var missing = new List<string>();
+        try
+        {
+            var screen = await (read ?? Settled)();
+            result["in_front"] = screen.InFront;
+            result["elements"] = screen.Elements;
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            missing.Add($"no elements: {e.Message}");
+        }
+        try
+        {
+            using var capture = await Desktop.Capture();
+            result["picture"] = Picture.Of(capture);
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            missing.Add($"no picture: {e.Message}");
+        }
+        if (missing.Count > 0)
+        {
+            result["screen_error"] = string.Join("; ", missing);
+        }
+        return result;
+    }
+
     static bool Same(View one, View other) => one.InFront == other.InFront && one.Elements.SequenceEqual(other.Elements);
 
     // FindRef takes a ref from the latest screen, such as e12.

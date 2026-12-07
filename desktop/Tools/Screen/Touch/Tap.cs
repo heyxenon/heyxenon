@@ -9,8 +9,9 @@ sealed class Tap(Elements elements)
     public async Task<object> Run(JsonElement args)
     {
         var target = args.GetProperty("ref").GetString()!;
-        await Press(elements.Find(target));
-        return await elements.Settled();
+        var element = elements.Find(target);
+        await Press(element);
+        return await elements.Look($"Tapped {element.Ref} “{element.Label}”");
     }
 
     // Press presses an element, picked by its ref or its label.

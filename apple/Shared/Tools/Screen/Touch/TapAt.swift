@@ -20,7 +20,8 @@ struct TapAt: Tool {
         try await Input.front(window.element)
         await Cursor.tap(at: point, holding: seconds)
         try await Input.click(at: point, holding: seconds, right: args["right"] as? Bool == true)
-        return try await elements.settled().json
+        let holding = seconds > 0 ? " for \(seconds) s" : ""
+        return await elements.look(did: "Clicked \(x), \(y)\(holding)")
     }
 }
 #endif

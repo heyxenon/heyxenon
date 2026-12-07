@@ -22,9 +22,7 @@ struct TypeText: Tool {
             AXUIElementSetAttributeValue(field, kAXValueAttribute as CFString, "" as CFString)
         }
         Input.type(text, to: window.pid)
-        var screen = try await elements.settled().json
-        screen["field"] = field.string(kAXValueAttribute) ?? ""
-        return screen
+        return await elements.look(did: "Typed “\(text)”", checked: "the field holds “\(field.string(kAXValueAttribute) ?? "")”")
     }
 
     // takesText is whether typing goes into the element: a text field, a text

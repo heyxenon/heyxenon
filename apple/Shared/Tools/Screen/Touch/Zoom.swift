@@ -21,7 +21,7 @@ struct Zoom: Tool {
         // Zooming in spreads the fingers, as a pinch out does.
         await Cursor.pinch(at: point, out: direction == "in", seconds: CursorLook.zoom)
         Input.zoom(closer: direction == "in", at: point)
-        return try await elements.settled().json
+        return await elements.look(did: "Zoomed \(direction ?? "") at \(x), \(y)")
     }
 }
 #endif
