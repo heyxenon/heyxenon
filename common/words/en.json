@@ -660,7 +660,7 @@
     "not_mac_step": "{kind} is not a step on the Mac.",
     "not_on_latest_screen": "There is no {target} on the latest screen. Read the screen again.",
     "not_on_screen": "Nothing called “{target}” is on the screen.",
-    "not_target": "“{front}” is in front, not “{target}”, so nothing was done. Bring “{target}” forward with focus_window, or ask the person to click it.",
+    "not_target": "“{front}” is in front, not “{target}”, so nothing was done; focus_window or a click from the person brings “{target}” forward.",
     "nothing_focused": "Nothing on the TV's screen has focus.",
     "other_space": "“{title}” is on another Space. Ask the person to switch to it.",
     "password_hidden": "xenon can't see a password's characters: type it again with clear.",

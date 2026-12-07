@@ -17,7 +17,7 @@ go test ./tools/...
 The tools that act on a screen (`tap`, `tap_at`, `drag`, `type`, `press_key`, `scroll`, `swipe`, `zoom`, `pinch`, `press`, `do`, `open_app`, `focus_window` and `bluetooth_*`) keep one contract on every platform:
 
 1. **Target.** They act on the window of the latest screen, never on one of xenon's own. If another window is in front, they bring the target forward, or stop with "nothing was done".
-2. **Ladder.** They try the ways the OS offers in order, such as typing through the keyboard, then setting the text, then pasting, and check each one before the next.
+2. **Ladder.** They try the ways the OS offers in order, such as typing through the keyboard, then setting the text, then pasting. The next way is tried only when the field read back the same as before over a second and a half, so slow apps never get the text twice.
 3. **Look.** They return the settled screen: elements and a picture. A part of the look that fails goes in `screen_error`; it never fails an action that is done.
 4. **One shape:**
 
@@ -27,7 +27,7 @@ The tools that act on a screen (`tap`, `tap_at`, `drag`, `type`, `press_key`, `s
 
 A failure is one sentence: whether anything was done, what was tried, and what to try next.
 
-Their catalogue entries say `"acts": true`, and Go runs one of them at a time on a device, whoever calls: this device's model, another device's, a plugin (`oneActor` in `server.go`). A call that is stopped waits a moment for the app to stop and let go of held keys and buttons, so the next one doesn't act over it.
+Their catalogue entries say `"acts": true`, and Go runs one of them at a time per screen, whoever calls: this device's model, another device's, a plugin (`oneActor` in `server.go`). A Bluetooth tool's screen is its paired device's. A stopped call waits for the app to answer, which it does once it has stopped and let go of held keys and buttons, so the next one doesn't act over it.
 
 ### Checking the contract
 
