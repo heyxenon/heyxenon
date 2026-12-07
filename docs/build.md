@@ -67,3 +67,9 @@ cd desktop && dotnet build -r win-x64
 ## The servers
 
 `xenon-join` and `xenon-relay` are plain Go programs: `go build ./cmd/xenon-join` in `shared/libxenon`.
+
+## Releasing
+
+Releases are built and signed on our own machines with `ops/publish-update`; no keys go to GitHub. Then `tools/github-release.sh <version> <files...>` creates the GitHub release `v<version>` with those files, and the merged PRs since the last tag as notes (needs `gh`).
+
+CI (`.github/workflows`): `checks` runs on every PR; `apple` and `windows` are started by hand from the Actions tab.

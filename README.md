@@ -1,5 +1,7 @@
 # xenon
 
+[![checks](https://github.com/heyxenon/xenon/actions/workflows/checks.yml/badge.svg)](https://github.com/heyxenon/xenon/actions/workflows/checks.yml)
+
 xenon does what you ask on your devices, the way you would. It runs on Android and Wear OS, iPhone, Apple Watch and Mac, and Linux and Windows. Every device of one person joins one private network, and any of them can answer a chat or press on another.
 
 Website and downloads: <https://heyxenon.com>
