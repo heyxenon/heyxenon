@@ -51,6 +51,7 @@ import dev.xenon.plugins.PluginsPage
 import dev.xenon.permissions.allowances
 import dev.xenon.shared.R
 import dev.xenon.sharing.captureIntent
+import dev.xenon.tools.tv.TvPairing
 import dev.xenon.voice.TeachPage
 import dev.xenon.voice.VoiceService
 import dev.xenon.watch.WatchView
@@ -67,6 +68,8 @@ class MainActivity : DeviceActivity() {
         if (result.resultCode == Activity.RESULT_OK && grant != null) app.share(grant) else app.refuse()
         answered()
     }
+
+    private val tvPairing = TvPairing(this)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splash = installSplashScreen()
@@ -134,9 +137,10 @@ class MainActivity : DeviceActivity() {
         talkFrom(intent)
     }
 
-    // A tap on the listening notice opens the chat talking.
+    // A tap on the listening notice opens the chat talking; a Fire TV's Allow pairs its remote.
     private fun talkFrom(intent: Intent) {
         if (intent.action == VoiceService.TALK) (application as XenonApp).voice.talk(true)
+        if (intent.action == TvPairing.PAIR) tvPairing.start()
     }
 
     override fun onPause() {

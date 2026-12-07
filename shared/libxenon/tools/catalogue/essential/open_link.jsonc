@@ -1,0 +1,16 @@
+{
+  "description": "Open a link, such as a web page or a video, in the app that handles it or in the app named; returns the screen.",
+  "descriptions": {
+    "androidtv": "Open a link, such as a video or a search page, in the TV app that handles it or in the app named; returns the screen.",
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "url": {"type": "string", "description": "The link."},
+      "app": {"type": "string", "description": "The app's name or package, when several apps can open the link."},
+    },
+    "required": ["url"],
+    "additionalProperties": false,
+  },
+  "platforms": ["android", "androidtv"],
+}

@@ -100,8 +100,10 @@ fun allowances(context: Context, app: XenonApp, ask: (List<Access>) -> Unit, cho
     ) { app.shareUsage(true) },
 )
 
-private fun control(context: Context, ask: (List<Access>) -> Unit) =
-    presserAllowance(context) ?: accesses(R.drawable.icon_control, R.string.permissions_accessibility, listOf(ScreenAccess), ask)
+// A Fire TV keeps other apps' accessibility services off, so xenon sees it and presses its remote instead.
+private fun control(context: Context, ask: (List<Access>) -> Unit) = XenonApp.app.fireTv?.let {
+    accesses(R.drawable.icon_control, R.string.permissions_tv_remote, listOf(it.screen.access, it.remote.access), ask)
+} ?: presserAllowance(context) ?: accesses(R.drawable.icon_control, R.string.permissions_accessibility, listOf(ScreenAccess), ask)
 
 // Go keeps the choice, so every start of xenon on this phone hears it.
 private fun XenonApp.sharesUsage() = runCatching { JSONObject(call("usage", "{}")).getBoolean("share") }.getOrDefault(false)

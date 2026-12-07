@@ -4,6 +4,7 @@ import android.content.Context
 import dev.xenon.access.Gate
 import dev.xenon.tools.apps.ListApps
 import dev.xenon.tools.apps.OpenApp
+import dev.xenon.tools.apps.OpenLink
 import dev.xenon.tools.calendar.AddEvent
 import dev.xenon.tools.calendar.AddReminder
 import dev.xenon.tools.calendar.ListEvents
@@ -52,6 +53,7 @@ class Tools(context: Context, gate: Gate, private val asks: (question: String, y
         LockScreen(),
         Media(context),
         OpenApp(context),
+        OpenLink(context),
         Pinch(),
         PressKey(),
         ReadNotices(context),
