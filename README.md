@@ -6,6 +6,18 @@ Website and downloads: <https://heyxenon.com>
 
 Each app is native and bundles the Go library in `shared/libxenon`, which holds the network, the chats, the tools and the model calls. The apps draw the screens and do what only the OS lets them do.
 
+## One ask, many devices
+
+You are on the couch and your phone is somewhere else in the house. You ask your watch to play a song on the TV, and it plays. Then you ask it to show your laptop's screen, and the laptop's screen appears on the TV too.
+
+![A watch asks xenon to play a song on the TV, then to show a laptop's screen on it](docs/media/watch-to-tv.gif)
+
+[Watch the full clip](docs/media/watch-to-tv.mp4)
+
+- Hands covered in flour? Tell your watch to set a timer, and your phone keeps time.
+- From the couch, ask your phone to open Notepad on your laptop and write the shopping list.
+- Leaving the house? Ask your watch to lock the laptop you left on the desk.
+
 ## Install and build
 
 There is no store listing yet. To try the beta, ask for an invite at <https://heyxenon.com/download/>: it has builds for Android, Mac, Linux and Windows, and iPhone on request. [docs/install.md](docs/install.md) says how to install xenon on each platform and join a device to your network. [docs/build.md](docs/build.md) has the toolchains and commands to build it from source.
