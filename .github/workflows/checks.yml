@@ -100,5 +100,4 @@ jobs:
       # One ABI keeps the runner from running out of memory building all four.
       - run: ANDROID_TARGET=android/arm64 shared/libxenon/build.sh android
       - working-directory: android
-        # lint (:app:lintPlayDebug) has 5 existing errors; add it back once they are fixed.
-        run: ./gradlew :app:assemblePlayDebug
+        run: ./gradlew :app:lintPlayDebug :app:assemblePlayDebug
