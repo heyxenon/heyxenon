@@ -97,6 +97,7 @@ jobs:
           go install golang.org/x/mobile/cmd/gomobile@latest
           gomobile init
           echo "ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
-      - run: shared/libxenon/build.sh android
+      # One ABI keeps the runner from running out of memory building all four.
+      - run: ANDROID_TARGET=android/arm64 shared/libxenon/build.sh android
       - working-directory: android
         run: ./gradlew :app:assemblePlayDebug :app:lintPlayDebug
