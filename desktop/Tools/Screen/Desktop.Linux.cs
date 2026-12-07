@@ -279,16 +279,39 @@ static class Desktop
         return front?.InFront;
     }
 
-    // Type types into the focused text field through the field itself, so it works on Wayland too.
-    public static async Task Type(string text, bool clear)
+    // Type types into the focused text field and returns what it holds
+    // after. It inserts through the field itself, which works on Wayland too;
+    // when the field took nothing that way, it types keys instead.
+    public static async Task<string?> Type(string text, bool clear)
     {
         var field = await FocusedField();
         if (clear)
         {
             await field.EditableText.SetTextContentsAsync("");
         }
-        await Insert(field, text);
+        var before = await Held(field);
+        try
+        {
+            await Insert(field, text);
+        }
+        catch (DBusErrorReplyException)
+        {
+            // The field refuses AT-SPI's edits; the keys below still reach it.
+        }
+        var held = await Held(field);
+        if (held == before && !held.Contains(text))
+        {
+            await Input.Type(text);
+            await Task.Delay(keysLand);
+            held = await Held(field);
+        }
+        return held;
     }
+
+    // keysLand is how long typed keys take to reach the field.
+    static readonly TimeSpan keysLand = TimeSpan.FromMilliseconds(300);
+
+    static async Task<string> Held(AccessibleObject field) => await WithinCallLimit(field.Text.GetTextAsync(0, -1));
 
     static async Task<AccessibleObject> FocusedField()
     {

@@ -45,6 +45,9 @@ sealed class Elements
 
     Dictionary<string, Element> latest = [];
 
+    // Shown is the latest screen, as the model saw it.
+    public View? Shown { get; private set; }
+
     // Read reads the window in front and keeps its elements as the latest screen.
     public async Task<View> Read()
     {
@@ -65,7 +68,8 @@ sealed class Elements
             latest = [];
             return null;
         }
-        return new(front.Value.Name, Show(front.Value.WindowId, front.Value.Elements));
+        Shown = new(front.Value.Name, Show(front.Value.WindowId, front.Value.Elements));
+        return Shown;
     }
 
     // Settled reads the screen after an action, once it stops changing. An
@@ -109,7 +113,8 @@ sealed class Elements
     // and checked, the elements once they settle, then a picture. A part that
     // can't be had is said in screen_error, so a look never fails a tool
     // whose action is done.
-    public async Task<Dictionary<string, object>> Look(string? did, string? check = null, Func<Task<View>>? read = null)
+    // With before, the screen a tap acted on, checked says whether the tap changed it.
+    public async Task<Dictionary<string, object>> Look(string? did, string? check = null, Func<Task<View>>? read = null, View? before = null)
     {
         var result = new Dictionary<string, object>();
         if (did != null)
@@ -126,6 +131,10 @@ sealed class Elements
             var screen = await (read ?? Settled)();
             result["in_front"] = screen.InFront;
             result["elements"] = screen.Elements;
+            if (before != null)
+            {
+                result["checked"] = Same(screen, before) ? "no visible change" : "the screen changed";
+            }
         }
         catch (Exception e) when (e is not OperationCanceledException)
         {

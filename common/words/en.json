@@ -622,7 +622,7 @@
     "direction_scroll": "direction is up, down, left or right.",
     "drag_points_missing": "from_x, from_y, to_x and to_y are needed.",
     "drag_same_point": "A drag needs two different points.",
-    "element_gone": "{element} is gone. Read the screen again.",
+    "element_gone": "{element} is gone, so nothing was done. Read the screen again.",
     "enter_needs_android_11": "Enter needs Android 11 or newer.",
     "event_refused": "The person didn't allow the event.",
     "field_refused_text": "The field took no text, whether set, typed through the keyboard or pasted. It may need a tap first.",

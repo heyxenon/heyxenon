@@ -10,8 +10,9 @@ sealed class Tap(Elements elements)
     {
         var target = args.GetProperty("ref").GetString()!;
         var element = elements.Find(target);
+        var before = elements.Shown;
         await Press(element);
-        return await elements.Look($"Tapped {element.Ref} “{element.Label}”");
+        return await elements.Look($"Tapped {element.Ref} “{element.Label}”", before: before);
     }
 
     // Press presses an element, picked by its ref or its label.
@@ -22,7 +23,7 @@ sealed class Tap(Elements elements)
         // hit something else.
         if (element.Window != await Desktop.FrontWindowId() || !await element.IsShowing())
         {
-            throw new InvalidOperationException($"{element.Ref} is gone. Read the screen again.");
+            throw new InvalidOperationException(Words.Tools.ElementGone(element.Ref));
         }
         if (element.Centre != null)
         {

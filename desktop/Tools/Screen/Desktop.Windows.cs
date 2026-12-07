@@ -2,8 +2,10 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Imaging;
+using System.Runtime.InteropServices;
 using FlaUI.Core;
 using FlaUI.Core.AutomationElements;
+using FlaUI.Core.Conditions;
 using FlaUI.Core.Definitions;
 using FlaUI.Core.Patterns;
 using FlaUI.UIA3;
@@ -38,37 +40,50 @@ static class Desktop
         }
         meant = handle;
         var window = automation.FromHandle(handle);
-        var walker = automation.TreeWalkerFactory.GetControlViewWalker();
         var elements = new List<Elements.Element>();
-        // The stack walks the tree in reading order, the window itself first,
-        // as AT-SPI lists it on Linux, and the walk stops at the cap.
-        var next = new Stack<AutomationElement>([window]);
-        while (elements.Count < Elements.MostElements && next.TryPop(out var element))
+        // One cached snapshot of the window, the window itself first, in
+        // reading order. An element whose app fails to tell a property is
+        // left out, not the whole read.
+        using (Snapshot(automation).Activate())
         {
-            // Some elements, as some of Paint's, don't support IsOffscreen, and Value throws for them.
-            if (!element.Properties.IsOffscreen.ValueOrDefault)
+            var all = window.FindAll(TreeScope.Subtree, new PropertyCondition(automation.PropertyLibrary.Element.IsControlElement, true));
+            foreach (var element in all)
             {
-                elements.Add(Element(element));
-            }
-            foreach (var child in Enumerable.Reverse(Children(walker, element)))
-            {
-                next.Push(child);
+                if (elements.Count >= Elements.MostElements)
+                {
+                    break;
+                }
+                try
+                {
+                    if (!element.Properties.IsOffscreen.ValueOrDefault)
+                    {
+                        elements.Add(Element(element));
+                    }
+                }
+                catch (Exception e) when (e is COMException or FlaUI.Core.Exceptions.FlaUIException)
+                {
+                }
             }
         }
         return (Name(window), IdOf(handle), elements);
     }
 
-    // Children lists an element's children as the walker sees them.
-    static List<AutomationElement> Children(ITreeWalker walker, AutomationElement parent)
+    // Snapshot is what a read takes from each element in one call to the
+    // app, rather than one call for each property.
+    static CacheRequest Snapshot(UIA3Automation automation)
     {
-        var children = new List<AutomationElement>();
-        var child = walker.GetFirstChild(parent);
-        while (child != null)
+        var snapshot = new CacheRequest { TreeScope = TreeScope.Element };
+        var element = automation.PropertyLibrary.Element;
+        foreach (var property in new[] { element.Name, element.LocalizedControlType, element.BoundingRectangle, element.IsOffscreen, element.ControlType, automation.PropertyLibrary.Value.IsReadOnly })
         {
-            children.Add(child);
-            child = walker.GetNextSibling(child);
+            snapshot.Add(property);
         }
-        return children;
+        var patterns = automation.PatternLibrary;
+        foreach (var pattern in new[] { patterns.InvokePattern, patterns.TogglePattern, patterns.SelectionItemPattern, patterns.ExpandCollapsePattern, patterns.ValuePattern, patterns.ScrollPattern })
+        {
+            snapshot.Add(pattern);
+        }
+        return snapshot;
     }
 
     // The programs that ask the person for permissions: User Account Control
@@ -170,21 +185,91 @@ static class Desktop
         return Name(automation.FromHandle(handle));
     }
 
-    // Type types into the focused text field with key presses; clear selects
-    // all first. It types a few characters at a time and stops when another
-    // window takes the front, so the rest never lands there.
-    public static async Task Type(string text, bool clear)
+    // Type types into the focused text field and returns what it holds after,
+    // or null when the field doesn't tell. It types keys first, which every
+    // app takes; when they didn't land and the field is as it was, it sets
+    // the field's value instead. clear empties a plain field by its value, or
+    // selects all first.
+    public static async Task<string?> Type(string text, bool clear)
     {
-        var takesText = await UiAutomation.Run(automation => TakesText(automation.FocusedElement()));
-        if (!takesText)
+        var field = await UiAutomation.Run(automation => automation.FocusedElement());
+        if (!await UiAutomation.Run(_ => TakesText(field)))
         {
             throw new InvalidOperationException(Words.Tools.NoTextField);
         }
-        var target = PInvoke.GetForegroundWindow();
-        if (clear)
+        var before = clear ? "" : await UiAutomation.Run(_ => Held(field));
+        if (clear && !await UiAutomation.Run(_ => TrySetValue(field, "")))
         {
             await Input.SelectAll();
         }
+        await TypeKeys(text);
+        var held = await Holding(field, text);
+        if (held != null && !held.Contains(text) && held == before && await UiAutomation.Run(_ => TrySetValue(field, before + text)))
+        {
+            held = await Holding(field, text);
+        }
+        return held;
+    }
+
+    // Holding reads what the field holds until it holds text, for a moment,
+    // as an app takes typed keys a little later.
+    static async Task<string?> Holding(AutomationElement field, string text)
+    {
+        var held = await UiAutomation.Run(_ => Held(field));
+        for (var i = 0; i < checkTries && held != null && !held.Contains(text); i++)
+        {
+            await Task.Delay(checkStep);
+            held = await UiAutomation.Run(_ => Held(field));
+        }
+        return held;
+    }
+
+    const int checkTries = 5;
+    static readonly TimeSpan checkStep = TimeSpan.FromMilliseconds(100);
+
+    // Held is the text a field holds, by its value or its text, or null when it tells neither.
+    static string? Held(AutomationElement field)
+    {
+        try
+        {
+            if (field.Patterns.Value.TryGetPattern(out var value))
+            {
+                return value.Value.Value;
+            }
+            if (field.Patterns.Text.TryGetPattern(out var document))
+            {
+                return document.DocumentRange.GetText(-1);
+            }
+        }
+        catch (Exception e) when (e is COMException or FlaUI.Core.Exceptions.PropertyNotSupportedException)
+        {
+        }
+        return null;
+    }
+
+    // TrySetValue sets a plain text field's value, and says whether it could.
+    static bool TrySetValue(AutomationElement field, string text)
+    {
+        if (field.ControlType != ControlType.Edit || !field.Patterns.Value.TryGetPattern(out var value) || value.IsReadOnly.Value)
+        {
+            return false;
+        }
+        try
+        {
+            value.SetValue(text);
+            return true;
+        }
+        catch (COMException)
+        {
+            return false;
+        }
+    }
+
+    // TypeKeys types a few characters at a time and stops when another window
+    // takes the front, so the rest never lands there.
+    static async Task TypeKeys(string text)
+    {
+        var target = PInvoke.GetForegroundWindow();
         var typed = 0;
         foreach (var chunk in text.Chunk(typingChunk))
         {
@@ -403,10 +488,10 @@ static class Desktop
     {
         var kind = element.Properties.LocalizedControlType.ValueOrDefault ?? "";
         var label = element.Properties.Name.ValueOrDefault ?? "";
-        var box = element.BoundingRectangle;
+        var box = element.Properties.BoundingRectangle.ValueOrDefault;
         var centre = (box.X + box.Width / 2, box.Y + box.Height / 2);
-        var editable = element.Patterns.Value.TryGetPattern(out var value) && !value.IsReadOnly.Value;
-        var scrolls = element.Patterns.Scroll.IsSupported;
+        var editable = element.Patterns.Value.TryGetPattern(out var value) && !value.IsReadOnly.ValueOrDefault;
+        var scrolls = element.Patterns.Scroll.TryGetPattern(out _);
         return new(kind, label, centre, Action(element), editable, scrolls, () => IsShowing(element));
     }
 
@@ -414,13 +499,23 @@ static class Desktop
     static Task<bool> IsShowing(AutomationElement element) =>
         UiAutomation.Run(_ => element.IsAvailable && !element.Properties.IsOffscreen.ValueOrDefault);
 
-    // Action is the element's own action: Invoke for buttons and links, ExpandCollapse for menus and combo boxes.
+    // Action is the element's own action: Invoke for buttons and links,
+    // Toggle for check boxes, SelectionItem for list items and tabs,
+    // ExpandCollapse for menus and combo boxes.
     static Func<Task>? Action(AutomationElement element)
     {
         var patterns = element.Patterns;
         if (patterns.Invoke.TryGetPattern(out var invoke))
         {
             return () => UiAutomation.Run(_ => invoke.Invoke());
+        }
+        if (patterns.Toggle.TryGetPattern(out var toggle))
+        {
+            return () => UiAutomation.Run(_ => toggle.Toggle());
+        }
+        if (patterns.SelectionItem.TryGetPattern(out var item))
+        {
+            return () => UiAutomation.Run(_ => item.Select());
         }
         if (patterns.ExpandCollapse.TryGetPattern(out var expand))
         {

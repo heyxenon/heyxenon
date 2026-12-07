@@ -11,7 +11,13 @@ sealed class TypeText(Elements elements)
         var clear = args.TryGetProperty("clear", out var replace) && replace.GetBoolean();
         await Desktop.Acting();
         await Cursor.Type();
-        await Desktop.Type(text, clear);
-        return await elements.Look($"Typed “{text}”");
+        var held = await Desktop.Type(text, clear);
+        var check = held == null ? null : $"the field holds “{Tail(held)}”";
+        return await elements.Look($"Typed “{text}”", check);
     }
+
+    // Tail is the end of a long text, as a document's, where the typing went.
+    static string Tail(string text) => text.Length <= tailLength ? text : "…" + text[^tailLength..];
+
+    const int tailLength = 200;
 }

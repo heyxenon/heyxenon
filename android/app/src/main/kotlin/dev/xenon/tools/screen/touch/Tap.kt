@@ -1,6 +1,7 @@
 package dev.xenon.tools.screen.touch
 
 import android.view.accessibility.AccessibilityNodeInfo
+import dev.xenon.devices.failure
 import dev.xenon.tools.Tool
 import dev.xenon.tools.screen.ScreenAccess
 import dev.xenon.tools.screen.ScreenService
@@ -16,8 +17,13 @@ class Tap : Tool {
     override fun run(args: JSONObject): JSONObject {
         val screen = ScreenService.ready()
         val element = screen.element(args.getString("ref"))
+        val before = screen.latest
         press(screen, element)
-        return screen.looked("Tapped ${element.ref} “${element.label}”")
+        val result = screen.looked("Tapped ${element.ref} “${element.label}”")
+        // A look that failed read nothing new to compare.
+        val after = screen.latest
+        if (after !== before) result.put("checked", if (after == before) "no visible change" else "the screen changed")
+        return result
     }
 
     companion object {
@@ -30,7 +36,7 @@ class Tap : Tool {
             screen.acting()
             val node = element.node
             val inFrontWindow = node.windowId == screen.rootInActiveWindow?.windowId
-            if (!inFrontWindow || !node.refresh() || !node.isVisibleToUser) error("${element.ref} is gone. Read the screen again.")
+            if (!inFrontWindow || !node.refresh() || !node.isVisibleToUser) throw failure("tools.element_gone", "element" to element.ref)
             val centre = node.centreNow()
             screen.cursor.tap(centre)
             val clicked = node.isClickable && node.performAction(AccessibilityNodeInfo.ACTION_CLICK)

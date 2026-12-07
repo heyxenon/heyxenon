@@ -35,7 +35,9 @@ val ScreenAccess = Setting(
 
 // ScreenService serves the screen tools and remote control, so Accessibility settings list xenon once.
 class ScreenService : AccessibilityService() {
-    @Volatile private var latest: ScreenContent? = null
+    // latest is the latest screen read, whose refs the tools take.
+    @Volatile var latest: ScreenContent? = null
+        private set
 
     // meant is the package of the latest screen's app: the app the tools act on.
     @Volatile private var meant: String? = null

@@ -42,6 +42,9 @@ final class Elements {
     // meant is the app of the latest screen: the app the tools act on.
     private var meant: pid_t?
 
+    // shown is the latest screen, as the model saw it.
+    private(set) var shown: Reading?
+
     // Tools makes one at launch, before the main actor is involved.
     nonisolated init() {}
 
@@ -52,7 +55,9 @@ final class Elements {
         var found: [Element] = []
         visit(window.element, depth: 0, within: window.frame, into: &found)
         latest = found
-        return Reading(inFront: "“\(window.title)” — \(window.app)", elements: found.map { line($0) })
+        let reading = Reading(inFront: "“\(window.title)” — \(window.app)", elements: found.map { line($0) })
+        shown = reading
+        return reading
     }
 
     // settled reads again until the window stops changing, for at most a
@@ -74,7 +79,8 @@ final class Elements {
     // and checked, the elements once they settle, then a picture. A part that
     // can't be had is said in screen_error, so a look never fails a tool
     // whose action is done.
-    func look(did: String?, checked: String? = nil, read: (() async throws -> Reading)? = nil) async -> [String: Any] {
+    // With before, the screen a tap acted on, checked says whether the tap changed it.
+    func look(did: String?, checked: String? = nil, read: (() async throws -> Reading)? = nil, before: Reading? = nil) async -> [String: Any] {
         var result: [String: Any] = [:]
         result["did"] = did
         result["checked"] = checked
@@ -82,6 +88,9 @@ final class Elements {
         do {
             let screen = try await (read ?? { try await self.settled() })()
             result.merge(screen.json) { $1 }
+            if let before {
+                result["checked"] = screen == before ? "no visible change" : "the screen changed"
+            }
         } catch {
             missing.append("no elements: \(error.localizedDescription)")
         }
