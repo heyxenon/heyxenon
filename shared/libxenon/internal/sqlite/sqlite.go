@@ -40,6 +40,9 @@ func Open(path string) (*gorm.DB, error) {
 		c.Row().After("*").Register("xenon:full", full),
 		c.Raw().After("*").Register("xenon:full", full),
 	)
+	if err := repair(db); err != nil {
+		log.Printf("sqlite: couldn't repair %s: %v", filepath.Base(path), err)
+	}
 	return db, err
 }
 
