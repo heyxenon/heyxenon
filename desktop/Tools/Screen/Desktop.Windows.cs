@@ -402,9 +402,16 @@ static class Desktop
     }
 
     // Capture takes a picture of the window the tools act on, where it is on screen.
+    // The cursor overlay is hidden for it: Windows keeps that window out of
+    // captures as a black area, not as what is under it.
     public static async Task<SKBitmap> Capture()
     {
         var box = await Box();
+        return await Cursor.OutOfSight(() => Copy(box));
+    }
+
+    static SKBitmap Copy(Box box)
+    {
         using var shot = new Bitmap(box.Width, box.Height);
         using (var graphics = Graphics.FromImage(shot))
         {
