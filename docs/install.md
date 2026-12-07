@@ -17,8 +17,8 @@ xenon runs on Android and Wear OS, iPhone, Apple Watch, Mac, Linux and Windows. 
 
 Every device of one person joins one private network. A new device joins in one of two ways.
 
-By sign-in. Open xenon on the device, press Sign in and finish in the browser that opens. Do the same on each device and they find each other. The sign-in goes to the Headscale server named by `controlUrl` in [`shared/libxenon/xenon.json`](../shared/libxenon/xenon.json).
+By sign-in. Open xenon on the device, press Sign in and finish in the browser that opens. Do the same on each device and they find each other. The sign-in goes to the Headscale server named by `controlUrl` in [`shared/libxenon/xenon.jsonc`](../shared/libxenon/xenon.jsonc).
 
 By code, for a device with no browser, such as an Apple Watch. The new device shows a six-digit code. On a device already in your network, open Devices, press Add a device and type the code. A code works once and lasts 10 minutes. The server that does this is [`xenon-join`](../shared/libxenon/cmd/xenon-join/README.md).
 
-To use your own network, run your own Headscale and the servers in [`cmd/`](../shared/libxenon/cmd/README.md), and change the URLs in `xenon.json` before you build.
+To use your own network, run your own Headscale and the servers in [`cmd/`](../shared/libxenon/cmd/README.md), and change the URLs in `xenon.jsonc` before you build.
