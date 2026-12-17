@@ -1,6 +1,6 @@
 # Contributing
 
-Build and test as in [docs/build.md](docs/build.md). The tests are Go's: `go test ./...` in `shared/libxenon` and in `common/generate`. Run `gofmt` and `go vet` too.
+Code changes go to the repository they belong to: [xenon-core](https://github.com/heyxenon/xenon-core), [xenon-android](https://github.com/heyxenon/xenon-android), [xenon-apple](https://github.com/heyxenon/xenon-apple) or [xenon-desktop](https://github.com/heyxenon/xenon-desktop). This one takes changes to the overview and the install guide.
 
 ## Branches and pull requests
 
@@ -8,12 +8,13 @@ Build and test as in [docs/build.md](docs/build.md). The tests are Go's: `go tes
 - Fixes and review comments go into the same pull request, not a new one.
 - Commit subjects are one line, in conventional form: `feat(update): xenon updates itself`, `fix: ...`, `docs: ...`.
 - The pull request says what changed and why in a sentence or two, and one line on how you tested it.
+- A change that needs a new [xenon-core](https://github.com/heyxenon/xenon-core) lands there first; the app's pull request then moves the `core` submodule to it.
 
 ## Code
 
 - Plain code: small functions, plain control flow, names that say what a thing is.
 - A comment says why, in one plain line. It does not narrate what the code does or its history.
-- Every word the apps show lives in `common/words/en.json`, and only that file is edited by hand. Other languages come from Weblate. Generated files are gitignored.
+- Every word the apps show lives in `common/words/en.json` in xenon-core, and only that file is edited by hand. Other languages come from Weblate. Generated files are gitignored.
 - Write "xenon" in lower case in the apps and in text.
 - Add a test for logic of ours that nothing else checks. Skip tests of thin wrappers or of library behaviour.
 - Prefer a maintained library to new code of your own.
