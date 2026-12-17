@@ -1,7 +1,7 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="common/logo/mark.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/mark.svg">
   <img src="docs/media/mark-light.svg" width="112" alt="xenon">
 </picture>
 
@@ -10,11 +10,10 @@
 **One assistant across your phone, watch, TV and computers.**<br>
 It does what you ask on your devices, the way you would.
 
-[![checks](https://github.com/heyxenon/heyxenon/actions/workflows/checks.yml/badge.svg)](https://github.com/heyxenon/heyxenon/actions/workflows/checks.yml)
 [![licence: AGPL-3.0](https://img.shields.io/badge/licence-AGPL--3.0-3366e6)](LICENSE)
 ![Android · Wear OS · iPhone · Apple Watch · Mac · Linux · Windows](https://img.shields.io/badge/runs_on-Android_·_Wear_OS_·_iPhone_·_Apple_Watch_·_Mac_·_Linux_·_Windows-24272f)
 
-[Website](https://heyxenon.com) · [Join the beta](https://heyxenon.com/download/) · [Install](docs/install.md) · [Build](docs/build.md)
+[Website](https://heyxenon.com) · [Join the beta](https://heyxenon.com/download/) · [Install](docs/install.md) · [Build](docs/build.md) · [Releases](#get-it)
 
 <br>
 
@@ -88,32 +87,32 @@ flowchart LR
 ```
 
 - **One network per person.** Each device runs a [Tailscale](https://tailscale.com) node inside the app, joined to a [Headscale](https://github.com/juanfont/headscale) server. Devices sign in through the browser, or by a six-digit code on devices with no browser, such as a watch.
-- **One library, every app.** The network, the chats, the tools and the model calls live in one Go library, [`shared/libxenon`](shared/libxenon/README.md). Each app is native and bundles it; the apps draw the screens and do what only their OS allows.
+- **One library, every app.** The network, the chats, the tools and the model calls live in one Go library, [xenon-core](https://github.com/heyxenon/xenon-core). Each app is native and bundles it; the apps draw the screens and do what only their OS allows.
 - **Chats follow you.** Every chat is shared by all your devices, and you choose which device answers.
 
 ## Get it
 
-xenon is in a private beta. Ask for an invite at **[heyxenon.com/download](https://heyxenon.com/download/)** for builds for Android, Mac, Linux and Windows, and iPhone on request.
+xenon is in a private beta. Ask for an invite at **[heyxenon.com/download](https://heyxenon.com/download/)** for builds for Android, Mac, Linux and Windows, and iPhone on request. Signed builds are also on each app's releases page: [Android](https://github.com/heyxenon/xenon-android/releases), [Mac](https://github.com/heyxenon/xenon-apple/releases), [Windows and Linux](https://github.com/heyxenon/xenon-desktop/releases).
 
 - [Install it and join your devices](docs/install.md)
 - [Build it from source](docs/build.md)
 
 ## The code
 
-| Folder | What it is |
-|---|---|
-| [`android/`](android/README.md) | Android phone, TV and Wear OS apps, in Kotlin and Compose |
-| [`apple/`](apple/README.md) | Mac, iPhone and Apple Watch apps, in Swift and SwiftUI |
-| [`desktop/`](desktop/README.md) | Linux and Windows app, in C# and Avalonia |
-| [`shared/libxenon/`](shared/libxenon/README.md) | the Go library every app uses |
-| [`shared/llama/`](shared/llama/README.md) | the `llama-server` build for models on your device |
-| [`common/`](common/README.md) | what every app shares: words, icons, look, logo and font |
+xenon lives in one repository per app, around a shared core.
 
-The look, icons, words, logo and font are generated from `common/` during the build. The generated files are gitignored, so edit `common/` instead.
+| Repository | What it is |
+|---|---|
+| [xenon-core](https://github.com/heyxenon/xenon-core) | the Go library every app runs, plus words, icons, look and local-model builds |
+| [xenon-android](https://github.com/heyxenon/xenon-android) | Android phone, TV and Wear OS, in Kotlin and Compose |
+| [xenon-apple](https://github.com/heyxenon/xenon-apple) | Mac, iPhone and Apple Watch, in Swift and SwiftUI |
+| [xenon-desktop](https://github.com/heyxenon/xenon-desktop) | Windows and Linux, in C# and Avalonia |
+
+Each app repository has xenon-core as a submodule at `core/`, pinned to the commit it was tested with.
 
 ## Contributing
 
-Pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). To report a vulnerability, see [SECURITY.md](SECURITY.md). Everyone here follows the [code of conduct](CODE_OF_CONDUCT.md).
+Pull requests are welcome, in the repository the change belongs to. Start with [CONTRIBUTING.md](CONTRIBUTING.md). To report a vulnerability, see [SECURITY.md](SECURITY.md). Everyone here follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Licence
 
