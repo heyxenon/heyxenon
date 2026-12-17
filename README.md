@@ -62,6 +62,16 @@ xenon doesn't need an integration for every app. It looks at the screen, taps, t
   </tr>
 </table>
 
+On Windows, the same way (sped up):
+
+<div align="center">
+
+<img src="docs/media/windows-pancakes.gif" width="640" alt="xenon finds a pancake recipe on the web and saves it in a new Notepad file on Windows">
+
+<sub>"Find a pancake recipe on the web, and write the ingredients and steps into a new Notepad file called pancakes"</sub>
+
+</div>
+
 ## What's inside
 
 | | |
