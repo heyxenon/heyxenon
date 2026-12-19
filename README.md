@@ -12,6 +12,7 @@ It does what you ask on your devices, the way you would.
 
 [![licence: AGPL-3.0](https://img.shields.io/badge/licence-AGPL--3.0-3366e6)](LICENSE)
 ![Android · Wear OS · iPhone · Apple Watch · Mac · Linux · Windows](https://img.shields.io/badge/runs_on-Android_·_Wear_OS_·_iPhone_·_Apple_Watch_·_Mac_·_Linux_·_Windows-24272f)
+[![openssf scorecard](https://img.shields.io/ossf-scorecard/github.com/heyxenon/heyxenon)](https://scorecard.dev/viewer/?uri=github.com/heyxenon/heyxenon)
 
 [Website](https://heyxenon.com) · [Join the beta](https://heyxenon.com/download/) · [Install](docs/install.md) · [Build](docs/build.md) · [Releases](#get-it)
 
