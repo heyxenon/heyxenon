@@ -1,0 +1,36 @@
+- name: "type:bug"
+  color: d73a4a
+  description: Something does not work
+- name: "type:feature"
+  color: a2eeef
+  description: Something xenon should do
+- name: "type:docs"
+  color: 0075ca
+  description: Documentation
+- name: "platform:android"
+  color: 3ddc84
+  description: Android phone, TV and Wear OS
+- name: "platform:apple"
+  color: 5319e7
+  description: iPhone, Apple Watch and Mac
+- name: "platform:desktop"
+  color: fbca04
+  description: Windows and Linux
+- name: "platform:core"
+  color: 1d76db
+  description: The Go library and shared code
+- name: "status:needs-info"
+  color: fef2c0
+  description: Waiting for more details from the reporter
+- name: "status:confirmed"
+  color: 0e8a16
+  description: Reproduced or agreed
+- name: "status:blocked"
+  color: b60205
+  description: Waiting on something else
+- name: good first issue
+  color: 7057ff
+  description: A good place to start
+- name: help wanted
+  color: 008672
+  description: Open for outside contributions

@@ -1,130 +1,139 @@
+<!-- v0.1.0 is a prerelease, so /releases/latest/ 404s; switch the links to /releases/latest/ after the first full release. -->
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/media/mark.svg">
-  <img src="docs/media/mark-light.svg" width="112" alt="xenon">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/header-dark.svg">
+  <img src="docs/media/header-light.svg" width="900" alt="xenon">
 </picture>
 
-# xenon
-
-**One assistant across your phone, watch, TV and computers.**<br>
-It does what you ask on your devices, the way you would.
+**Ask any of your devices to do something on any other.**<br>
+xenon opens apps, taps, types and reads the screen on your phone, computer, TV and watch, over a private network of your own.
 
 [![licence: AGPL-3.0](https://img.shields.io/badge/licence-AGPL--3.0-3366e6)](LICENSE)
-![Android · Wear OS · iPhone · Apple Watch · Mac · Linux · Windows](https://img.shields.io/badge/runs_on-Android_·_Wear_OS_·_iPhone_·_Apple_Watch_·_Mac_·_Linux_·_Windows-24272f)
 [![openssf scorecard](https://img.shields.io/ossf-scorecard/github.com/heyxenon/heyxenon)](https://scorecard.dev/viewer/?uri=github.com/heyxenon/heyxenon)
 
-[Website](https://heyxenon.com) · [Join the beta](https://heyxenon.com/download/) · [Install](docs/install.md) · [Build](docs/build.md) · [Releases](#get-it)
+[Download](https://heyxenon.com/download/) · [Website](https://heyxenon.com) · [Docs](docs/architecture.md) · [Contributing](CONTRIBUTING.md)
 
 <br>
 
-<img src="docs/media/devices.png" width="900" alt="xenon on a Windows laptop, an Android phone and a Wear OS watch">
-
-</div>
+<img src="docs/media/calculator.gif" width="300" alt="xenon opens the calculator on an Android phone and works out 128 times 37">
+<br><sub><a href="docs/media/calculator.mp4">Watch as video</a></sub>
 
 <br>
 
-Most assistants live inside one device. xenon lives in all of them. Every device you own joins one private network, and from any of them you can ask xenon to act on any other: open an app, tap and type, read a notification, send a file, show a screen. It answers on the device you are holding, and works on the device you name.
-
-## One ask, many devices
-
-You are on the couch and your phone is somewhere else in the house. You ask your watch to play a song on the TV, and it plays. Then you ask it to show your laptop's screen, and the laptop's screen appears on the TV too.
-
-<div align="center">
-
-<img src="docs/media/watch-to-tv.gif" width="720" alt="A watch asks xenon to play a song on the TV, then to show a laptop's screen on it">
-
-<sub><a href="docs/media/watch-to-tv.mp4">Watch the full clip</a></sub>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/platforms-dark.svg">
+  <img src="docs/media/platforms-light.svg" width="760" alt="Android, Fire TV, Wear OS, Windows, Mac, Linux, iPhone, Apple Watch">
+</picture>
 
 </div>
 
-Some things only make sense with more than one device:
+## What it does
 
-- **Hands covered in flour?** Tell your watch to set a timer, and your phone keeps time.
-- **On the couch?** Ask your phone to open Notepad on your laptop and write the shopping list.
-- **Leaving the house?** Ask your watch to lock the laptop you left on the desk.
-- **Lost your phone?** Ask any device to ring it.
-- **Need a file?** Ask for the photo on your phone and it arrives on your laptop.
+You say or type an ask on one device. xenon does the work on the device you name, with the apps that are already there, and answers on the device in your hand.
 
-## It uses your apps, the way you would
+- "Open Notepad on my laptop and write the shopping list."
+- "Set a timer for 2 minutes." (said to the watch)
+- "Lock my laptop."
+- "Ring my phone."
+- "Send the last photo from my phone to my laptop."
+- "When my battery drops below 20%, remind me to charge."
 
-xenon doesn't need an integration for every app. It looks at the screen, taps, types and scrolls, so it works with the apps you already have.
+You choose the model: an API key, a subscription you already have (such as a ChatGPT plan), or a model that runs on your own device.
+
+## See it
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="docs/media/calculator.gif" width="240" alt="xenon opens the calculator and works out 128 times 3"></td>
-    <td align="center" width="33%"><img src="docs/media/timer.gif" width="240" alt="xenon sets a two-minute timer"></td>
-    <td align="center" width="33%"><img src="docs/media/plugin.gif" width="240" alt="xenon writes a plugin that reminds you to charge when the battery is low"></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Drives any app</b><br><sub>"Open the calculator and work out 128 times 3"</sub></td>
-    <td align="center"><b>Does the everyday things</b><br><sub>"Set a timer for 2 minutes"</sub></td>
-    <td align="center"><b>Keeps working when you're gone</b><br><sub>"When my battery drops below 20%, remind me to charge"</sub></td>
+    <td align="center" width="50%"><a href="docs/media/timer.mp4"><img src="docs/media/timer.gif" width="260" alt="xenon sets a two-minute timer"></a><br><sub>"Set a timer for 2 minutes"</sub></td>
+    <td align="center" width="50%"><a href="docs/media/plugin.mp4"><img src="docs/media/plugin.gif" width="260" alt="xenon writes a plugin that reminds you to charge when the battery is low"></a><br><sub>"When my battery drops below 20%, remind me to charge"</sub></td>
   </tr>
 </table>
 
-On Windows, the same way (sped up):
-
 <div align="center">
 
-<img src="docs/media/windows-pancakes.gif" width="640" alt="xenon finds a pancake recipe on the web and saves it in a new Notepad file on Windows">
+<a href="docs/media/windows-pancakes.mp4"><img src="docs/media/windows-pancakes.gif" width="640" alt="xenon finds a pancake recipe on the web and saves it in a new Notepad file on Windows"></a>
 
-<sub>"Find a pancake recipe on the web, and write the ingredients and steps into a new Notepad file called pancakes"</sub>
+<sub>On Windows (sped up): "Find a pancake recipe on the web, and write the ingredients and steps into a new Notepad file"</sub>
 
 </div>
 
-## What's inside
+## Download
 
-| | |
-|---|---|
-| 🖐️ **Hands on every device** | Opens apps, taps, types and reads the screen on Android, Mac, Linux and Windows. A Mac can even type on an iPhone as its Bluetooth keyboard. |
-| 🔔 **Notifications** | Reads and answers notifications, on the device they arrive on or from another one. |
-| 🧩 **Plugins** | Describe a habit in plain words and xenon writes a small program for it, set off by a time, a notification, a place, the battery and more. It runs on its own, even when the app is closed. |
-| 🎙️ **Voice** | Talk to it on any device, the watch included. |
-| 🖥️ **Screens** | Watch or control another device's screen, or put one device's screen on another. |
-| 📁 **Files** | List what's on a device and send it to another. |
-| 🧠 **Your choice of model** | Use an API key, sign in with a subscription you already pay for, or run a model on your own device. |
-| 🔒 **Private by design** | Your devices talk to each other over their own encrypted network, and nothing outside it can reach them. You can run that network yourself. |
+xenon is free. There is no store listing yet.
+
+| Platform | Store | Direct download | Build from source |
+|---|---|---|---|
+| Android phone | not yet | [xenon.apk](https://github.com/heyxenon/xenon-android/releases/download/v0.1.0/xenon.apk) | [xenon-android](https://github.com/heyxenon/xenon-android#build) |
+| Fire TV, Android TV | not yet | [xenon-tv.apk](https://github.com/heyxenon/xenon-android/releases/download/v0.1.0/xenon-tv.apk) | [xenon-android](https://github.com/heyxenon/xenon-android#build) |
+| Wear OS | not yet | [xenon-watch.apk](https://github.com/heyxenon/xenon-android/releases/download/v0.1.0/xenon-watch.apk) | [xenon-android](https://github.com/heyxenon/xenon-android#build) |
+| Windows | not yet | [xenon-setup.exe](https://github.com/heyxenon/xenon-desktop/releases/download/v0.1.0/xenon-setup.exe) | [xenon-desktop](https://github.com/heyxenon/xenon-desktop#build) |
+| Mac | not yet | [xenon-mac.dmg](https://github.com/heyxenon/xenon-apple/releases/download/v0.1.0/xenon-mac.dmg) | [xenon-apple](https://github.com/heyxenon/xenon-apple#build) |
+| Linux | not yet | [.deb x86_64](https://github.com/heyxenon/xenon-desktop/releases/download/v0.1.0/xenon-linux-x86_64.deb) · [.deb arm64](https://github.com/heyxenon/xenon-desktop/releases/download/v0.1.0/xenon-linux-arm64.deb) | [xenon-desktop](https://github.com/heyxenon/xenon-desktop#build) |
+| iPhone | not yet | not yet | [xenon-apple](https://github.com/heyxenon/xenon-apple#build) |
+| Apple Watch | not yet | not yet | [xenon-apple](https://github.com/heyxenon/xenon-apple#build) |
+
+Or pick your devices at **[heyxenon.com/download](https://heyxenon.com/download/)**. Every release is on its repository's releases page: [Android](https://github.com/heyxenon/xenon-android/releases), [Apple](https://github.com/heyxenon/xenon-apple/releases), [Windows and Linux](https://github.com/heyxenon/xenon-desktop/releases). Android outside a store, Windows, Linux and Mac update themselves from a signed list.
+
+Install it on two devices, sign in on each, and they find each other. A watch or TV joins with a six-digit code that you type on a device already in your network.
+
+## What works where
+
+✓ works today · β built, not yet checked on the current build · ○ planned · blank: not possible or not planned
+
+| | Android | Fire TV | Wear OS | Windows | Mac | Linux | iPhone | Apple Watch |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Chat | ✓ | | | ✓ | ✓ | ✓ | ✓ | |
+| Voice on the device ("Hey xenon") | ✓ | | | ✓ | ✓ | ✓ | ✓ | |
+| Ask by voice through another device | ✓ | | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Use apps: open, read the screen, tap, type | ✓ | β | open apps | ✓ | ✓ | ✓ | by keyboard¹ | |
+| Act as a Bluetooth keyboard for an iPhone | ✓ | | | ○ | ✓ | ✓ | | |
+| Read and answer notifications | ✓ | | | | | | | |
+| Plugins (habits that run on their own) | ✓ | β | | ✓ | ✓ | ✓ | ✓ | |
+| Share and control screens | ✓ | β | | ✓ | ✓ | ✓ | broadcast | |
+| Send files | ✓ | β | | ✓ | ✓ | ✓ | ✓ | |
+| Skills (remembered ways of doing a task) | ✓ | β | | ✓ | ✓ | ✓ | ✓ | |
+| Timers and alarms | ✓ | | ✓ | | | | | |
+| Reminders and calendar | ✓ | | | | | | ✓ | |
+| Lock the screen | ✓ | | | ✓ | ✓ | ✓ | | |
+| Ring when lost | ✓ | | | | | | | |
+| Shell commands and windows | | | | ✓ | ✓ | ✓ | | |
+| Shortcuts | | | | | ✓ | | ✓ | |
+| Heart rate and steps | | | ✓ | | | | | |
+| Model on the device | ✓ | | | ✓ | ✓ | ✓ | ○ | |
+
+¹ iOS lets no app control other apps. A Mac, Android phone or Linux computer paired with the iPhone as a Bluetooth keyboard does it instead. A locked iPhone can't be reached, and xenon never types a passcode.
+
+What's next is in the [roadmap](docs/ROADMAP.md).
 
 ## How it works
 
-```mermaid
-flowchart LR
-    W["⌚ Watch"] --- N(("your private<br/>network"))
-    P["📱 Phone"] --- N
-    L["💻 Laptop"] --- N
-    T["📺 TV"] --- N
-    N --- M["🧠 Model<br/><sub>cloud or on device</sub>"]
-```
+1. Every device you own runs xenon and joins one private, encrypted network (Tailscale, with a Headscale server).
+2. One device answers the chats: it runs the model, in the cloud or on the device itself.
+3. The model picks tools. A tool for another device runs on that device, with that device's permissions.
+4. Screen tools return what they did and the screen after it, so the model can check its work.
 
-- **One network per person.** Each device runs a [Tailscale](https://tailscale.com) node inside the app, joined to a [Headscale](https://github.com/juanfont/headscale) server. Devices sign in through the browser, or by a six-digit code on devices with no browser, such as a watch.
-- **One library, every app.** The network, the chats, the tools and the model calls live in one Go library, [xenon-core](https://github.com/heyxenon/xenon-core). Each app is native and bundles it; the apps draw the screens and do what only their OS allows.
-- **Chats follow you.** Every chat is shared by all your devices, and you choose which device answers.
-
-## Get it
-
-xenon is in a private beta. Ask for an invite at **[heyxenon.com/download](https://heyxenon.com/download/)** for builds for Android, Mac, Linux and Windows, and iPhone on request. Signed builds are also on each app's releases page: [Android](https://github.com/heyxenon/xenon-android/releases), [Mac](https://github.com/heyxenon/xenon-apple/releases), [Windows and Linux](https://github.com/heyxenon/xenon-desktop/releases).
-
-- [Install it and join your devices](docs/install.md)
-- [Build it from source](docs/build.md)
+More in [architecture](docs/architecture.md).
 
 ## The code
 
-xenon lives in one repository per app, around a shared core.
-
 | Repository | What it is |
 |---|---|
-| [xenon-core](https://github.com/heyxenon/xenon-core) | the Go library every app runs, plus words, icons, look and local-model builds |
-| [xenon-android](https://github.com/heyxenon/xenon-android) | Android phone, TV and Wear OS, in Kotlin and Compose |
-| [xenon-apple](https://github.com/heyxenon/xenon-apple) | Mac, iPhone and Apple Watch, in Swift and SwiftUI |
+| [xenon-core](https://github.com/heyxenon/xenon-core) | the Go library every app runs: network, chats, tools, plugins, voice, model calls |
+| [xenon-android](https://github.com/heyxenon/xenon-android) | Android phone, Fire TV and Android TV, Wear OS, in Kotlin |
+| [xenon-apple](https://github.com/heyxenon/xenon-apple) | Mac, iPhone and Apple Watch, in Swift |
 | [xenon-desktop](https://github.com/heyxenon/xenon-desktop) | Windows and Linux, in C# and Avalonia |
 
-Each app repository has xenon-core as a submodule at `core/`, pinned to the commit it was tested with.
+This repository holds the overview and the docs. Each app repository has xenon-core as a submodule at `core/`.
 
-## Contributing
+## Docs and help
 
-Pull requests are welcome, in the repository the change belongs to. Start with [CONTRIBUTING.md](CONTRIBUTING.md). To report a vulnerability, see [SECURITY.md](SECURITY.md). Everyone here follows the [code of conduct](CODE_OF_CONDUCT.md).
+- [Architecture](docs/architecture.md): how the core, the apps and the network fit together
+- [Plugins](docs/plugins.md): what they can be set off by on each device, and their limits
+- [Roadmap](docs/ROADMAP.md)
+- [Support](docs/SUPPORT.md): where to ask, and how to report a bug
+- [Contributing](CONTRIBUTING.md) · [Security](https://github.com/heyxenon/.github/blob/main/SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md)
 
 ## Licence
 
-xenon is free software under the [GNU Affero General Public License v3.0](LICENSE). The software it builds on, and their licences, are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+xenon is free software under the [GNU Affero General Public License v3.0](LICENSE). Every part of it is open. The software it builds on, and their licences, are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
