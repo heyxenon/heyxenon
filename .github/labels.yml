@@ -1,36 +1,72 @@
-- name: "type:bug"
-  color: d73a4a
-  description: Something does not work
-- name: "type:feature"
-  color: a2eeef
-  description: Something xenon should do
-- name: "type:docs"
-  color: 0075ca
-  description: Documentation
-- name: "platform:android"
-  color: 3ddc84
-  description: Android phone, TV and Wear OS
-- name: "platform:apple"
-  color: 5319e7
-  description: iPhone, Apple Watch and Mac
-- name: "platform:desktop"
-  color: fbca04
-  description: Windows and Linux
-- name: "platform:core"
-  color: 1d76db
-  description: The Go library and shared code
-- name: "status:needs-info"
-  color: fef2c0
-  description: Waiting for more details from the reporter
-- name: "status:confirmed"
-  color: 0e8a16
-  description: Reproduced or agreed
-- name: "status:blocked"
-  color: b60205
-  description: Waiting on something else
-- name: good first issue
-  color: 7057ff
-  description: A good place to start
-- name: help wanted
-  color: 008672
-  description: Open for outside contributions
+- name: "accessibility"
+  color: "f143ab"
+  description: "Barrier affecting people with disabilities"
+- name: "bug"
+  color: "d73a4a"
+  description: "Something isn't working"
+- name: "documentation"
+  color: "0075ca"
+  description: "Improvements or additions to documentation"
+- name: "duplicate"
+  color: "cfd3d7"
+  description: "This issue or pull request already exists"
+- name: "enhancement"
+  color: "a2eeef"
+  description: "New feature or request"
+- name: "good first issue"
+  color: "7057ff"
+  description: "Good for newcomers"
+- name: "help wanted"
+  color: "008672"
+  description: "Extra attention is needed"
+- name: "invalid"
+  color: "e4e669"
+  description: "This doesn't seem right"
+- name: "question"
+  color: "d876e3"
+  description: "Further information is requested"
+- name: "wontfix"
+  color: "ffffff"
+  description: "This will not be worked on"
+- name: "area: agent"
+  color: "1d76db"
+  description: "The assistant: models, chats, personas, compaction"
+- name: "area: network"
+  color: "5319e7"
+  description: "Joining the network and talking between devices"
+- name: "area: tools"
+  color: "0e8a16"
+  description: "Tools the model can call"
+- name: "area: local models"
+  color: "fbca04"
+  description: "Models that run on the device"
+- name: "area: voice"
+  color: "d93f0b"
+  description: "Speech in and out"
+- name: "platform: android"
+  color: "3ddc84"
+  description: "Android phone app"
+- name: "platform: apple"
+  color: "999999"
+  description: "iPhone and Mac app"
+- name: "platform: desktop"
+  color: "0052cc"
+  description: "Windows and Linux app"
+- name: "platform: wear os"
+  color: "006b75"
+  description: "Wear OS watch app"
+- name: "area: design"
+  color: "c5def5"
+  description: "Logos, icons and the look of the apps"
+- name: "area: control"
+  color: "5319e7"
+  description: "One device pressing on another: presser, Bluetooth keyboard buddy"
+- name: "area: screen sharing"
+  color: "1d76db"
+  description: "Watching another device's screen over WebRTC"
+- name: "area: translations"
+  color: "1d76db"
+  description: "Translations from Weblate"
+- name: "needs info"
+  color: "fef2c0"
+  description: "Waiting for more details from the reporter"
