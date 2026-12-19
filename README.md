@@ -10,6 +10,7 @@
 xenon opens apps, taps, types and reads the screen on your phone, computer, TV and watch, over a private network of your own.
 
 [![licence: AGPL-3.0](https://img.shields.io/badge/licence-AGPL--3.0-3366e6)](LICENSE)
+[![openssf scorecard](https://img.shields.io/ossf-scorecard/github.com/heyxenon/heyxenon)](https://scorecard.dev/viewer/?uri=github.com/heyxenon/heyxenon)
 
 [Download](https://heyxenon.com/download/) · [Website](https://heyxenon.com) · [Docs](docs/architecture.md) · [Contributing](CONTRIBUTING.md)
 
