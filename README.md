@@ -3,7 +3,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/header-dark.svg">
-  <img src="docs/media/header-light.svg" width="900" alt="xenon">
+  <img src="docs/media/header-light.svg" width="584" alt="xenon">
 </picture>
 
 **Ask any of your devices to do something on any other.**<br>
