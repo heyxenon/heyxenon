@@ -17,4 +17,4 @@ What we are working on, in rough order. No dates: a thing ships when it works on
 
 - **Camera and photo tools**: taking a photo or reading one on a device.
 
-Have an idea? Open a [feature request](https://github.com/heyxenon/heyxenon/issues/new/choose).
+Have an idea? Open a [feature request](https://github.com/heyxenon/heyxenon/issues/new?template=feature.yml).
