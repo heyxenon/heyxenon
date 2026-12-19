@@ -1,6 +1,6 @@
 # Security
 
-Report a vulnerability privately to contact.us@heyxenon.com, or through [GitHub's private reporting](../../security/advisories/new). Do not open a public issue. Say what you found, the version or commit, and how to reproduce it. We will answer and tell you when it is fixed.
+Report a vulnerability privately to contact.us@heyxenon.com, or through [GitHub's private reporting](https://github.com/heyxenon/heyxenon/security/advisories/new). Do not open a public issue. Say what you found, the version or commit, and how to reproduce it. We will answer and tell you when it is fixed.
 
 In scope: the xenon apps and the Go library, the `xenon-join` and `xenon-relay` servers, how device keys and API keys are stored, the network between a person's devices, the remote control of one device by another, and self-update signing.
 
