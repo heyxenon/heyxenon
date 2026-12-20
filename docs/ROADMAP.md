@@ -1,17 +1,17 @@
 # Roadmap
 
-What we are working on, in rough order. No dates: a thing ships when it works on real devices. What works today is in the [README](../README.md#what-works-where).
+What we are working on, in rough order. No dates: a thing ships when it works on real devices. What works today is in [what works where](platforms.md).
 
 ## Now
 
 - **Chat history that never forks, duplicates or drifts** between devices: a redesign of how chats sync, across all four repositories.
-- **Fire TV control through its remote service**, and checking every TV feature on the current build.
-- **A model on the iPhone itself**, as Android, Mac, Windows and Linux already have.
+- **Checking every TV feature on the current build**, including Fire TV control through its remote service.
+- **Google Play and App Store builds.**
 
 ## Next
 
-- **Windows as a Bluetooth keyboard for an iPhone**, as Mac, Android and Linux already are.
-- **An iPhone in the background that stays reachable.** Today iOS suspends xenon, and the iPhone shows as offline until it is opened again.
+- **Using your other devices from a phone's own model.** On a phone, the model's window is small, and a device's full tool list can overflow it.
+- **Trying what's built but untested** on real devices: Linux as an iPhone's Bluetooth keyboard, a watch or TV as a keyboard, an iPad, the Apple Watch app and the doorbell.
 
 ## Later
 
