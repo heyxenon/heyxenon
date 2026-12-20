@@ -22,14 +22,14 @@ Clone an app with its core:
 git clone --recurse-submodules https://github.com/heyxenon/xenon-android.git   # or xenon-apple, xenon-desktop
 ```
 
-After a pull, run `git submodule update` to follow the pinned core. Every repository needs Go 1.27.3 or newer.
+After a pull, run `git submodule update` to follow the pinned core. Every repository needs Go 1.27.4 or newer.
 
 | Repository | Also needs | Build | Check before a pull request |
 |---|---|---|---|
-| xenon-core | gomobile for Android and Apple builds; Docker for `llama-server` | `cd libxenon && go build ./...` | `go test ./...` in `libxenon` and `common/generate`, plus `gofmt` and `go vet` |
-| xenon-android | Android SDK (API 37) with the NDK, JDK 17+, gomobile | `core/libxenon/build.sh android`, then `./gradlew assembleSideDebug` in `android` | `./gradlew :app:lintPlayDebug :app:assemblePlayDebug` in `android` |
-| xenon-apple | a Mac with Xcode, XcodeGen, gomobile | `core/libxenon/build.sh apple`, `(cd core/common/generate && go run .)`, `xcodegen` in `apple` | build both `XenonMac` and `XenonPhone` |
-| xenon-desktop | .NET 10 SDK; on Linux GLib, GStreamer and BlueZ | `core/libxenon/build.sh desktop`, then `dotnet build` in `desktop` (`-r win-x64` on Windows) | `dotnet build` with no new warnings |
+| xenon-core | gomobile for Android and Apple builds; Docker for `llama-server` | `cd libxenon && go build ./...` | in `libxenon` and `common/generate`: `go test -short ./...`, `gofmt`, `go vet` and `golangci-lint run`; `shellcheck` on the build scripts |
+| xenon-android | Android SDK (API 37) with the NDK, JDK 17+, gomobile | `core/libxenon/build.sh android`, then `./gradlew assembleSideDebug` in `android` | `./gradlew :app:lintPlayDebug :app:assemblePlayDebug :app:testSideDebugUnitTest` in `android`, and `ktlint` |
+| xenon-apple | a Mac with Xcode, XcodeGen, gomobile and CMake; Rust for the watch | `core/libxenon/build.sh apple`, `(cd core/common/generate && go run .)`, `xcodegen` in `apple` | `swift format lint --strict -r apple`; `cargo fmt --check` in `apple/WatchCore`; build both `XenonMac` and `XenonPhone` |
+| xenon-desktop | .NET 10 SDK; Docker, for the model server; on Linux GLib, GStreamer and BlueZ | `core/libxenon/build.sh desktop`, then `dotnet build` in `desktop` (`-r win-x64` on Windows) | `dotnet build` with no new warnings, and `dotnet format desktop --verify-no-changes` |
 
 Each repository's README has the full steps.
 
@@ -57,4 +57,4 @@ A maintainer answers within about 7 days. Fixes and review comments go into the 
 
 By sending a pull request you agree that your contribution is licensed under the [AGPL-3.0](LICENSE), and you sign the [contributor licence agreement](CLA.md) once per repository, by a comment the CLA bot asks for. You keep your copyright. The agreement also lets the maintainers license your contribution under other terms, so the project can change its licence later if it ever needs to.
 
-Everyone follows the [code of conduct](CODE_OF_CONDUCT.md). To report a vulnerability, see [SECURITY.md](https://github.com/heyxenon/.github/blob/main/SECURITY.md).
+Everyone follows the [code of conduct](CODE_OF_CONDUCT.md). To report a vulnerability, see [SECURITY.md](SECURITY.md).

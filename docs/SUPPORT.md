@@ -12,7 +12,7 @@ Ask in [Discussions](https://github.com/heyxenon/heyxenon/discussions). For an i
 
 ## Security
 
-Don't open a public issue for a vulnerability. See [SECURITY.md](https://github.com/heyxenon/.github/blob/main/SECURITY.md).
+Don't open a public issue for a vulnerability. See [SECURITY.md](../SECURITY.md).
 
 ## Anything else
 

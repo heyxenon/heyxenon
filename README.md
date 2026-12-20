@@ -56,11 +56,17 @@ A few things you can say:
 
 </div>
 
+### What xenon is not
+
+- **Not an AI service.** It has no model of its own; you bring one.
+- **Not for other people's devices.** Every device in your network trusts the others fully, so add only devices you control.
+- **Not a cloud app.** Chats stay on your devices, and xenon's server can't read what they send each other.
+
 ## What it can do
 
 - **Join your devices.** Sign in on each device, and they join one network: **your network**. A watch or a TV has no browser, so it shows a six-digit code instead, and you type that code on a device that's already in.
 - **Ask and chat.** Type or talk on any device. Your phones, tablets and computers each keep a copy of every chat, so you can carry on anywhere.
-- **Bring your own model.** The **model** is the AI that reads what you ask and decides what to do. xenon doesn't come with one, and has no AI service of its own. Use an API key, a ChatGPT plan, your own server (such as Ollama or LM Studio), or a model you download onto the device.
+- **Bring your own model.** The **model** is the AI that reads what you ask and decides what to do. xenon doesn't come with one, and has no AI service of its own. Use an API key, a ChatGPT plan, your own model server (such as Ollama or LM Studio), or a model you download onto the device.
 - **Voice.** Press the mic, say "Hey xenon", or talk into a watch and let another device answer.
 - **Ask here, act there.** xenon opens apps, reads the screen, taps and types on the device you name. Once it works out how to use an app, it saves a note about it, called a **skill**, and reads it next time.
 - **Everyday jobs.** Timers, alarms, calendar, reminders, notifications, files, media, shell commands and more, wherever the device allows.
@@ -72,10 +78,10 @@ A few things you can say:
 ## Your network and your data
 
 - **Only your devices.** Only devices in your network can reach each other, and they find each other wherever they're online, not only at home.
-- **Your devices trust each other.** Any of your devices can use any other's tools, including running a shell command on a computer, and xenon doesn't stop to ask. It checks with you only before it removes a plugin, runs a Shortcut, or adds to an iPhone's calendar or reminders ([more](docs/platforms.md#ask-here-act-there)). Your phone or computer may still show its own prompts. So add only devices you control, and if you lose one, remove it from another.
+- **Your devices trust each other.** Any of your devices can use any other's tools, including running a shell command on a computer, and xenon doesn't stop to ask. It checks with you only before it removes a plugin, runs an Apple Shortcut, or adds to an iPhone's calendar or reminders ([more](docs/platforms.md#ask-here-act-there)). Your phone or computer may still show its own prompts. So add only devices you control, and if you lose one, remove it from another.
 - **The model acts on what it reads.** xenon shows the model what's on a screen, then does what the model picks. A web page or a message could try to talk it into something, and there's no confirmation step for commands. Pick a model you trust. The one hard stop, on Android phones and computers: xenon won't tap on permission or password prompts; those stay with you.
-- **xenon's server** signs you in, tells each device where to find the others, hands out join codes and removes devices. When two devices can't reach each other directly, and always for an Apple Watch, it passes their traffic on, still encrypted, so it can't read it. It does decide which devices are in your network. If you'd rather not leave that to anyone else, you can run your own server and build the apps yourself ([how](docs/architecture.md#where-the-code-is)).
-- **Your data.** Chats stay on your devices, and your voice turns into text on your own devices. What you ask, and whatever xenon reads to do the job (such as a screen, your calendar, contacts, files or location), goes to the AI provider you chose, unless the model runs on your own device or server. **Usage counts** go to Google Analytics, but only if you turn them on, and they never include chat text, files or names.
+- **xenon's server** signs you in, decides which devices are in your network, tells each device where to find the others, hands out join codes and removes devices. When two devices can't reach each other directly, and always for an Apple Watch, it passes their traffic on, still encrypted, so it can't read it. If you'd rather not leave that to anyone else, you can run your own xenon server and build the apps from source ([how](docs/architecture.md#where-the-code-is)).
+- **Your data.** Chats stay on your devices, and your voice turns into text on your own devices. What you ask, and whatever xenon reads to do the job (such as a screen, your calendar, contacts, files or location), goes to the AI provider you chose, unless the model runs on your own device or model server. **Usage counts** go to Google Analytics, but only if you turn them on, and they never include chat text, files or names.
 
 ## Download
 
@@ -90,41 +96,43 @@ A few things you can say:
 
 Or pick your devices at **[heyxenon.com/download](https://heyxenon.com/download/)**.
 
-There's no iPhone download yet. To use xenon on an iPhone today, you build it yourself with Xcode and your own Apple developer team ([how](https://github.com/heyxenon/xenon-apple#build)).
+**Releases.** Each repository with code has its own releases page: [xenon-android](https://github.com/heyxenon/xenon-android/releases), [xenon-apple](https://github.com/heyxenon/xenon-apple/releases), [xenon-desktop](https://github.com/heyxenon/xenon-desktop/releases) and [xenon-core](https://github.com/heyxenon/xenon-core/releases). Every file on a release page has a `.sigstore.json` signature beside it ([how to check it](docs/RELEASING.md#verify-a-download)).
 
-The Google Play and App Store versions, the **store builds**, are coming. The one big difference: a store build never reads or taps the screen of the device it's installed on. You can still show that screen to your other devices, and the store build still works on them as usual ([what else changes](docs/platforms.md#store-builds-coming)).
+There's no iPhone download yet. To use xenon on an iPhone today, you build from source with Xcode and your own Apple developer team ([how](https://github.com/heyxenon/xenon-apple#build)). There's no download for Linux on Arm (arm64) yet either; [build from source](https://github.com/heyxenon/xenon-desktop#build).
+
+The Google Play and App Store versions, the **store builds**, are coming. The main difference: a store build doesn't read or tap the screen of the device it's installed on. You can still show that screen to your other devices, and the store build still works on them as usual ([what else changes](docs/platforms.md#store-builds-coming)).
 
 ## What works where
 
 The short version: Android phones and computers do the most. A TV is mostly something your other devices work on. A watch is for talking. An iPhone needs a hand from another device.
 
-The table is for the direct download, and on iPhone and Apple Watch, for the build from source.
+The table is for the direct download, and on iPhone and Apple Watch, for the build from source. We haven't tried an iPad, the Apple Watch app or the doorbell on a real device yet, and Fire TV and Wear OS watches haven't been tried on the current version yet.
 
 ✓ works · S needs a setup or permission from you first · F only while xenon is open · B needs another device of yours · ✗ the OS doesn't allow it · — not built yet (not an OS limit) · ? not confirmed yet
 
 | | Android | TV | Wear OS | iPhone | Apple Watch | Mac | Windows | Linux |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| Your other devices can act on it | ✓ | ✓ | ✓ | ✓ | —¹ | ✓ | ✓ | ✓ |
-| Type to ask | ✓ | — | — | ✓ | B | ✓ | ✓ | ✓ |
-| Talk | S² | — | B | S | B | S³ | S⁴ | S⁵ |
+| Your other devices can act on it | ✓ | ✓ | ✓ | ✓ | ✗¹ | ✓ | ✓ | ✓ |
+| Type to ask | ✓ | — | — | ✓ | ?¹ | ✓ | ✓ | ✓ |
+| Talk | S² | — | B | S | ?¹ | S³ | S⁴ | S⁵ |
 | Model on this device | ✓² | — | — | ✓⁸ | — | ✓³ | ✓ | ✓ |
 | Use apps | S | S | — | B | ✗ | S | ✓ | S |
 | Open an app | S | S | F | B | ✗ | S | ✓ | S |
 | Show this screen | S | ? | — | S | ✗ | S | ✓ | S |
-| Be a Bluetooth keyboard | S | ? | ? | ✗ | ✗ | S | S⁶ | S⁷ |
+| Be a Bluetooth keyboard | S | ? | ? | ✗ | ✗ | S | S⁶ | ?⁷ |
 | Read and answer notifications | S | — | — | ✗ | — | ✗ | — | — |
 | Plugins | ✓ | ? | — | F | — | ✓ | ✓ | ✓ |
 | Timers and alarms | S | — | F | — | — | — | — | — |
 | Run commands | — | — | — | — | — | ✓ | ✓ | ✓ |
 | Starts with the device | ✓ | ✓ | ✓ | ✗ | ✗ | S | S | S |
 
-1. The Apple Watch has no tools. You only ask from it, by voice or text.
+1. The Apple Watch can't run xenon-core, so it has no tools. You only ask from it, by voice or text, and another device answers. Not tried on a real Apple Watch yet.
 2. Phones with a 64-bit Arm chip.
 3. Macs with Apple silicon. Not built for Intel Macs.
 4. Before you can talk, turn off "Answer only my voice" on the Model page. It starts on, and teaching xenon your voice doesn't work on Windows or Linux yet.
-5. Same as note 4. Voice also works only on Intel or AMD (x86_64) Linux, not yet on Arm (arm64).
+5. Same as note 4. On Linux, voice also needs an Intel or AMD (x86_64) computer.
 6. For Android devices, not for an iPhone.
-7. Not yet tried with an iPhone.
+7. Written, but not tried on a real device yet.
 8. Small models only. On older iPhones, such as the SE, it runs on the processor, so it's slower.
 
 Every feature, the permission each one needs, and the store builds: **[what works where](docs/platforms.md)**.
@@ -133,7 +141,7 @@ Every feature, the permission each one needs, and the store builds: **[what work
 
 Each OS sets its own rules for what an app may do.
 
-- **iPhone.** iOS doesn't let any app act on other apps, and it pauses xenon whenever xenon isn't on screen. Two of your other devices get around this. A **Bluetooth keyboard** types and taps on the iPhone. A **doorbell**, a Bluetooth signal from a nearby device of yours, wakes xenon up ([how](docs/platforms.md#reaching-an-iphone)).
+- **iPhone.** iOS doesn't let any app act on other apps, and it pauses xenon whenever xenon isn't on screen. Two of your other devices get around this. A **Bluetooth keyboard** types and taps on the iPhone. A **doorbell**, a Bluetooth signal from a nearby device of yours, is written to wake xenon up, but hasn't been tried on a real iPhone yet ([how](docs/platforms.md#reaching-an-iphone)).
 - **Apple Watch.** It can't run xenon-core, the shared library inside the other apps. So it runs a smaller xenon of its own: you can ask from it, but it has no tools.
 - **Windows** can't be an iPhone's Bluetooth keyboard ([why](docs/platforms.md#why-some-devices-can-do-less)).
 
@@ -163,7 +171,7 @@ sequenceDiagram
 2. Each device picks its own model, or lets another device answer for it. A watch always lets another device answer.
 3. The model picks a **tool**: one action on a device, such as "open an app" or "tap". A tool for the laptop runs on the laptop, with the laptop's own permissions. The phone never reaches into the laptop's apps itself.
 4. The tool reports what it did. If it acted on a screen, it also sends back how the screen looks now, so the model can check its work.
-5. Your devices talk to each other directly, encrypted. xenon's server only helps them find each other, and passes traffic on when they can't connect directly. An Apple Watch's traffic always goes through it.
+5. Your devices talk to each other directly, encrypted. xenon's server signs you in, decides which devices are in your network, and helps them find each other. When two devices can't connect directly, it passes their traffic on, still encrypted. An Apple Watch's traffic always goes through it.
 
 More, with diagrams: [architecture](docs/architecture.md).
 
@@ -187,7 +195,7 @@ Each app repository includes xenon-core in its `core/` folder.
 - [Plugins](docs/plugins.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Support](docs/SUPPORT.md): where to ask, and how to report a bug
-- [Contributing](CONTRIBUTING.md) · [Security](https://github.com/heyxenon/.github/blob/main/SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md)
+- [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md)
 
 ## Licence
 
