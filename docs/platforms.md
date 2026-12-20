@@ -114,7 +114,7 @@ Your own model server can be anything that speaks OpenAI's or Anthropic's API. A
 
 **Watches.** ² A watch talks only through another device. The Apple Watch app hasn't been tried on a real watch yet. ⁷ xenon doesn't learn your voice on a watch, so when you talk through one, the answering device answers anyone.
 
-**Windows and Linux.** ⁴ Teaching xenon your voice doesn't work on Windows yet, but "Answer only my voice" starts on. So before you can talk, turn it off; the setting is on the Model page. ⁵ The same on Linux, and voice there also needs an x86_64 computer; it doesn't work on arm64 yet. ⁸ Teaching xenon your voice is built, but doesn't work here yet. ⁹ The natural voice needs an x86_64 computer.
+**Windows and Linux.** ⁴ Teaching xenon your voice doesn't work on Windows yet, but "Answer only my voice" starts on. So before you can talk, turn it off; the setting is on the Model page. ⁵ The same on Linux. On arm64, voice is built in but not confirmed yet. ⁸ Teaching xenon your voice is built, but doesn't work here yet. ⁹ The natural voice needs an x86_64 computer.
 
 Your voice turns into text right on the device. When you talk through another device, your voice travels to the answering device, inside your network, and its spoken reply comes back. If you've taught xenon your voice, a voice print goes along too, so the answering device knows it's you. A voice print isn't a recording: it's a set of numbers that describe how you sound.
 
@@ -327,7 +327,7 @@ Usage counts go to Google Analytics. Each one carries a random ID (a new one eve
 | Apple Watch | watchOS 10 | comes with the iPhone app | with the App Store build: coming |
 | Mac | macOS 15 | direct download | none |
 | Windows | Windows 10 (version 2004) or later, x64 | direct download | none |
-| Linux | a .deb, for Intel or AMD (x86_64) computers; on Arm (arm64), build from source | direct download | none |
+| Linux | a .deb, for Intel or AMD (x86_64) or Arm (arm64) computers | direct download | none |
 
 **What Linux needs.** To show its screen, GStreamer's H.264 encoder, `x264enc`; to see another screen, its H.264 decoder, `avdec_h264`. On Debian and Ubuntu you'll find them in `gstreamer1.0-plugins-ugly` and `gstreamer1.0-libav`. Without the natural voice, xenon speaks through Linux's own speech (`spd-say`).
 
@@ -437,6 +437,6 @@ Not built yet:
 
 - **Wear OS watch.** xenon doesn't share or control a watch's screen, and the watch doesn't update itself. It talks only through another device.
 - **Windows and Linux.** Reading other apps' notifications. Teaching xenon your voice is built, but doesn't work here yet.
-- **Linux on arm64.** A download, and voice.
-- **Intel Macs, and Android phones without a 64-bit Arm chip.** Voice and a model on the device.
+- **Intel Macs.** The Mac app isn't built for them.
+- **Android phones without a 64-bit Arm chip.** Voice and a model on the device.
 - **Computers.** Deleting your account (coming on phones and TVs).
