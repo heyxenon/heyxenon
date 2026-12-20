@@ -13,14 +13,14 @@ Ask on any device, as you would ask anything else:
 
 xenon writes the plugin for the right device and tells you what it made. A new plugin is off until you turn it on.
 
-To see or change your plugins, open the **Plugins** page in any app. It lists the plugins of every device, each under its device. Each row shows what sets it off, what it does, when it last ran and why its last run failed, with a switch, **Run now** and **Remove**. Opening a row shows its last 50 runs. **Pause all** stops every plugin on every device.
+To see or change your plugins, open the **Plugins** page on any phone or computer. It lists the plugins of every device, each under its device. Each row shows what sets it off, what it does, when it last ran and why its last run failed, with a switch, **Run now** and **Remove**. Opening a row shows its last 50 runs. **Pause all** stops every plugin on every device.
 
 You can also ask: "What plugins do I have?" or "Remove the charging reminder." xenon removes a plugin only after you say yes on the device.
 
 ## Two kinds
 
-- **Code**: a short program that acts only through the tools it names, such as posting a notice or ringing the phone. It doesn't use the model when it runs.
-- **Thinking**: a prompt in your words. Each time it is set off, the model answers it with the device's tools, as if you had asked.
+- A **code plugin** is a short program that acts only through the tools it names, such as posting a notice or ringing the phone. It doesn't use the model when it runs.
+- A **thinking plugin** is a prompt in your words. Each time it is set off, the model answers it with the device's tools, as if you had asked.
 
 ## Triggers
 
@@ -40,7 +40,7 @@ Some triggers need a permission: notification access and location all the time o
 
 Signals from outside xenon: the Shortcuts action **Tell xenon** on iPhone and Mac; the broadcast `dev.xenon.SIGNAL` from another app on Android; `Xenon.Desktop signal <name> [text]` on Linux and Windows.
 
-Plugins run on Android phones, Fire TV, iPhone, Mac, Windows and Linux, not on the watches.
+Plugins run on Android phones and tablets, iPhone, Mac, Windows and Linux. They're written to run on TVs too, but that isn't confirmed yet. They don't run on watches.
 
 ## On an iPhone
 

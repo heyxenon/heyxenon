@@ -1,0 +1,32 @@
+name: Idea
+description: Something xenon should do, or do better.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: want
+    attributes:
+      label: What you'd like
+      description: What you'd ask xenon to do.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters to you
+      description: What you're trying to do that you can't do today.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Devices
+      multiple: true
+      options:
+        - Android phone or tablet (xenon-android)
+        - Android TV or Google TV (xenon-android)
+        - Fire TV (xenon-android)
+        - Wear OS (xenon-android)
+        - iPhone or iPad (xenon-apple)
+        - Apple Watch (xenon-apple)
+        - Mac (xenon-apple)
+        - Windows (xenon-desktop)
+        - Linux (xenon-desktop)
+        - Every device (xenon-core)

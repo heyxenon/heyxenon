@@ -24,7 +24,7 @@ It starts with the big picture and gets more technical as it goes. The last two 
 
 ## The parts
 
-Your devices talk to each other directly wherever they can. xenon's server helps them find each other, and carries traffic only when it has to.
+Your devices talk to each other directly wherever they can. xenon's server signs you in, keeps the list of your devices, and helps them find each other. It carries their traffic only when they can't connect directly.
 
 ```mermaid
 flowchart LR
@@ -44,8 +44,8 @@ flowchart LR
 - **An app on each device**, made for its OS: Kotlin on Android, Swift on Apple, C# on Windows and Linux.
 - **xenon-core inside each app**, except the Apple Watch's ([why](#inside-one-device)). It's one shared library that holds everything not tied to the OS: the network, chats, tools, plugins, voice, screens and the model calls. Because it's written once, those behave the same in every app.
 - **Your network.** Your devices, joined after you sign in. Every device, a Wear OS watch included, is a full member and talks to the others directly where it can, encrypted.
-- **xenon's server.** It signs you in, tells each device where to find the others, hands out join codes and removes devices. When two devices can't reach each other directly, and always for the Apple Watch, it passes their traffic on, still encrypted. It decides which devices are in your network, but it can't read what they send. You can run your own ([how](#where-the-code-is)).
-- **Your model**: an AI provider, your own server, or a model on one of your devices. Only the answering device talks to it. xenon has no online AI service of its own.
+- **xenon's server.** It signs you in, tells each device where to find the others, hands out join codes and removes devices. When two devices can't reach each other directly, and always for the Apple Watch, it passes their traffic on, still encrypted. It decides which devices are in your network, but it can't read what they send. You can run your own xenon server ([how](#where-the-code-is)).
+- **Your model**: an AI provider, your own model server, or a model on one of your devices. Only the answering device talks to it. xenon has no online AI service of its own.
 
 ## A request, from one device to another
 
@@ -84,7 +84,7 @@ The app does what only the OS allows. xenon-core does the rest.
 | notifications | tools and plugins |
 | screen capture | voice, screens over the network, updates |
 
-They meet in two places. The app calls xenon-core through one function. xenon-core calls the app back when it needs the OS: to update what the app shows, use Bluetooth, tap and press keys, show frames of another device's screen, open a web page, speak, or read and write secrets. The code for both is in [xenon-core](https://github.com/heyxenon/xenon-core#how-it-works).
+They meet in two places. The app calls xenon-core mostly through one function, `Call`, plus a few to start and stop it and to pass in sound and screen frames. xenon-core calls the app back when it needs the OS: to update what the app shows, use Bluetooth, tap and press keys, show frames of another device's screen, open a web page, speak, or read and write secrets. The code for both is in [xenon-core](https://github.com/heyxenon/xenon-core#how-it-works).
 
 How each app holds xenon-core:
 
@@ -124,7 +124,7 @@ sequenceDiagram
 
 - A device with a browser joins when you **sign in** instead.
 - A code works once, and for 10 minutes.
-- A device's identity (its ID, and the secret that proves it's yours) lives in the OS's secret store. Where that store outlives the app, a reinstalled app joins again as the same device. On Android, that needs Google backup on; elsewhere it isn't confirmed yet ([table](platforms.md#joining)).
+- A device's identity (its ID, and the secret that proves it's yours) lives in the OS's secret store. Where that store outlives the app, a reinstalled app joins again as the same device. On Android, a copy is kept in Google's Block Store, which needs Google backup on; elsewhere it isn't confirmed yet ([table](platforms.md#joining)).
 - **Remove a device** takes another device out of your network. To come back, it has to join again from scratch: by signing in, or with a new join code. The request goes through xenon's server, because only the server can remove a device.
 - **Leave** takes this device out. Its chats are first copied to one of your devices that's online.
 - **Delete your account** removes your whole network and your sign-in. It's coming.
@@ -158,9 +158,8 @@ flowchart TD
   own2 -->|"no"| offline["The chat shows offline"]
 ```
 
-- Your message goes first to the device that last answered the chat. If that device is free and yours has its own model, yours takes the chat. If it's busy, it keeps the chat and answers. If it gives no reply within 10 seconds, yours takes over, as long as it has its own model; if not, the chat shows the other device as offline.
 - Your phones, tablets and computers keep a copy of every chat. A TV and a Wear OS watch keep one without showing it. The Apple Watch keeps none.
-- If two devices are offline and both add to the same chat, the chat splits in two, the same way on every device.
+- If two devices add to the same chat while they can't reach each other, xenon keeps both: one side becomes a new chat with the device's name after its title, the same on every device.
 - Deleting a chat deletes it on every device.
 
 ## The model
@@ -168,8 +167,8 @@ flowchart TD
 The answering device talks to the model itself, with no xenon server in between.
 
 - It sends what you asked, runs the tools the model picks, and sends back what happened, over and over until the model has its answer. That's why one answer can take many model calls; xenon stops at 500. If you pay your provider per use, a long task costs more.
-- It calls an AI provider with your API key or ChatGPT plan, your own server (Ollama, LM Studio, or any server that speaks OpenAI's or Anthropic's API), or a model on the device.
-- A model on the device is one of five open Qwen models. You download it once, and it runs inside the xenon app itself, through a small model server bundled in the app. That's the only model server xenon has, and it lives on your device.
+- It calls an AI provider with your API key or ChatGPT plan, your own model server (Ollama, LM Studio, or any server that speaks OpenAI's or Anthropic's API), or a model on the device.
+- A model on the device is one of five open Qwen models. You download it once, and it runs on the device through `llama-server`, a small model server bundled with the app: inside the app on an iPhone, and as a helper program beside the app elsewhere. That's the only model server xenon has, and it lives on your device.
 - Long chats get shortened as they grow, so they still fit what the model can read at once.
 
 ## Voice
@@ -212,22 +211,19 @@ sequenceDiagram
 
 - A **Bluetooth keyboard** is one of your devices acting as a Bluetooth keyboard and mouse for another. You pair it once in the iPhone's (or other device's) Bluetooth settings.
 - The **doorbell** is a Bluetooth signal a nearby device of yours sends to wake xenon on a paused iPhone. xenon tries the devices likeliest to be close first, until one gets through: the device that asked, then the iPhone's Bluetooth keyboards, then your other devices. The one that rings doesn't have to be the keyboard. Each doorbell keeps a secret for each iPhone that listens to it, so a ring from anyone else is ignored.
-- All of these steps happen when another device wants to see and use the iPhone. When a paused iPhone is the answering device for a chat, only the ring and the opening happen.
+- xenon skips what isn't needed: it rings only if xenon there doesn't answer, and opens xenon only if it isn't already in front. Without a Bluetooth keyboard among your devices, it can't bring the iPhone's screen up at all. When a paused iPhone is the answering device for a chat, only the ring and the opening happen.
+- Nobody has tried the doorbell on a real device yet.
 - Windows can ring the doorbell, but can't be the keyboard ([why](platforms.md#why-some-devices-can-do-less)).
 
 ## Plugins
 
 A plugin does nothing until you turn it on. After that, each time its trigger fires, it runs within its limits.
 
-- A plugin is either a **program plugin** (a short program, run by a JavaScript engine inside xenon-core) or a **prompt plugin** (a prompt the model answers each time it runs).
+- A plugin is either a **code plugin** (a short program, run by a JavaScript engine inside xenon-core) or a **thinking plugin** (a prompt the model answers each time it runs).
 - Each plugin lives on one device and runs there. The Plugins page on a phone or computer lists the plugins of every device, and can turn on, run or remove any of them.
 - A **trigger** starts it: a time, Run now, your reply, a **signal** from outside, one of your devices coming online or going offline, or something the OS reports, such as the battery, the screen locking, a place, Bluetooth or a notification.
 - A plugin runs only if you've turned it on and **Pause all** is off. Pause all is one switch that every device follows; Run now still works while it's on.
-- A prompt plugin asks the model at most once every 5 minutes, unless you run it yourself. Plugins can start each other, up to three in a row; a fourth is stopped, and a loop is refused. A run that's skipped or refused is listed with the reason.
-- A program plugin stops after 2 minutes, and keeps at most 1 MB of its own data.
-- A time trigger can't be set closer than 15 minutes apart. xenon checks that when the plugin is written.
-- A plugin never writes or removes plugins, shows a screen, runs a command or runs a Shortcut.
-- If a notification starts a plugin, that run never reaches another device, so what the notification said stays on this one. A prompt plugin sends it only to this device's own model, which may be an AI provider.
+- The limits on what a plugin may do, how long it runs and how often it asks the model are in [plugins](platforms.md#plugins). xenon checks a time trigger's spacing when the plugin is written.
 - On an iPhone, a plugin runs only while xenon is open, or when a place trigger wakes it ([more](platforms.md#plugins)).
 
 ## Store builds (coming)
@@ -243,7 +239,7 @@ flowchart LR
 
 The store builds come from the same code as the direct downloads, with one switch in xenon-core. What that changes, feature by feature, is in [store builds](platforms.md#store-builds-coming). Inside:
 
-- The switch leaves out the tools the stores don't allow (run a command, read or answer notifications, write or remove plugins), and the part that runs program plugins.
+- The switch leaves out the tools the stores don't allow (run a command, read or answer notifications, write or remove plugins), and the part that runs code plugins.
 - A store build's own xenon never sees, taps on or controls its own screen: xenon-core refuses the presses and the watching, and the app leaves its own screen tools out. The Google Play phone build keeps just one of them, "open an app", for its own requests, while xenon is open.
 - Your other devices get no tool from a store build that reads or taps its screen.
 - Two xenon apps on one phone, such as the direct download and the Google Play build, find each other and agree that they're one device. That stops the store build from using the other app as a way round its rule. This hasn't been tried on a real phone yet.
@@ -314,7 +310,7 @@ From here on, the names are the real ones in the code.
 | Control and the Bluetooth keyboard | Bluetooth HID, the standard keyboard-and-mouse profile (classic Bluetooth on Android and the Mac; Bluetooth Low Energy on Windows and Linux) | [`libxenon/control`](https://github.com/heyxenon/xenon-core/tree/main/libxenon/control) |
 | Screens | H.264 from the app; WebRTC (pion) in xenon-core | [`libxenon/screen`](https://github.com/heyxenon/xenon-core/tree/main/libxenon/screen) |
 | Voice | Silero VAD, Moonshine speech to text, a "Hey xenon" detector, a voice check; files from Hugging Face, pinned by sha256 | [`libxenon/voice`](https://github.com/heyxenon/xenon-core/tree/main/libxenon/voice) |
-| Plugins | a JavaScript engine (goja) for program plugins | [`libxenon/plugins`](https://github.com/heyxenon/xenon-core/tree/main/libxenon/plugins) |
+| Plugins | a JavaScript engine (goja) for code plugins | [`libxenon/plugins`](https://github.com/heyxenon/xenon-core/tree/main/libxenon/plugins) |
 | Updates | `latest.json` signed with ed25519; Sparkle on the Mac; Velopack on Windows; Sigstore for release files | [`libxenon/internal/update`](https://github.com/heyxenon/xenon-core/tree/main/libxenon/internal/update) |
 | Usage counts | Google Analytics | [`libxenon/internal/usage`](https://github.com/heyxenon/xenon-core/tree/main/libxenon/internal/usage) |
 | Settings the apps ship with | servers, models, limits | [`libxenon/xenon.jsonc`](https://github.com/heyxenon/xenon-core/blob/main/libxenon/xenon.jsonc) |
@@ -323,4 +319,4 @@ From here on, the names are the real ones in the code.
 | Mac, iPhone, Apple Watch | Swift; the watch's core in Rust (tailscale-rs, UniFFI) | [`xenon-apple/apple`](https://github.com/heyxenon/xenon-apple/tree/main/apple) |
 | Windows and Linux | C# and Avalonia | [`xenon-desktop/desktop`](https://github.com/heyxenon/xenon-desktop/tree/main/desktop) |
 
-To run your own server, run Headscale with `xenon-join` and `xenon-relay`, and change the addresses in `xenon.jsonc` before you build the apps. Deleting an account (coming) also needs access to the sign-in provider that Headscale uses.
+To run your own xenon server, run Headscale with `xenon-join` and `xenon-relay`, and change the addresses in `xenon.jsonc` before you build the apps. Deleting an account (coming) also needs access to the sign-in provider that Headscale uses.

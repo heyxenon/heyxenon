@@ -35,7 +35,7 @@ Also on this page: [devices and builds](#devices-and-builds), [store builds (com
 
 A "?" usually means the code is written, but nobody has tried it on a real device yet.
 
-Wherever a table says iPhone, read iPad too: an iPad runs the iPhone app. We haven't tried it on an iPad yet, nor the Apple Watch app or the doorbell on a real device. The tables describe what you can get today, which is the direct download, or on iPhone and Apple Watch, the build from source ([devices and builds](#devices-and-builds)). The store builds change a few things, so they get [their own section](#store-builds-coming).
+Wherever a table says iPhone, read iPad too: an iPad runs the iPhone app. We haven't tried it on an iPad yet, nor the Apple Watch app or the doorbell on a real device, and Fire TV and Wear OS watches haven't been tried on the current version yet. The tables describe what you can get today, which is the direct download, or on iPhone and Apple Watch, the build from source ([devices and builds](#devices-and-builds)). The store builds change a few things, so they get [their own section](#store-builds-coming).
 
 If you're on Linux, two terms come up in the notes. Your computer runs one of two display systems: X11, or the newer Wayland, which asks you once before any app may see or control the screen. And x86_64 means an Intel or AMD chip, while arm64 means an Arm chip.
 
@@ -46,7 +46,7 @@ A device with a browser joins your network when you **sign in**. A TV or a watch
 | Feature | What it does | Android | TV | Wear OS | iPhone | Apple Watch | Mac | Windows | Linux |
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | Sign in | join by signing in, in a browser | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ |
-| Join code | join with a code typed on another device | — | B | B | — | B | — | — | — |
+| Join code | join with a code typed on another device | — | B | B | — | ?⁶ | — | — | — |
 | Add a device | type another device's join code | ✓ | ?¹ | — | ✓ | — | ✓ | ✓ | ✓ |
 | Remove a device | take another device out of your network | ✓ | ?¹ | — | ✓ | — | ✓ | ✓ | ✓ |
 | Leave | this device leaves your network | ✓ | ?¹ | ✓ | ✓ | — | ✓ | ✓ | ✓ |
@@ -57,7 +57,9 @@ A device with a browser joins your network when you **sign in**. A TV or a watch
 
 **Deleting your account.** ² Coming, in both the direct download and the store builds. ³ It isn't built on computers; it's coming on phones and TVs.
 
-**Reinstalling.** ⁴ ⁵ Turn on Google backup. On TVs that works for Android TV and Google TV, but not Fire TV, which has no Google Play services.
+**Reinstalling.** ⁴ Turn on Google backup. ⁵ Turn on Google backup. That works for Android TV and Google TV, but not Fire TV, which has no Google Play services.
+
+**Apple Watch.** ⁶ Written, but not tried on a real Apple Watch yet.
 
 Lost a device, or given one away? Use **Remove a device**. To come back, it has to join again from scratch, by signing in or with a new join code. When a device **leaves** on its own, it first copies its chats to one of your devices that's online.
 
@@ -65,13 +67,13 @@ Lost a device, or given one away? Use **Remove a device**. To come back, it has 
 
 | Feature | What it does | Android | TV | Wear OS | iPhone | Apple Watch | Mac | Windows | Linux |
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| Type to ask | chat with xenon by typing | ✓ | — | — | ✓ | B¹ | ✓ | ✓ | ✓ |
+| Type to ask | chat with xenon by typing | ✓ | — | — | ✓ | ?¹ | ✓ | ✓ | ✓ |
 | Keeps every chat | a copy of every chat, on this device | ✓ | ✓² | ✓² | ✓ | — | ✓ | ✓ | ✓ |
 | Quick-ask panel | a small window over what's on screen | S³ | — | — | — | — | ✓⁴ | ✓⁵ | ✓⁶ |
 
-**Watches and TVs.** ¹ The Apple Watch asks one question at a time and sends it to the answering device. It keeps no chats. ² TVs and Wear OS watches keep the chats, but have no screen that shows them.
+**Watches and TVs.** ¹ The Apple Watch asks one question at a time and sends it to the device that answers for it (the **answering device**, see [the model](#the-model)). It keeps no chats. Not tried on a real Apple Watch yet. ² TVs and Wear OS watches keep the chats, but have no screen that shows them.
 
-**The quick-ask panel.** ³ On Android, make xenon the phone's digital assistant. It then opens the way your phone opens its assistant, for example by holding the power button. ⁴ On a Mac the shortcut is ⌥⇧Space, and you can change it. ⁵ ⁶ On Windows and Linux it's Alt+Shift+Space. ⁶ On Wayland it works only where Linux lets an app have a shortcut while another app is in front.
+**The quick-ask panel.** ³ On Android, make xenon the phone's digital assistant. It then opens the way your phone opens its assistant, for example by holding the power button. ⁴ On a Mac the shortcut is ⌥⇧Space, and you can change it. ⁵ On Windows it's Alt+Shift+Space. ⁶ On Linux it's Alt+Shift+Space too. On Wayland it works only where Linux lets an app have a shortcut while another app is in front.
 
 One device answers a chat at a time. When you send a message, it goes to whichever device answered last. If that device isn't in the middle of answering, and yours has a model of its own, the chat moves over to you: it follows you around. If the other device is busy, it keeps the chat and answers. And if it can't be reached within 10 seconds, your device takes over, as long as it has its own model. If it doesn't, the chat shows the other device as offline ([how](architecture.md#chats-on-every-device)).
 
@@ -85,34 +87,34 @@ The **model** is the AI that reads what you ask and decides what to do. xenon do
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | API key | an AI provider, such as OpenAI, with your key | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ |
 | ChatGPT plan | sign in with ChatGPT; no key needed | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ |
-| Your own server | Ollama, LM Studio or a similar server | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ |
+| Your own model server | Ollama, LM Studio or a similar server | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ |
 | Model on this device | one of five open models, a 0.7 GB to 24 GB download | ✓¹ | — | — | ✓² | — | ✓³ | ✓ | ✓ |
-| Another device answers | this device's questions go to another device | ✓ | — | B⁴ | ✓ | B⁴ | ✓ | ✓ | ✓ |
+| Another device answers | this device's questions go to another device | ✓ | — | B⁴ | ✓ | ?⁴ | ✓ | ✓ | ✓ |
 
 **Which chips.** ¹ Phones with a 64-bit Arm chip. ³ Macs with Apple silicon; there's no build for Intel Macs.
 
-**iPhone.** ² Small models only. On older iPhones, such as the SE, it runs on the chip's processor rather than its graphics, so it's slower. The 2B model doesn't fit on an iPhone with 3 GB of memory.
+**iPhone.** ² Small models only. On older iPhones, such as the SE, it runs on the chip's processor rather than its graphics, so it's slower. The second-smallest model (Qwen3-VL 2B) doesn't fit on an iPhone with 3 GB of memory.
 
-**Watches.** ⁴ This is the only way a watch gets its answers.
+**Watches.** ⁴ This is the only way a watch gets its answers. The Apple Watch app hasn't been tried on a real watch yet.
 
-Your own server can be anything that speaks OpenAI's or Anthropic's API. A model on this device downloads once, and from then on runs right there on the device.
+Your own model server can be anything that speaks OpenAI's or Anthropic's API. A model on this device downloads once, and from then on runs right there on the device.
 
 ## Voice
 
 | Feature | What it does | Android | TV | Wear OS | iPhone | Apple Watch | Mac | Windows | Linux |
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| Talk | press the mic and speak | S¹ | — | B² | S | B² | S³ | S⁴ | S⁵ |
+| Talk | press the mic and speak | S¹ | — | B² | S | ?² | S³ | S⁴ | S⁵ |
 | "Hey xenon" | say it to start talking | S⁶ | — | — | F | — | S³ | S⁴ | S⁵ |
 | Answer only my voice | xenon answers only the voice you taught it | ✓¹ | — | —⁷ | ✓ | —⁷ | ✓³ | —⁸ | —⁸ |
-| Talk through another device | when another device answers, your voice goes to it | ✓ | — | ✓² | ✓ | ✓² | ✓ | ✓ | ✓ |
+| Talk through another device | when another device answers, your voice goes to it | ✓ | — | ✓² | ✓ | ?² | ✓ | ✓ | ✓ |
 | Natural voice | a more human voice, about 100 MB | ✓¹ | — | — | — | — | ✓³ | ✓ | ✓⁹ |
 | "Talk to xenon" in Siri | start talking from Siri | — | — | — | ✓ | — | — | — | — |
 
-**Phones and Macs.** ¹ ⁶ Phones with a 64-bit Arm chip. ³ Macs with Apple silicon; there's no build for Intel Macs. ⁶ After the phone restarts, tap xenon's notification once so it starts listening again.
+**Phones and Macs.** ¹ Phones with a 64-bit Arm chip. ³ Macs with Apple silicon; there's no build for Intel Macs. ⁶ Phones with a 64-bit Arm chip. After the phone restarts, tap xenon's notification once so it starts listening again.
 
-**Watches.** ² A watch talks only through another device. ⁷ xenon doesn't learn your voice on a watch, so when you talk through one, the answering device answers anyone.
+**Watches.** ² A watch talks only through another device. The Apple Watch app hasn't been tried on a real watch yet. ⁷ xenon doesn't learn your voice on a watch, so when you talk through one, the answering device answers anyone.
 
-**Windows and Linux.** ⁴ ⁵ ⁸ Teaching xenon your voice doesn't work here yet, but "Answer only my voice" starts on. So before you can talk, turn it off; the setting is on the Model page. ⁵ ⁹ On Linux, voice and the natural voice need an x86_64 computer; voice doesn't work on arm64 yet.
+**Windows and Linux.** ⁴ Teaching xenon your voice doesn't work on Windows yet, but "Answer only my voice" starts on. So before you can talk, turn it off; the setting is on the Model page. ⁵ The same on Linux, and voice there also needs an x86_64 computer; it doesn't work on arm64 yet. ⁸ Teaching xenon your voice is built, but doesn't work here yet. ⁹ The natural voice needs an x86_64 computer.
 
 Your voice turns into text right on the device. When you talk through another device, your voice travels to the answering device, inside your network, and its spoken reply comes back. If you've taught xenon your voice, a voice print goes along too, so the answering device knows it's you. A voice print isn't a recording: it's a set of numbers that describe how you sound.
 
@@ -124,7 +126,7 @@ Which devices can you ask from? See the Type to ask and Talk rows above.
 
 | Feature | What it does | Android | TV | Wear OS | iPhone | Apple Watch | Mac | Windows | Linux |
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| Your other devices can act on it | they use this device's tools | ✓ | ✓ | ✓ | ✓ | —¹ | ✓ | ✓ | ✓ |
+| Your other devices can act on it | they use this device's tools | ✓ | ✓ | ✓ | ✓ | ✗¹ | ✓ | ✓ | ✓ |
 | Use apps | read the screen, tap, type, swipe or scroll | S² | S³ | — | B⁴ | ✗ | S⁵ | ✓ | S⁶ |
 | Open an app | open an app by name | S⁷ | S⁸ | F | B⁴ | ✗ | S⁷ | ✓ | S⁹ |
 | App windows | list windows, bring one forward | — | — | — | — | — | S⁷ | ✓ | S¹⁰ |
@@ -132,7 +134,7 @@ Which devices can you ask from? See the Type to ask and Talk rows above.
 | Safety guard | won't tap on permission or password prompts | ✓ | ? | — | — | — | ✓ | ✓ | ✓ |
 | Skills | remembers what it learned about an app | ✓ | ✓ | — | ✓ | — | ✓ | ✓ | ✓ |
 
-**Apple Watch.** ¹ The Apple Watch has no tools. You only ask from it, by voice or text.
+**Apple Watch.** ¹ The Apple Watch can't run xenon-core, so it has no tools. You only ask from it, by voice or text.
 
 **Android and Mac.** ² Turn on Accessibility for xenon. On Android 13 and later, a direct download first needs "Allow restricted settings" in xenon's app info. ⁵ On a Mac, Accessibility and Screen Recording. ⁷ Accessibility.
 
@@ -140,11 +142,11 @@ Which devices can you ask from? See the Type to ask and Talk rows above.
 
 **iPhone.** ⁴ iOS doesn't let any app act on other apps. Another device of yours does it instead, as the iPhone's Bluetooth keyboard ([reaching an iPhone](#reaching-an-iphone)).
 
-**Linux.** ⁶ ⁹ ¹⁰ Turn on accessibility in your Linux settings. ⁶ On Wayland, also allow screen and input once, when Linux asks. ¹⁰ Bringing a window forward on Wayland isn't confirmed yet.
+**Linux.** ⁶ Turn on accessibility in your Linux settings. On Wayland, also allow screen and input once, when Linux asks. ⁹ Turn on accessibility in your Linux settings. ¹⁰ Turn on accessibility in your Linux settings. Bringing a window forward on Wayland isn't confirmed yet.
 
 To read a screen, xenon takes a picture of it, along with a list of its buttons and fields and their text. **Use apps** also covers several steps in one go, plus dragging and zooming where the device allows. The **safety guard** keeps xenon off permission and password prompts; those are for you. And a **skill** is a note xenon writes about an app once it has worked out how to use it, then reads the next time.
 
-**Your devices trust each other.** xenon doesn't ask you before one of your devices acts on another, or before it runs a command. It checks with you only before it removes a plugin, runs a Shortcut, or adds to an iPhone's calendar or reminders. The OS may still show its own prompts.
+**Your devices trust each other.** xenon doesn't ask you before one of your devices acts on another, or before it runs a command. It checks with you only before it removes a plugin, runs an Apple Shortcut, or adds to an iPhone's calendar or reminders. The OS may still show its own prompts.
 
 ## Everyday tools
 
@@ -196,7 +198,7 @@ You can **see a screen** of another device, live, and **take control** of it: yo
 
 **TVs.** ¹ From the TV's Devices page. Nobody has tried it with a TV remote yet. ¹⁰ Android TV and Google TV, with Accessibility on; not confirmed yet. Not Fire TV.
 
-**Linux.** ² Needs GStreamer's H.264 decoder ([what Linux needs](#devices-and-builds)). ⁷ ¹² Nothing to set up on X11. On Wayland, allow once when Linux asks. ⁷ Showing your screen also needs GStreamer's H.264 encoder ([what Linux needs](#devices-and-builds)).
+**Linux.** ² Needs GStreamer's H.264 decoder ([what Linux needs](#devices-and-builds)). ⁷ Nothing to set up on X11. On Wayland, allow once when Linux asks. Showing your screen also needs GStreamer's H.264 encoder ([what Linux needs](#devices-and-builds)). ¹² Nothing to set up on X11. On Wayland, allow once when Linux asks.
 
 **Android and Mac.** ³ Android asks each time. With Accessibility on, xenon opens itself and answers for you; without it, you open xenon and allow. ⁶ The Mac asks for Screen Recording, once. ⁹ Accessibility.
 
@@ -211,22 +213,22 @@ xenon itself never pops up a "may I?" before one of your devices sees or control
 iOS doesn't let any app act on other apps, and it pauses xenon as soon as xenon leaves the screen. Your other devices get around both:
 
 - A **Bluetooth keyboard.** One of your devices acts as the iPhone's Bluetooth keyboard and mouse. You pair it once in the iPhone's Bluetooth settings, where it shows up under that device's own Bluetooth name. Then you turn on AssistiveTouch, the iPhone setting that lets a mouse tap the screen; the app shows you how. From then on, xenon types and taps on the iPhone through it.
-- A **doorbell.** This is a Bluetooth signal a nearby device of yours sends to wake xenon on a paused iPhone.
+- A **doorbell.** This is a Bluetooth signal a nearby device of yours sends to wake xenon on a paused iPhone. Nobody has tried the doorbell on a real device yet, so its rows show "?".
 
 | Feature | What it does | Android | TV | Wear OS | iPhone | Apple Watch | Mac | Windows | Linux |
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| Be a Bluetooth keyboard | type and tap on another device | S¹ | ?² | ?² | ✗ | ✗ | S³ | S⁴ | S⁵ |
+| Be a Bluetooth keyboard | type and tap on another device | S¹ | ?² | ?² | ✗ | ✗ | S³ | S⁴ | ?⁵ |
 | Be controlled by a Bluetooth keyboard | another device types and taps here | B | ? | — | B⁶ | — | ? | ? | ? |
-| Ring an iPhone's doorbell | wake xenon on a nearby iPhone | S⁷ | ? | ? | — | — | S³ | ✓⁸ | ✓ |
-| Hear the doorbell | wake when a device of yours rings | — | — | — | S⁹ | — | — | — | — |
+| Ring an iPhone's doorbell | wake xenon on a nearby iPhone | ?⁷ | ? | ? | — | — | ?³ | ?⁸ | ? |
+| Hear the doorbell | wake when a device of yours rings | — | — | — | ?⁹ | — | — | — | — |
 
-**Android.** ¹ ⁷ The Nearby devices permission. ¹ Being a keyboard also needs Android 9 or later.
+**Android.** ¹ The Nearby devices permission, and Android 9 or later. ⁷ The Nearby devices permission.
 
-**Not confirmed yet.** ² It's written for TVs with Bluetooth, and for watches whose Bluetooth can act as a keyboard, but nobody has confirmed it works. ⁵ Linux hasn't been tried with an iPhone yet.
+**Not confirmed yet.** ² It's written for TVs with Bluetooth, and for watches whose Bluetooth can act as a keyboard, but nobody has confirmed it works. ⁵ Written, but nobody has tried Linux as a Bluetooth keyboard on a real device yet.
 
 **Mac.** ³ The Bluetooth permission.
 
-**Windows.** ⁴ Windows can be the keyboard for Android devices, but not for an iPhone ([why](#why-some-devices-can-do-less)). ⁸ It can still ring the doorbell, which wakes xenon on the iPhone. To act on the iPhone, another device still has to be its keyboard.
+**Windows.** ⁴ Windows can be the keyboard for Android devices, but not for an iPhone ([why](#why-some-devices-can-do-less)). ⁸ It's written to ring the doorbell anyway, to wake xenon on the iPhone. To act on the iPhone, another device still has to be its keyboard.
 
 **iPhone.** ⁶ Pair once, and turn on AssistiveTouch. ⁹ Bluetooth, "always".
 
@@ -237,7 +239,7 @@ Here's what happens when another of your devices wants to see and use the iPhone
 3. It taps Start Sharing, so the iPhone's screen shows up on your other device.
 4. xenon types and taps on the iPhone through the keyboard, and sees each result.
 
-If the iPhone is the answering device for a chat and isn't answering, only steps 1 and 2 happen.
+xenon skips what isn't needed: it rings only if xenon there doesn't answer, and opens xenon only if it isn't already in front. Without a Bluetooth keyboard among your devices, it can't bring the iPhone's screen up at all. If the iPhone is the answering device for a chat and isn't answering, only steps 1 and 2 happen.
 
 Two things to know. **The iPhone has to be unlocked**: if xenon isn't open 15 seconds after the keyboard tried, the device that asked tells you the iPhone may be locked. And **the keyboard lets go** 2 minutes after its last key or tap, so the iPhone gets its own keyboard back.
 
@@ -245,7 +247,7 @@ Two things to know. **The iPhone has to be unlocked**: if xenon isn't open 15 se
 
 A **plugin** is a small automation xenon writes when you ask, like "when my battery drops below 20%, remind me to charge". A new plugin stays off until you turn it on.
 
-Plugins come in two kinds. A **program plugin** is a short program. A **prompt plugin** is a prompt the model answers each time the plugin runs.
+Plugins come in two kinds. A **code plugin** is a short program. A **thinking plugin** is a prompt the model answers each time the plugin runs.
 
 What starts a plugin is its **trigger**: a time, the battery, a place, and so on. Another app, or a command, can also start one by sending it a **signal**.
 
@@ -284,11 +286,11 @@ Every device that runs plugins has these triggers: a time (at least 15 minutes a
 So plugins can't run away with things, they have limits:
 
 - A plugin can use only the tools it lists. It can never write or remove plugins, show a screen, run a command or run a Shortcut.
-- A program plugin runs for at most 2 minutes, and keeps at most 1 MB of its own data.
-- A prompt plugin asks the model at most once every 5 minutes, unless you run it yourself.
+- A code plugin runs for at most 2 minutes, and keeps at most 1 MB of its own data.
+- A thinking plugin asks the model at most once every 5 minutes, unless you run it yourself.
 - Plugins can start each other, up to three in a row; a fourth is stopped, and a loop is refused.
 - A run that's skipped as too soon, or refused, shows up in the list with the reason.
-- If a notification starts a plugin, what the notification said doesn't go to your other devices: that run can't use them. A prompt plugin can still pass it to this device's own model, which may be an AI provider.
+- If a notification starts a plugin, what the notification said doesn't go to your other devices: that run can't use them. A thinking plugin can still pass it to this device's own model, which may be an AI provider.
 
 ## Updates and privacy
 
@@ -296,15 +298,17 @@ So plugins can't run away with things, they have limits:
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | Updates itself | checks once a day, and gets a newer version | ✓¹ | ? | —² | —³ | —³ | ✓⁴ | ✓⁵ | ✓⁶ |
 | Starts with the device | runs in the background after a restart | ✓ | ✓ | ✓ | ✗ | ✗ | S⁷ | S⁷ | S⁷ |
-| Usage counts | off until you turn them on | S | — | — | S | — | S | S | S |
+| Usage counts | off until you turn them on | S | — | — | —¹⁰ | — | S | S | S |
 | Answers come from AI | a first screen about AI; answers marked as AI | ○⁸ | — | ○⁹ | ○⁸ | ○⁸ | — | — | — |
 | Report an answer | send an email about a bad answer | ○⁸ | — | — | ○⁸ | — | — | — | — |
 
-**Updating.** ¹ ⁵ ⁶ You press Restart to update. ¹ On Android 12 and later, once xenon has updated itself one time, later updates install by themselves while xenon isn't open. ² On a Wear OS watch, install the new version yourself. ³ Built from source, so build it again to update. ⁴ The Mac installs updates by itself. ⁵ On Windows, installed copies only. ⁶ On Linux, the installed .deb only, and Linux asks for your password.
+**Updating.** ¹ You press Restart to update. On Android 12 and later, once xenon has updated itself one time, later updates install by themselves while xenon isn't open. ² On a Wear OS watch, install the new version yourself. ³ Built from source, so build it again to update. ⁴ The Mac installs updates by itself. ⁵ On Windows, installed copies only, and you press Restart to update. ⁶ On Linux, the installed .deb only: you press Restart to update, and Linux asks for your password.
 
 **Starting up.** ⁷ Turn on "Open at login".
 
 **Coming.** ⁸ Coming, in both the direct download and the store builds. ⁹ Coming: a short first screen only.
+
+**Usage counts.** ¹⁰ A build from source sends no usage counts.
 
 On Android, Windows and Linux, xenon skips its daily check on mobile data or other connections you pay for by use (metered), unless you tap Check for updates.
 
@@ -323,15 +327,15 @@ Usage counts go to Google Analytics. Each one carries a random ID (a new one eve
 | Apple Watch | watchOS 10 | comes with the iPhone app | with the App Store build: coming |
 | Mac | macOS 15 | direct download | none |
 | Windows | Windows 10 (version 2004) or later, x64 | direct download | none |
-| Linux | a .deb, for Intel or AMD (x86_64) or Arm (arm64) computers | direct download | none |
+| Linux | a .deb, for Intel or AMD (x86_64) computers; on Arm (arm64), build from source | direct download | none |
 
 **What Linux needs.** To show its screen, GStreamer's H.264 encoder, `x264enc`; to see another screen, its H.264 decoder, `avdec_h264`. On Debian and Ubuntu you'll find them in `gstreamer1.0-plugins-ugly` and `gstreamer1.0-libav`. Without the natural voice, xenon speaks through Linux's own speech (`spd-say`).
 
 ## Store builds (coming)
 
-The **store builds** are the Google Play build (for Android phones, tablets, Android TV and Wear OS watches) and the App Store build (for iPhone and iPad, with the Apple Watch). They're coming: written, but not released yet. The Mac, Windows and Linux won't have one.
+The **store builds** are the Google Play build (for Android phones, tablets, Android TV and Wear OS watches) and the App Store build (for iPhone and iPad, with the Apple Watch). They're coming: written, but not released yet, and nobody has tried them on a real device. The Mac, Windows and Linux won't have one.
 
-**The big rule: a store build never reads or taps the screen of the device it's installed on.** You can still show that screen to your other devices. A store build still uses that device's other tools, such as timers and media, and it works on all your other devices as usual. The reason is the stores themselves: Google Play limits apps that act on other apps through Accessibility, and the App Store doesn't let an app run code it didn't ship with.
+**The big rule: a store build never reads or taps the screen of the device it's installed on.** The one exception: the Google Play phone build can open an app for your own requests, while xenon is open. You can still show that screen to your other devices. A store build still uses that device's other tools, such as timers and media, and it works on all your other devices as usual. The reason is the stores themselves: Google Play limits apps that act on other apps through Accessibility, and the App Store doesn't let an app run code it didn't ship with.
 
 Here's each store build next to the version you can get today:
 
@@ -347,7 +351,7 @@ Here's each store build next to the version you can get today:
 | Where am I | S | ?⁵ | S | S⁵ |
 | Place triggers | S | ⊘ | S | ⊘ |
 | Send files | S | ✓⁶ | ✓⁶ | ✓⁶ |
-| Plugins | ✓ | ⊘⁷ | F | ⊘ |
+| Plugins | ✓ | ⊘⁷ | F | ⊘⁷ |
 | Starts with the device | ✓ | ⊘ | ✗ | ✗ |
 | Safety guard | ✓ | ⊘ | — | — |
 | TV remote | S | ⊘⁸ | — | — |
@@ -359,7 +363,7 @@ Here's each store build next to the version you can get today:
 
 **Location and files.** ⁵ Only while xenon is in use. On the Google Play build, that isn't confirmed yet. ⁶ Only files in xenon's own folder.
 
-**Plugins and the TV remote.** ⁷ It can't write plugins or run program plugins. ⁸ The buttons are left out; the volume stays.
+**Plugins and the TV remote.** ⁷ It can't write plugins or run code plugins. ⁸ The buttons are left out; the volume stays.
 
 The Google Play build for Wear OS keeps to the store rules too: your other devices can't open apps on the watch, and it doesn't start by itself after a restart. The Apple Watch runs the same code in both builds.
 
@@ -414,7 +418,7 @@ xenon asks for a permission the first time a tool needs it, on the device where 
 | Linux | Screen and input, once, on Wayland | using apps, show this screen, being controlled |
 | Linux | "Open at login" | starting with Linux |
 
-The Google Play build (coming) leaves out Accessibility, notification access, Location "all the time", all-files access and starting with the phone. The App Store build (coming) leaves out Location "always".
+The Google Play build (coming) leaves out Accessibility, notification access, Location "all the time", all-files access and starting with the device. The App Store build (coming) leaves out Location "always".
 
 ## Why some devices can do less
 
@@ -432,7 +436,7 @@ The OS doesn't allow it:
 Not built yet:
 
 - **Wear OS watch.** xenon doesn't share or control a watch's screen, and the watch doesn't update itself. It talks only through another device.
-- **Windows and Linux.** Reading other apps' notifications, and teaching xenon your voice.
-- **Linux on arm64.** Voice.
+- **Windows and Linux.** Reading other apps' notifications. Teaching xenon your voice is built, but doesn't work here yet.
+- **Linux on arm64.** A download, and voice.
 - **Intel Macs, and Android phones without a 64-bit Arm chip.** Voice and a model on the device.
 - **Computers.** Deleting your account (coming on phones and TVs).

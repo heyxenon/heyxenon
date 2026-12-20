@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or help
+    url: https://github.com/heyxenon/heyxenon/discussions
+    about: Ask in Discussions, not in an issue.
+  - name: Security problem
+    url: https://github.com/heyxenon/heyxenon/security/advisories/new
+    about: Report security problems privately, not as an issue.

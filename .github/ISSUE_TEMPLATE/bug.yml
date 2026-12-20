@@ -1,0 +1,66 @@
+name: Something's broken
+description: xenon did the wrong thing, crashed, or didn't work on a device.
+labels: ["bug", "needs info"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you asked or did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Devices
+      description: Pick every device involved. The name in brackets is the repository whose app likely has the bug.
+      multiple: true
+      options:
+        - Android phone or tablet (xenon-android)
+        - Android TV or Google TV (xenon-android)
+        - Fire TV (xenon-android)
+        - Wear OS (xenon-android)
+        - iPhone or iPad (xenon-apple)
+        - Apple Watch (xenon-apple)
+        - Mac (xenon-apple)
+        - Windows (xenon-desktop)
+        - Linux (xenon-desktop)
+        - Every device, or not sure (xenon-core)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: xenon version
+      description: Shown on the General page.
+      placeholder: "0.2.0"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Device model and OS version
+      placeholder: "Pixel 8, Android 16"
+  - type: dropdown
+    id: model
+    attributes:
+      label: Model
+      options:
+        - API key
+        - ChatGPT plan
+        - Your own model server
+        - Model on this device
+        - Another device answers
+        - Not sure
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Remove keys, emails and anything private first.
