@@ -191,4 +191,6 @@ Each app repository includes xenon-core in its `core/` folder.
 
 ## Licence
 
+Copyright (C) 2026 Gokul Adethya and Indresh P.
+
 xenon is free software under the [GNU Affero General Public License v3.0](LICENSE). The software it builds on, and their licences, are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
