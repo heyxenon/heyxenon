@@ -106,7 +106,7 @@ The Google Play and App Store versions, the **store builds**, are coming. The ma
 
 The short version: Android phones and computers do the most. A TV is mostly something your other devices work on. A watch is for talking. An iPhone needs a hand from another device.
 
-The table is for the direct download, and on iPhone and Apple Watch, for the build from source. We haven't tried an iPad, the Apple Watch app or the doorbell on a real device yet, and Fire TV and Wear OS watches haven't been tried on the current version yet.
+The table is for the direct download, and on iPhone and Apple Watch, for the build from source. We haven't tried an iPad, the Apple Watch app or the doorbell on a real device yet, and Wear OS watches haven't been tried on the current version yet.
 
 ✓ works · S needs a setup or permission from you first · F only while xenon is open · B needs another device of yours · ✗ the OS doesn't allow it · — not built yet (not an OS limit) · ? not confirmed yet
 

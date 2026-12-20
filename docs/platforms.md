@@ -35,7 +35,7 @@ Also on this page: [devices and builds](#devices-and-builds), [store builds (com
 
 A "?" usually means the code is written, but nobody has tried it on a real device yet.
 
-Wherever a table says iPhone, read iPad too: an iPad runs the iPhone app. We haven't tried it on an iPad yet, nor the Apple Watch app or the doorbell on a real device, and Fire TV and Wear OS watches haven't been tried on the current version yet. The tables describe what you can get today, which is the direct download, or on iPhone and Apple Watch, the build from source ([devices and builds](#devices-and-builds)). The store builds change a few things, so they get [their own section](#store-builds-coming).
+Wherever a table says iPhone, read iPad too: an iPad runs the iPhone app. We haven't tried it on an iPad yet, nor the Apple Watch app or the doorbell on a real device, and Wear OS watches haven't been tried on the current version yet. The tables describe what you can get today, which is the direct download, or on iPhone and Apple Watch, the build from source ([devices and builds](#devices-and-builds)). The store builds change a few things, so they get [their own section](#store-builds-coming).
 
 If you're on Linux, two terms come up in the notes. Your computer runs one of two display systems: X11, or the newer Wayland, which asks you once before any app may see or control the screen. And x86_64 means an Intel or AMD chip, while arm64 means an Arm chip.
 
