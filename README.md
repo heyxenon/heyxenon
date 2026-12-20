@@ -98,7 +98,7 @@ Or pick your devices at **[heyxenon.com/download](https://heyxenon.com/download/
 
 **Releases.** Each repository with code has its own releases page: [xenon-android](https://github.com/heyxenon/xenon-android/releases), [xenon-apple](https://github.com/heyxenon/xenon-apple/releases), [xenon-desktop](https://github.com/heyxenon/xenon-desktop/releases) and [xenon-core](https://github.com/heyxenon/xenon-core/releases). Every file on a release page has a `.sigstore.json` signature beside it ([how to check it](docs/RELEASING.md#verify-a-download)).
 
-There's no iPhone download yet. To use xenon on an iPhone today, you build from source with Xcode and your own Apple developer team ([how](https://github.com/heyxenon/xenon-apple#build)). There's no download for Linux on Arm (arm64) yet either; [build from source](https://github.com/heyxenon/xenon-desktop#build).
+There's no iPhone download yet. To use xenon on an iPhone today, you build from source with Xcode and your own Apple developer team ([how](https://github.com/heyxenon/xenon-apple#build)).
 
 The Google Play and App Store versions, the **store builds**, are coming. The main difference: a store build doesn't read or tap the screen of the device it's installed on. You can still show that screen to your other devices, and the store build still works on them as usual ([what else changes](docs/platforms.md#store-builds-coming)).
 
@@ -106,7 +106,7 @@ The Google Play and App Store versions, the **store builds**, are coming. The ma
 
 The short version: Android phones and computers do the most. A TV is mostly something your other devices work on. A watch is for talking. An iPhone needs a hand from another device.
 
-The table is for the direct download, and on iPhone and Apple Watch, for the build from source. We haven't tried an iPad, the Apple Watch app or the doorbell on a real device yet, and Fire TV and Wear OS watches haven't been tried on the current version yet.
+The table is for the direct download, and on iPhone and Apple Watch, for the build from source. We haven't tried an iPad, the Apple Watch app or the doorbell on a real device yet, and Wear OS watches haven't been tried on the current version yet.
 
 ✓ works · S needs a setup or permission from you first · F only while xenon is open · B needs another device of yours · ✗ the OS doesn't allow it · — not built yet (not an OS limit) · ? not confirmed yet
 
@@ -130,7 +130,7 @@ The table is for the direct download, and on iPhone and Apple Watch, for the bui
 2. Phones with a 64-bit Arm chip.
 3. Macs with Apple silicon. Not built for Intel Macs.
 4. Before you can talk, turn off "Answer only my voice" on the Model page. It starts on, and teaching xenon your voice doesn't work on Windows or Linux yet.
-5. Same as note 4. On Linux, voice also needs an Intel or AMD (x86_64) computer.
+5. Same as note 4. On Linux on Arm (arm64), voice is built in but not confirmed yet.
 6. For Android devices, not for an iPhone.
 7. Written, but not tried on a real device yet.
 8. Small models only. On older iPhones, such as the SE, it runs on the processor, so it's slower.
