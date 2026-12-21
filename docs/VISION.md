@@ -6,6 +6,7 @@ You shouldn't have to think about which of your devices can do what. Ask whichev
   <source media="(prefers-color-scheme: dark)" srcset="media/vision-dark.svg">
   <img alt="Eight devices joined into one land. Someone says &quot;write the list in notepad on my pc&quot; to the Wear OS watch in reach, and the Windows PC, the device that can do it, writes the list in Notepad. Below: Yours, Safe to leave alone, On every device you own, Quick and plain, Open to build on." src="media/vision-light.svg" width="100%">
 </picture>
+<p align="center"><sub>The idea in one picture: you ask on whatever is in reach, here a watch, and the device that can do the job, here a Windows PC, does it.</sub></p>
 
 Today this works best on Android phones and computers. It's slower than it should be, it doesn't yet ask before most risky actions, such as running a command, and an iPhone still needs another of your devices to act on it. The [roadmap](ROADMAP.md) shows how we plan to close those gaps.
 
