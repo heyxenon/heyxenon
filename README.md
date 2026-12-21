@@ -64,7 +64,7 @@ A few things you can say:
 
 ## What it can do
 
-- **Join your devices.** Sign in on each device, and they join one network: **your network**. A watch or a TV has no browser, so it shows a six-digit code instead, and you type that code on a device that's already in.
+- **Join your devices.** Sign in on each device, and they join one network: **your network**. A watch or a TV has no browser, so it shows a short code instead, and you type that code on a device that's already in.
 - **Ask and chat.** Type or talk on any device. Your phones, tablets and computers each keep a copy of every chat, so you can carry on anywhere.
 - **Bring your own model.** The **model** is the AI that reads what you ask and decides what to do. xenon doesn't come with one, and has no AI service of its own. Use an API key, a ChatGPT plan, your own model server (such as Ollama or LM Studio), or a model you download onto the device.
 - **Voice.** Press the mic, say "Hey xenon", or talk into a watch and let another device answer.
@@ -91,7 +91,7 @@ A few things you can say:
 | TV: Android TV, Google TV, Fire TV | [releases](https://github.com/heyxenon/xenon-android/releases) | Google Play, not for Fire TV | [xenon-android](https://github.com/heyxenon/xenon-android#build) |
 | Wear OS watch | [releases](https://github.com/heyxenon/xenon-android/releases) | Google Play | [xenon-android](https://github.com/heyxenon/xenon-android#build) |
 | iPhone, iPad, Apple Watch | none yet | App Store | [xenon-apple](https://github.com/heyxenon/xenon-apple#build) |
-| Mac | [releases](https://github.com/heyxenon/xenon-apple/releases) | none | [xenon-apple](https://github.com/heyxenon/xenon-apple#build) |
+| Mac | [releases](https://github.com/heyxenon/xenon-apple/releases) | App Store (with the iPhone app) | [xenon-apple](https://github.com/heyxenon/xenon-apple#build) |
 | Windows, Linux | [releases](https://github.com/heyxenon/xenon-desktop/releases) | none | [xenon-desktop](https://github.com/heyxenon/xenon-desktop#build) |
 
 Or pick your devices at **[heyxenon.com/download](https://heyxenon.com/download/)**.
@@ -100,7 +100,7 @@ Or pick your devices at **[heyxenon.com/download](https://heyxenon.com/download/
 
 There's no iPhone download yet. To use xenon on an iPhone today, you build from source with Xcode and your own Apple developer team ([how](https://github.com/heyxenon/xenon-apple#build)).
 
-The Google Play and App Store versions, the **store builds**, are coming. The main difference: a store build doesn't read or tap the screen of the device it's installed on. You can still show that screen to your other devices, and the store build still works on them as usual ([what else changes](docs/platforms.md#store-builds-coming)).
+The Google Play and App Store versions, the **store builds**, are coming. The main difference: a store build doesn't read or tap the screen of the device it's installed on. Except on the Mac, you can still show that screen to your other devices, and the store build still works on them as usual ([what else changes](docs/platforms.md#store-builds-coming)).
 
 ## What works where
 
@@ -175,7 +175,7 @@ sequenceDiagram
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/modules-dark.svg">
-  <img alt="How xenon is built. Each device runs an app made for its OS (Kotlin on Android, TV and Wear OS; Swift on iPhone and Mac; C# on Windows and Linux) with xenon-core inside. On the Mac it is opened up: xenon-core holds network, chats, thinking, tools, control, screen, plugins, files and voice, and meets the app through bind. The devices talk to each other directly, encrypted. xenon's server signs you in, keeps the device list, gives join codes, and passes traffic on, still encrypted, only when two devices can't connect directly. The Apple Watch runs Swift with a small Rust core of its own, has no xenon-core, and always goes through the server. Only the answering device talks to your model: an API key, a ChatGPT plan, your own model server, a model on the device, or a model lent by another device." src="docs/media/modules-light.svg" width="100%">
+  <img alt="How xenon is built. Each device runs an app made for its OS (Kotlin on Android, TV and Wear OS; Swift on iPhone and Mac; C# on Windows and Linux) with xenon-core inside. On the Mac it is opened up: xenon-core holds network, chats, thinking, tools, control, screen, plugins, files and voice, and meets the app through bind. The devices talk to each other directly, encrypted. xenon's server signs you in, keeps the device list, gives join codes, and passes traffic on, still encrypted, only when two devices can't connect directly. The Apple Watch runs Swift with a small Rust core of its own, has no xenon-core, and always goes through the server. Only the answering device talks to your model: an API key, a ChatGPT plan, your own model server, a model on the device, or, from the next release, a model lent by another device." src="docs/media/modules-light.svg" width="100%">
 </picture>
 <p align="center"><sub>How xenon is built: every device but the Apple Watch runs xenon-core inside an app made for its system. The devices talk to each other directly where they can, xenon's server helps them meet, and only the answering device talks to your model.</sub></p>
 

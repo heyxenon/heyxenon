@@ -41,7 +41,7 @@ If you're on Linux, two terms come up in the notes. Your computer runs one of tw
 
 ## Joining
 
-A device with a browser joins your network when you **sign in**. A TV or a watch has no browser, so it shows a **join code** instead: six digits, good once, for 10 minutes. You type that code on a device that's already in your network, under Devices › Add a device.
+A device with a browser joins your network when you **sign in**. A TV or a watch has no browser, so it shows a **join code** instead: six digits, or eight from the next release, good once, for 10 minutes. You type that code on a device that's already in your network, under Devices › Add a device.
 
 | Feature | What it does | Android | TV | Wear OS | iPhone | Apple Watch | Mac | Windows | Linux |
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -50,12 +50,12 @@ A device with a browser joins your network when you **sign in**. A TV or a watch
 | Add a device | type another device's join code | ✓ | ?¹ | — | ✓ | — | ✓ | ✓ | ✓ |
 | Remove a device | take another device out of your network | ✓ | ?¹ | — | ✓ | — | ✓ | ✓ | ✓ |
 | Leave | this device leaves your network | ✓ | ?¹ | ✓ | ✓ | — | ✓ | ✓ | ✓ |
-| Delete your account | delete your whole network and sign-in | ○² | ○² | — | ○² | — | —³ | —³ | —³ |
+| Delete your account | delete your whole network and sign-in | ○² | ○² | — | ✓ | — | —³ | —³ | —³ |
 | Same device after a reinstall | joins again as the same device | S⁴ | S⁵ | — | ? | ? | ? | ? | ? |
 
 **On a TV.** ¹ You do this from the TV's Devices page. Nobody has tried it with a TV remote yet.
 
-**Deleting your account.** ² Coming, in both the direct download and the store builds. ³ It isn't built on computers; it's coming on phones and TVs.
+**Deleting your account.** ² Coming, in both the direct download and the store builds. ³ It isn't built in the Mac, Windows and Linux downloads; the Mac App Store build (coming) has it.
 
 **Reinstalling.** ⁴ Turn on Google backup. ⁵ Turn on Google backup. That works for Android TV and Google TV, but not Fire TV, which has no Google Play services.
 
@@ -81,7 +81,7 @@ You can't attach files to a message.
 
 ## The model
 
-The **model** is the AI that reads what you ask and decides what to do. xenon doesn't come with one. You pick one on the Model page, in one of four ways, and each device picks for itself. A device can also let **another device answer**: it hands what you ask to that device, the **answering device**, which uses its own model.
+The **model** is the AI that reads what you ask and decides what to do. xenon doesn't come with one. You pick one on the Model page, in one of four ways (five from the next release), and each device picks for itself. A device can also let **another device answer**: it hands what you ask to that device, the **answering device**, which uses its own model.
 
 | Feature | What it does | Android | TV | Wear OS | iPhone | Apple Watch | Mac | Windows | Linux |
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -89,6 +89,7 @@ The **model** is the AI that reads what you ask and decides what to do. xenon do
 | ChatGPT plan | sign in with ChatGPT; no key needed | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ |
 | Your own model server | Ollama, LM Studio or a similar server | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ |
 | Model on this device | one of five open models, a 0.7 GB to 24 GB download | ✓¹ | — | — | ✓² | — | ✓³ | ✓ | ✓ |
+| A model on another device | use a model that another of your devices runs | ○ | — | — | ○ | — | ○ | ○ | ○ |
 | Another device answers | this device's questions go to another device | ✓ | — | B⁴ | ✓ | ?⁴ | ✓ | ✓ | ✓ |
 
 **Which chips.** ¹ Phones with a 64-bit Arm chip. ³ Macs with Apple silicon; there's no build for Intel Macs.
@@ -97,7 +98,7 @@ The **model** is the AI that reads what you ask and decides what to do. xenon do
 
 **Watches.** ⁴ This is the only way a watch gets its answers. The Apple Watch app hasn't been tried on a real watch yet.
 
-Your own model server can be anything that speaks OpenAI's or Anthropic's API. A model on this device downloads once, and from then on runs right there on the device.
+Your own model server can be anything that speaks OpenAI's or Anthropic's API. A model on this device downloads once, and from then on runs right there on the device. From the next release, a device can also use a model that another of your devices runs on itself.
 
 ## Voice
 
@@ -299,8 +300,8 @@ So plugins can't run away with things, they have limits:
 | Updates itself | checks once a day, and gets a newer version | ✓¹ | ? | —² | —³ | —³ | ✓⁴ | ✓⁵ | ✓⁶ |
 | Starts with the device | runs in the background after a restart | ✓ | ✓ | ✓ | ✗ | ✗ | S⁷ | S⁷ | S⁷ |
 | Usage counts | off until you turn them on | S | — | — | —¹⁰ | — | S | S | S |
-| Answers come from AI | a first screen about AI; answers marked as AI | ○⁸ | — | ○⁹ | ○⁸ | ○⁸ | — | — | — |
-| Report an answer | send an email about a bad answer | ○⁸ | — | — | ○⁸ | — | — | — | — |
+| Answers come from AI | a first screen about AI; answers marked as AI | ○⁸ | — | ○⁹ | ✓ | ✓ | — | — | — |
+| Report an answer | send a bad answer to xenon | ○⁸ | — | — | ✓ | — | — | — | — |
 
 **Updating.** ¹ You press Restart to update. On Android 12 and later, once xenon has updated itself one time, later updates install by themselves while xenon isn't open. ² On a Wear OS watch, install the new version yourself. ³ Built from source, so build it again to update. ⁴ The Mac installs updates by itself. ⁵ On Windows, installed copies only, and you press Restart to update. ⁶ On Linux, the installed .deb only: you press Restart to update, and Linux asks for your password.
 
@@ -312,7 +313,7 @@ So plugins can't run away with things, they have limits:
 
 On Android, Windows and Linux, xenon skips its daily check on mobile data or other connections you pay for by use (metered), unless you tap Check for updates.
 
-The first screen, "Answers come from AI", tells you where your questions go (the AI provider you chose, the answering device, or this device's own model), and that AI can be wrong. Report an answer opens an email to contact.us@heyxenon.com. The General page links to the privacy policy (coming).
+The first screen, "Answers come from AI", tells you where your questions go (the AI provider you chose, the answering device, or this device's own model), and that AI can be wrong. Report an answer sends that answer and your note to xenon, which keeps it for 30 days. The General page links to the privacy policy (coming).
 
 Usage counts go to Google Analytics. Each one carries a random ID (a new one every time you turn counts on), the OS, the kind of device, the app version, the language, and the country from your language setting. They never carry chat text, files or names.
 
@@ -325,7 +326,7 @@ Usage counts go to Google Analytics. Each one carries a random ID (a new one eve
 | Wear OS watch | Wear OS 3 | direct download | Google Play build: coming |
 | iPhone or iPad | iOS 17 | build from source | App Store build: coming |
 | Apple Watch | watchOS 10 | comes with the iPhone app | with the App Store build: coming |
-| Mac | macOS 15 | direct download | none |
+| Mac | macOS 15 | direct download | Mac App Store build: coming |
 | Windows | Windows 10 (version 2004) or later, x64 | direct download | none |
 | Linux | a .deb, for Intel or AMD (x86_64) or Arm (arm64) computers | direct download | none |
 
@@ -333,9 +334,9 @@ Usage counts go to Google Analytics. Each one carries a random ID (a new one eve
 
 ## Store builds (coming)
 
-The **store builds** are the Google Play build (for Android phones, tablets, Android TV and Wear OS watches) and the App Store build (for iPhone and iPad, with the Apple Watch). They're coming: written, but not released yet, and nobody has tried them on a real device. The Mac, Windows and Linux won't have one.
+The **store builds** are the Google Play build (for Android phones, tablets, Android TV and Wear OS watches) and the App Store build (for iPhone and iPad with the Apple Watch, and for the Mac). They're coming: written, but not released yet, and nobody has tried them on a real device. Windows and Linux won't have one.
 
-**The big rule: a store build never reads or taps the screen of the device it's installed on.** The one exception: the Google Play phone build can open an app for your own requests, while xenon is open. You can still show that screen to your other devices. A store build still uses that device's other tools, such as timers and media, and it works on all your other devices as usual. The reason is the stores themselves: Google Play limits apps that act on other apps through Accessibility, and the App Store doesn't let an app run code it didn't ship with.
+**The big rule: a store build never reads or taps the screen of the device it's installed on.** The one exception: the Google Play build can open an app, for any of your devices, while xenon is open on it. Except on the Mac, you can still show that screen to your other devices. A store build still uses that device's other tools, such as timers and media, and it works on all your other devices as usual. The reason is the stores themselves: Google Play limits apps that act on other apps through Accessibility, and the App Store keeps each app in a sandbox, away from other apps.
 
 Here's each store build next to the version you can get today:
 
@@ -346,28 +347,30 @@ Here's each store build next to the version you can get today:
 | Be controlled by your other devices | S | ⊘³ | B | B¹ |
 | Show this screen | S | S⁴ | S | S |
 | Lock the screen | S | ⊘ | ✗ | ✗ |
-| Read and answer notifications | S | ⊘ | ✗ | ✗ |
+| Read and answer notifications | S | S⁹ | ✗ | ✗ |
 | Timers and alarms | S | F | — | — |
 | Where am I | S | ?⁵ | S | S⁵ |
-| Place triggers | S | ⊘ | S | ⊘ |
-| Send files | S | ✓⁶ | ✓⁶ | ✓⁶ |
-| Plugins | ✓ | ⊘⁷ | F | ⊘⁷ |
-| Starts with the device | ✓ | ⊘ | ✗ | ✗ |
+| Place triggers | S | ⊘ | S | S |
+| Send files | S | S⁶ | ✓⁶ | ✓⁶ |
+| Plugins | ✓ | S⁷ | F | S⁷ |
+| Starts with the device | ✓ | ✓ | ✗ | ✗ |
 | Safety guard | ✓ | ⊘ | — | — |
 | TV remote | S | ⊘⁸ | — | — |
 | Updates itself | ✓ | from Google Play | build again | from the App Store |
 
 **The iPhone.** ¹ Only your other devices can, through a Bluetooth keyboard; the iPhone's own xenon never does. The App Store build shows you how to pair the keyboard, but skips the AssistiveTouch step, and whether taps work without it isn't confirmed yet.
 
-**The Google Play build.** ² On a phone, only for its own requests, while xenon is open. On a TV, nobody can: you don't ask the TV anything, and your other devices get no tool to open apps on it. ³ Not confirmed yet: whether another device's Bluetooth keyboard can still control it. ⁴ Android asks each time, and xenon can't answer for you here: you open xenon and allow.
+**The Google Play build.** ² Only while xenon is open on that device. On a TV, your other devices can open an app only while xenon is in front there. ³ Not confirmed yet: whether another device's Bluetooth keyboard can still control it. ⁴ Android asks each time, and xenon can't answer for you here: you open xenon and allow. ⁹ xenon asks you before it answers or dismisses one.
 
-**Location and files.** ⁵ Only while xenon is in use. On the Google Play build, that isn't confirmed yet. ⁶ Only files in xenon's own folder.
+**Location and files.** ⁵ Only while xenon is in use. On the Google Play build, that isn't confirmed yet. ⁶ On the Google Play build, files in folders you choose once, and a photo you pick. On the iPhone, only files in xenon's own folder.
 
-**Plugins and the TV remote.** ⁷ It can't write plugins or run code plugins. ⁸ The buttons are left out; the volume stays.
+**Plugins and the TV remote.** ⁷ A plugin turns on only on its own device, after xenon shows you its code or prompt, its tools and its triggers. Other devices can't turn it on, and Run now works only while it's on. ⁸ The buttons are left out; the volume stays.
 
-The Google Play build for Wear OS keeps to the store rules too: your other devices can't open apps on the watch, and it doesn't start by itself after a restart. The Apple Watch runs the same code in both builds.
+The Google Play build for Wear OS has no heart rate or steps. Your other devices can open apps on the watch only while xenon is open there. The Apple Watch runs the same code in both builds.
 
-Everything else stays the same: chats, voice, the model choices, ask here and act there, being a Bluetooth keyboard, seeing screens, skills, calendar, contacts and Shortcuts. Your other devices just get no tool from a store build that reads or taps its screen.
+The Mac App Store build never reads, clicks or types on that Mac, and doesn't show its screen. It has no Bluetooth keyboard or doorbell, and the App Store updates it. It reads files only in folders you choose.
+
+Everything else stays the same: chats, voice, the model choices, ask here and act there, being a Bluetooth keyboard, seeing screens, skills, calendar and contacts. Store builds don't run Shortcuts and send no usage counts. On Google Play, ring when lost shows a notification instead of a full-screen alert. Your other devices just get no tool from a store build that reads or taps its screen.
 
 The Google Play build is a separate app with its own app id, so it never updates into the direct download, or back. If you install both on one phone, they treat each other as one device, so the Google Play build can't ask the direct download beside it to tap that phone's screen. This hasn't been tried on a real phone yet.
 
@@ -418,7 +421,7 @@ xenon asks for a permission the first time a tool needs it, on the device where 
 | Linux | Screen and input, once, on Wayland | using apps, show this screen, being controlled |
 | Linux | "Open at login" | starting with Linux |
 
-The Google Play build (coming) leaves out Accessibility, notification access, Location "all the time", all-files access and starting with the device. The App Store build (coming) leaves out Location "always".
+The Google Play build (coming) leaves out Accessibility, Location "all the time", all-files access and full-screen alerts, and on Wear OS body sensors and physical activity. The App Store build (coming) asks for Location "always" only when a place trigger needs it. The Mac App Store build (coming) leaves out Accessibility, Screen Recording and Bluetooth.
 
 ## Why some devices can do less
 
@@ -439,4 +442,4 @@ Not built yet:
 - **Windows and Linux.** Reading other apps' notifications. Teaching xenon your voice is built, but doesn't work here yet.
 - **Intel Macs.** The Mac app isn't built for them.
 - **Android phones without a 64-bit Arm chip.** Voice and a model on the device.
-- **Computers.** Deleting your account (coming on phones and TVs).
+- **Computers.** Deleting your account, except in the Mac App Store build (coming).
