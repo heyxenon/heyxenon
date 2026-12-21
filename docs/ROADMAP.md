@@ -6,6 +6,7 @@ The roadmap is the [xenon roadmap](https://github.com/orgs/heyxenon/projects/1) 
   <source media="(prefers-color-scheme: dark)" srcset="media/roadmap-dark.svg">
   <img alt="The roadmap's four columns, left to right: Now, being worked on; Next, ready to pick up; Later, where we want to go, not planned yet; Done, shipped. Every card has one of eleven themes. Product: Device control, Cross-device, Speed, Safety, Models, Proactive, Plugins &amp; services, Sharing with others. The project: Research, Community, Infrastructure." src="media/roadmap-light.svg" width="100%">
 </picture>
+<p align="center"><sub>How the roadmap is laid out: the four statuses a card can have, and the eleven themes every card belongs to, eight about the product and three about the project.</sub></p>
 
 ## Reading the board
 
