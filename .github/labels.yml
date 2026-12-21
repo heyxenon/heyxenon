@@ -76,3 +76,6 @@
 - name: "store"
   color: "fbca04"
   description: "Google Play or App Store rules and listings"
+- name: "needs device"
+  color: "fbca04"
+  description: "Has to be checked on real hardware, not only an emulator or simulator"
