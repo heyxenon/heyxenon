@@ -173,6 +173,11 @@ sequenceDiagram
 4. The tool reports what it did. If it acted on a screen, it also sends back how the screen looks now, so the model can check its work.
 5. Your devices talk to each other directly, encrypted. xenon's server signs you in, decides which devices are in your network, and helps them find each other. When two devices can't connect directly, it passes their traffic on, still encrypted. An Apple Watch's traffic always goes through it.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/modules-dark.svg">
+  <img alt="How xenon is built. Each device runs an app made for its OS (Kotlin on Android, TV and Wear OS; Swift on iPhone and Mac; C# on Windows and Linux) with xenon-core inside. On the Mac it is opened up: xenon-core holds network, chats, thinking, tools, control, screen, plugins, files and voice, and meets the app through bind. The devices talk to each other directly, encrypted. xenon's server signs you in, keeps the device list, gives join codes, and passes traffic on, still encrypted, only when two devices can't connect directly. The Apple Watch has no xenon-core and always goes through the server. Only the answering device talks to your model: an API key, a ChatGPT plan, your own model server, a model on the device, or a model lent by another device." src="docs/media/modules-light.svg" width="100%">
+</picture>
+
 More, with diagrams: [architecture](docs/architecture.md).
 
 ## The code
@@ -193,7 +198,8 @@ Each app repository includes xenon-core in its `core/` folder.
 - [What works where](docs/platforms.md): every feature, device and build, with permissions and limits
 - [Architecture](docs/architecture.md): how the parts fit together
 - [Plugins](docs/plugins.md)
-- [Roadmap](docs/ROADMAP.md)
+- [Vision](docs/VISION.md): what xenon is for, and the goals behind its decisions
+- [Roadmap](docs/ROADMAP.md): how to read the roadmap board, and where each theme is heading
 - [Support](docs/SUPPORT.md): where to ask, and how to report a bug
 - [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md)
 

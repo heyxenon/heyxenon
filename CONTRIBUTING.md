@@ -27,7 +27,7 @@ After a pull, run `git submodule update` to follow the pinned core. Every reposi
 | Repository | Also needs | Build | Check before a pull request |
 |---|---|---|---|
 | xenon-core | gomobile for Android and Apple builds; Docker for `llama-server` | `cd libxenon && go build ./...` | in `libxenon` and `common/generate`: `go test -short ./...`, `gofmt`, `go vet` and `golangci-lint run`; `shellcheck` on the build scripts |
-| xenon-android | Android SDK (API 37) with the NDK, JDK 17+, gomobile | `core/libxenon/build.sh android`, then `./gradlew assembleSideDebug` in `android` | `./gradlew :app:lintPlayDebug :app:assemblePlayDebug :app:testSideDebugUnitTest` in `android`, and `ktlint` |
+| xenon-android | Android SDK (API 37) with the NDK, JDK 17+, gomobile | `core/libxenon/build.sh android`, then `./gradlew assembleSideDebug` in `android` | `./gradlew :app:lintPlayDebug :app:assemblePlayDebug :app:testPlayDebugUnitTest` in `android`, and `ktlint` |
 | xenon-apple | a Mac with Xcode, XcodeGen, gomobile and CMake; Rust for the watch | `core/libxenon/build.sh apple`, `(cd core/common/generate && go run .)`, `xcodegen` in `apple` | `swift format lint --strict -r apple`; `cargo fmt --check` in `apple/WatchCore`; build both `XenonMac` and `XenonPhone` |
 | xenon-desktop | .NET 10 SDK; Docker, for the model server; on Linux GLib, GStreamer and BlueZ | `core/libxenon/build.sh desktop`, then `dotnet build` in `desktop` (`-r win-x64` on Windows) | `dotnet build` with no new warnings, and `dotnet format desktop --verify-no-changes` |
 

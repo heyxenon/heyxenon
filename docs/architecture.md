@@ -24,6 +24,11 @@ It starts with the big picture and gets more technical as it goes. The last two 
 
 ## The parts
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="media/modules-dark.svg">
+  <img alt="How xenon is built. Each device runs an app made for its OS (Kotlin on Android, TV and Wear OS; Swift on iPhone and Mac; C# on Windows and Linux) with xenon-core inside. On the Mac it is opened up: xenon-core holds network, chats, thinking, tools, control, screen, plugins, files and voice, and meets the app through bind. The devices talk to each other directly, encrypted. xenon's server signs you in, keeps the device list, gives join codes, and passes traffic on, still encrypted, only when two devices can't connect directly. The Apple Watch has no xenon-core and always goes through the server. Only the answering device talks to your model: an API key, a ChatGPT plan, your own model server, a model on the device, or a model lent by another device." src="media/modules-light.svg" width="100%">
+</picture>
+
 Your devices talk to each other directly wherever they can. xenon's server signs you in, keeps the list of your devices, and helps them find each other. It carries their traffic only when they can't connect directly.
 
 ```mermaid
@@ -45,7 +50,7 @@ flowchart LR
 - **xenon-core inside each app**, except the Apple Watch's ([why](#inside-one-device)). It's one shared library that holds everything not tied to the OS: the network, chats, tools, plugins, voice, screens and the model calls. Because it's written once, those behave the same in every app.
 - **Your network.** Your devices, joined after you sign in. Every device, a Wear OS watch included, is a full member and talks to the others directly where it can, encrypted.
 - **xenon's server.** It signs you in, tells each device where to find the others, hands out join codes and removes devices. When two devices can't reach each other directly, and always for the Apple Watch, it passes their traffic on, still encrypted. It decides which devices are in your network, but it can't read what they send. You can run your own xenon server ([how](#where-the-code-is)).
-- **Your model**: an AI provider, your own model server, or a model on one of your devices. Only the answering device talks to it. xenon has no online AI service of its own.
+- **Your model**: an AI provider, your own model server, or a model on one of your devices. From the next release, a device can also use a model running on another of your devices. Only the answering device talks to it. xenon has no online AI service of its own.
 
 ## A request, from one device to another
 
