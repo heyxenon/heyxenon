@@ -66,7 +66,7 @@
   description: "The apps' screens, look and ways in"
 - name: "area: translations"
   color: "1d76db"
-  description: "The apps' words in other languages, from Weblate"
+  description: "The apps' words in other languages"
 - name: "area: build"
   color: "1d76db"
   description: "Builds, CI, releases and tests"

@@ -26,7 +26,7 @@ It starts with the big picture and gets more technical as it goes. The last two 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="media/modules-dark.svg">
-  <img alt="How xenon is built. Each device runs an app made for its OS (Kotlin on Android, TV and Wear OS; Swift on iPhone and Mac; C# on Windows and Linux) with xenon-core inside. On the Mac it is opened up: xenon-core holds network, chats, thinking, tools, control, screen, plugins, files and voice, and meets the app through bind. The devices talk to each other directly, encrypted. xenon's server signs you in, keeps the device list, gives join codes, and passes traffic on, still encrypted, only when two devices can't connect directly. The Apple Watch runs Swift with a small Rust core of its own, has no xenon-core, and always goes through the server. Only the answering device talks to your model: an API key, a ChatGPT plan, your own model server, a model on the device, or a model lent by another device." src="media/modules-light.svg" width="100%">
+  <img alt="How xenon is built. Each device runs an app made for its OS (Kotlin on Android, TV and Wear OS; Swift on iPhone and Mac; C# on Windows and Linux) with xenon-core inside. On the Mac it is opened up: xenon-core holds network, chats, thinking, tools, control, screen, plugins, files and voice, and meets the app through bind. The devices talk to each other directly, encrypted. xenon's server signs you in, keeps the device list, gives join codes, and passes traffic on, still encrypted, only when two devices can't connect directly. The Apple Watch runs Swift with a small Rust core of its own, has no xenon-core, and always goes through the server. Only the answering device talks to your model: an API key, a ChatGPT plan, your own model server, a model on the device, or, from the next release, a model lent by another device." src="media/modules-light.svg" width="100%">
 </picture>
 <p align="center"><sub>How xenon is built: every device but the Apple Watch runs xenon-core inside an app made for its system. The devices talk to each other directly where they can, xenon's server helps them meet, and only the answering device talks to your model.</sub></p>
 
@@ -121,7 +121,7 @@ sequenceDiagram
   actor you as You
   participant phone as Your phone
   tv->>server: ask for a join code
-  server-->>tv: six-digit code
+  server-->>tv: join code
   tv->>you: shows the code
   you->>phone: type the code
   phone->>server: add this device
@@ -245,8 +245,8 @@ flowchart LR
 
 The store builds come from the same code as the direct downloads, with one switch in xenon-core. What that changes, feature by feature, is in [store builds](platforms.md#store-builds-coming). Inside:
 
-- The switch leaves out the tools the stores don't allow (run a command, read or answer notifications, write or remove plugins), and the part that runs code plugins.
-- A store build's own xenon never sees, taps on or controls its own screen: xenon-core refuses the presses and the watching, and the app leaves its own screen tools out. The Google Play phone build keeps just one of them, "open an app", for its own requests, while xenon is open.
+- The switch leaves out the tools that read or tap the device's own screen, and running a command or a Shortcut. Answering or dismissing a notification asks you first. A plugin turns on only on its own device, after you've seen its code or prompt, its triggers and its tools.
+- A store build's own xenon never sees, taps on or controls its own screen: xenon-core refuses the presses and the watching, and the app leaves its own screen tools out. The Google Play build keeps one of them, "open an app", for any of your devices, while xenon is open on it.
 - Your other devices get no tool from a store build that reads or taps its screen.
 - Two xenon apps on one phone, such as the direct download and the Google Play build, find each other and agree that they're one device. That stops the store build from using the other app as a way round its rule. This hasn't been tried on a real phone yet.
 - From the store builds on, every request between devices says which device it comes from. A device then refuses screen requests from another xenon app on the same device, or from an app that names no device. A store build also won't act on a device that names none.
@@ -283,7 +283,7 @@ A model reads text in **tokens**, small pieces of words. How many it can hold at
 
 | What | Value |
 |---|---|
-| Join code | six digits, works once, lasts 10 minutes |
+| Join code | six digits, or eight from the next release; works once, lasts 10 minutes |
 | Chat takeover | the last device has 10 seconds to reply before yours takes over |
 | A question xenon asks you, such as "Needs your OK" | waits 2 minutes for your answer |
 | "Not now" on "Needs your OK" | 30 minutes |
@@ -296,7 +296,7 @@ A model reads text in **tokens**, small pieces of words. How many it can hold at
 | Run a command | stops after 2 minutes |
 | iPhone "may be locked" | 15 seconds after the keyboard tried |
 | Bluetooth keyboard lets go | 2 minutes after the last key or tap |
-| Talking through another device | about 64 KB a second up, 96 KB a second back |
+| Talking through another device | about 85 KB a second up, 128 KB a second back |
 | Updates | once a day; Android, Windows and Linux skip metered connections |
 
 ## Where the code is

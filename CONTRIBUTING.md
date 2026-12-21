@@ -26,9 +26,9 @@ After a pull, run `git submodule update` to follow the pinned core. Every reposi
 
 | Repository | Also needs | Build | Check before a pull request |
 |---|---|---|---|
-| xenon-core | gomobile for Android and Apple builds; Docker for `llama-server` | `cd libxenon && go build ./...` | in `libxenon` and `common/generate`: `go test -short ./...`, `gofmt`, `go vet` and `golangci-lint run`; `shellcheck` on the build scripts |
-| xenon-android | Android SDK (API 37) with the NDK, JDK 17+, gomobile | `core/libxenon/build.sh android`, then `./gradlew assembleSideDebug` in `android` | `./gradlew :app:lintPlayDebug :app:assemblePlayDebug :app:testPlayDebugUnitTest` in `android`, and `ktlint` |
-| xenon-apple | a Mac with Xcode, XcodeGen, gomobile and CMake; Rust for the watch | `core/libxenon/build.sh apple`, `(cd core/common/generate && go run .)`, `xcodegen` in `apple` | `swift format lint --strict -r apple`; `cargo fmt --check` in `apple/WatchCore`; build both `XenonMac` and `XenonPhone` |
+| xenon-core | gomobile for Android and Apple builds; Docker for `llama-server` | `cd libxenon && go build ./...` | in `libxenon` and `common/generate`: `go test -short ./...`, `gofmt`, `go vet` and `golangci-lint run`; in `libxenon`, also `go vet -tags store ./...` and `go test -short -tags store -run TestStore ./tools/ ./plugins/ ./internal/usage/`; `shellcheck` on the build scripts |
+| xenon-android | Android SDK (API 37) with the NDK, JDK 17+, gomobile | `core/libxenon/build.sh android`, then `./gradlew assembleSideDebug` in `android` | `./gradlew :app:lintPlayDebug :app:assemblePlayDebug :watch:assemblePlayDebug :app:testPlayDebugUnitTest && ./check-play.sh` in `android`, and `ktlint` |
+| xenon-apple | a Mac with Xcode, XcodeGen, gomobile and CMake; Rust for the watch | `core/libxenon/build.sh apple`, `(cd core/common/generate && go run .)`, `xcodegen` in `apple` | `swift format lint --strict -r apple`; `cargo fmt --check` in `apple/WatchCore`; build `XenonMac`, `XenonMacStore` and `XenonPhone`; `XenonMacStore` must never name Sparkle |
 | xenon-desktop | .NET 10 SDK; Docker, for the model server; on Linux GLib, GStreamer and BlueZ | `core/libxenon/build.sh desktop`, then `dotnet build` in `desktop` (`-r win-x64` on Windows) | `dotnet build` with no new warnings, and `dotnet format desktop --verify-no-changes` |
 
 Each repository's README has the full steps.
@@ -47,7 +47,7 @@ A maintainer answers within about 7 days. Fixes and review comments go into the 
 
 - Plain code: small functions, plain control flow, names that say what a thing is.
 - A comment says why, in one plain line. It does not narrate what the code does or its history.
-- Every word the apps show lives in `common/words/en.json` in xenon-core, and only that file is edited by hand. Other languages come from Weblate. Generated files are gitignored.
+- Every word the apps show lives in `common/words/en.json` in xenon-core. To translate, edit `common/words/<language>.json` (such as `es.json`, or a new file named by the language's tag) with the same keys, and send a pull request. A word left out shows in English. Generated files are gitignored in the apps. In xenon-core, `libxenon/internal/words/english.go` is generated but committed: after you change `en.json`, run `common/generate` and commit it too.
 - Write "xenon" in lower case in the apps and in text.
 - Add a test for logic of ours that nothing else checks. Skip tests of thin wrappers or of library behaviour.
 - Prefer a maintained library to new code of your own.
