@@ -145,7 +145,7 @@ Which devices can you ask from? See the Type to ask and Talk rows above.
 
 **Linux.** ⁶ Turn on accessibility in your Linux settings. On Wayland, also allow screen and input once, when Linux asks. ⁹ Turn on accessibility in your Linux settings. ¹⁰ Turn on accessibility in your Linux settings. Bringing a window forward on Wayland isn't confirmed yet.
 
-To read a screen, xenon takes a picture of it, along with a list of its buttons and fields and their text. **Use apps** also covers several steps in one go, plus dragging and zooming where the device allows. The **safety guard** keeps xenon off permission and password prompts; those are for you. And a **skill** is a note xenon writes about an app once it has worked out how to use it, then reads the next time.
+To read a screen, xenon takes a picture of it, along with a list of its buttons and fields and their text. **Use apps** also covers several steps in one go, plus dragging and zooming where the device allows. The **safety guard** keeps xenon off permission and password prompts; those are for you. The one exception is Android's question about sharing the screen, which xenon answers itself when another of your devices asks to watch. And a **skill** is a note xenon writes about an app once it has worked out how to use it, then reads the next time.
 
 **Your devices trust each other.** xenon doesn't ask you before one of your devices acts on another, or before it runs a command. It checks with you only before it removes a plugin, runs an Apple Shortcut, or adds to an iPhone's calendar or reminders. The OS may still show its own prompts.
 
